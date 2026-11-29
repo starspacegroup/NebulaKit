@@ -173,6 +173,7 @@ Important boundaries:
 - [Theme system](./docs/THEME_SYSTEM.md)
 - [Command palette](./docs/COMMAND_PALETTE.md)
 - [TDD workflow](./docs/TDD_WORKFLOW.md)
+- [Writing style](./docs/WRITING_STYLE.md) (ASD-STE100 levels)
 - [In-app documentation contract](./docs/DOCUMENTATION_PAGE.md)
 - [Copy guide](./docs/COPY_GUIDE.md), [SEO guide](./docs/SEO_GUIDE.md), [trust badges](./docs/TRUST_BADGES.md), [cold outreach email](./docs/OUTREACH_EMAIL.md)
 
