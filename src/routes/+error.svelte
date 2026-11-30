@@ -395,6 +395,17 @@
 		color: var(--color-error);
 	}
 
+	/* Honour a reduced-motion preference: stop every looping animation. */
+	@media (prefers-reduced-motion: reduce) {
+		.stars,
+		.nebula,
+		.error-icon,
+		.icon-glow,
+		.code-digit {
+			animation: none;
+		}
+	}
+
 	/* Responsive */
 	@media (max-width: 480px) {
 		.error-code {
