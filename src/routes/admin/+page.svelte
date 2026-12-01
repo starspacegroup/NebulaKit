@@ -1,6 +1,7 @@
 <script lang="ts">
 	import StatBarChart from '$lib/components/StatBarChart.svelte';
 	import PagedRows from '$lib/components/admin/PagedRows.svelte';
+	import { displayName } from '$lib/i18n/display-names';
 	import { formatNumber } from '$lib/utils/format-number';
 	import {
 		bucketHourlyToDays,
@@ -124,11 +125,6 @@
 
 	// Display-time labels. Values are stored as raw buckets; every prettification
 	// below is presentational only, so the stored vocabulary stays stable.
-	const languageNames =
-		typeof Intl !== 'undefined' && 'DisplayNames' in Intl
-			? new Intl.DisplayNames(['en'], { type: 'language' })
-			: null;
-
 	const VIEWPORT_LABELS: Record<string, string> = {
 		'under-640': 'Phone (under 640px)',
 		'640-1023': 'Small tablet (640–1023px)',
@@ -138,13 +134,7 @@
 
 	function audienceLabel(dimension: string, value: string): string {
 		if (value === '(unknown)' || value === '(other)') return value;
-		if (dimension === 'languages') {
-			try {
-				return languageNames?.of(value) ?? value;
-			} catch {
-				return value;
-			}
-		}
+		if (dimension === 'languages') return displayName('language', value);
 		if (dimension === 'devices') return value.charAt(0).toUpperCase() + value.slice(1);
 		if (dimension === 'viewports') return VIEWPORT_LABELS[value] ?? value;
 		return value;
@@ -177,19 +167,10 @@
 
 	// Country display: codes are stored raw (ISO alpha-2 from the edge, or the
 	// '(unknown)'/'T1'/'XX' specials); names and flags are presentational.
-	const countryNames =
-		typeof Intl !== 'undefined' && 'DisplayNames' in Intl
-			? new Intl.DisplayNames(['en'], { type: 'region' })
-			: null;
-
 	function countryLabel(code: string): string {
 		if (code === '(unknown)' || code === 'XX') return 'Unknown';
 		if (code === 'T1') return 'Tor network';
-		try {
-			return countryNames?.of(code) ?? code;
-		} catch {
-			return code;
-		}
+		return displayName('region', code);
 	}
 
 	function countryFlag(code: string): string {
