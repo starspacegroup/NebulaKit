@@ -135,6 +135,5 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		padding-bottom: var(--spacing-2xl);
 	}
 </style>
