@@ -214,3 +214,17 @@ describe('gift routes: anyone with the link', () => {
 		expect(last).toBe(429);
 	});
 });
+
+describe('wishlist routes: adding by product link', () => {
+	it('resolves a pasted shop link to the product, and refuses anything else', async () => {
+		const id = await aliceList();
+		const add = async (body: unknown) => json(await event(items.POST, ALICE, 'POST', body, { id }));
+		expect((await add({ productLink: 'https://shop.test/shop/tee?utm=x' })).status).toBe(201);
+		expect((await add({ productLink: '/shop/tee' })).status).toBe(201);
+		const bad = await add({ productLink: 'https://shop.test/shop/nope' });
+		expect(bad.status).toBe(422);
+		expect((await add({ productLink: 'https://shop.test/about' })).status).toBe(422);
+		const listed = await json(await event(one.GET, ALICE, 'GET', undefined, { id }));
+		expect(listed.body.wishlist.items.filter((i: { product: { slug: string } }) => i.product.slug === 'tee').length).toBeGreaterThanOrEqual(2);
+	});
+});

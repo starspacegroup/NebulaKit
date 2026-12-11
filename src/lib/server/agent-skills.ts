@@ -178,11 +178,64 @@ user who asked you to, with a genuine return address.
 `
 };
 
+const BUY_A_GIFT: AgentSkillDefinition = {
+	name: 'buy-a-gift-from-a-wishlist',
+	description: `Read a shared wishlist on ${site.name} and buy an item from it as a gift, with no address.`,
+	render: (origin) =>
+		frontmatter(
+			'buy-a-gift-from-a-wishlist',
+			`Read a shared wishlist on ${site.name} and buy an item from it as a gift, with no address.`
+		) +
+		`# Buy a gift from a wishlist
+
+A person can share a wishlist as a link, \`${origin}/w/<token>\`. You, acting for a
+buyer who has that link, can read what the list wants and start a purchase. The
+recipient's address is never shown to you and you never send one: the server
+ships to it. No account and no API key are needed.
+
+## 1. Read the list
+
+\`\`\`sh
+curl ${origin}/api/gifts/<token>
+\`\`\`
+
+Returns \`{ "wishlist": { title, note, ownerName, country, canReceive, items } }\`.
+Each item has \`id\`, \`product\` (name, price in cents, \`available\`), \`options\`
+(for example the size, already chosen by the owner), \`wanted\` and \`remaining\`.
+Only \`remaining\` units can be bought. A wrong token, a private list and a list
+that cannot receive a gift all return the same \`404\`.
+
+## 2. Start the purchase
+
+\`\`\`sh
+curl -X POST ${origin}/api/gifts/<token>/checkout \\
+  -H 'Content-Type: application/json' \\
+  -d '{"email":"buyer@example.com","items":[{"itemId":"<item id>","quantity":1}],"fromName":"Sam","message":"Happy birthday"}'
+\`\`\`
+
+- \`email\` is the buyer's own address, for the receipt. Ask the buyer for it.
+- \`items\` lists \`itemId\` and \`quantity\` (at most 50 entries). Prices come from the server.
+- \`fromName\` and \`message\` are optional.
+- \`201\` returns \`{ order, payment }\`. If \`payment.redirectUrl\` is set, the buyer must
+  pay there; the order is paid only when the payment provider confirms it.
+- \`409\` means someone bought the units first; read the list again. \`422\` lists
+  what to fix. \`429\` means too many orders from this connection.
+
+Units are held for 30 minutes while the buyer pays, then released.
+
+## Rules
+
+- Do not guess a token or try to learn the recipient's address. The API will not give it.
+- Buy only for a person who asked you to, with their own email and consent to pay.
+`
+};
+
 /** Every skill this site publishes, in index order. */
 export const AGENT_SKILLS: readonly AgentSkillDefinition[] = [
 	READ_AS_MARKDOWN,
 	BROWSE_CONTENT,
-	CONTACT
+	CONTACT,
+	BUY_A_GIFT
 ];
 
 /** Look up a skill by its `name`, or undefined when there is no such skill. */

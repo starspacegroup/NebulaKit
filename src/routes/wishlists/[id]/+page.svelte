@@ -49,6 +49,7 @@
 
 	// ---- items
 	let productId = $state('');
+	let productLink = $state('');
 	let quantity = $state(1);
 	let size = $state('');
 	let color = $state('');
@@ -62,14 +63,14 @@
 		if (color) options.Color = color;
 		if (details) options.Details = details;
 		const ok = await call(`/api/wishlists/${list.id}/items`, 'POST', {
-			productId,
+			...(productLink.trim() ? { productLink: productLink.trim() } : { productId }),
 			quantity,
 			options,
 			note: itemNote,
 			priority: priority ? 1 : 0
 		});
 		if (ok) {
-			size = color = details = itemNote = '';
+			size = color = details = itemNote = productLink = '';
 			quantity = 1;
 			priority = false;
 		}
@@ -230,10 +231,14 @@
 		<h3>Add a product</h3>
 		<label>
 			Product
-			<select bind:value={productId} required>
+			<select bind:value={productId} required={!productLink.trim()}>
 				<option value="" disabled>Choose…</option>
 				{#each data.products as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
 			</select>
+		</label>
+		<label>
+			Or paste a link to a product page
+			<input bind:value={productLink} maxlength="500" placeholder="https://…/shop/blue-tee" />
 		</label>
 		<label>How many<input type="number" min="1" max="99" bind:value={quantity} /></label>
 		<label>Size<input bind:value={size} maxlength="60" /></label>

@@ -13,8 +13,13 @@ this file says what is built.
 | `/wishlists`               | Their lists; make a new one.                                                                    |
 | `/wishlists/[id]`          | Share link (copy, stop sharing), address, name and country shown to buyers, surprise mode, items. |
 | `/cart`                    | "Save this cart as a wishlist".                                                                 |
+| `/wishlists`               | "Make a wishlist from this order" for each of their recent paid orders (verified email only).   |
 | `/shop/[slug]`             | "Add to a wishlist", with size and colour.                                                      |
 | `/w/[token]` (anyone)      | The shared list; pick items and quantities, enter an email, a name (or anonymous) and a message. |
+
+In the list manager an item can be added from a menu or by pasting a link to a product page of this
+shop (`/shop/blue-tee`, with or without the site name in front); the server looks the slug up in its
+own catalog, so a link to anything else is refused.
 
 An item carries `options` (`{"Size":"M","Color":"Black"}`, up to 8 short text pairs), a note, a
 quantity wanted and a priority. The options are copied to the order line, so the order can be
@@ -75,9 +80,9 @@ All of these are session routes, not `/api/v1`. Writes must send JSON.
 
 ```yaml
 # the signed-in user's, matched on user id in SQL (someone else's id is a 404)
-GET/POST   /api/wishlists                      # POST accepts lines: [{productId, quantity, options}] to start from a cart
+GET/POST   /api/wishlists                      # POST accepts lines: [{productId, quantity, options}] to start from a cart, or fromOrderId to start from a past order
 GET/PATCH/DELETE /api/wishlists/[id]
-POST       /api/wishlists/[id]/items
+POST       /api/wishlists/[id]/items           # {productId} or {productLink}
 PATCH/DELETE /api/wishlists/[id]/items/[itemId]
 PUT        /api/wishlists/[id]/address         # {addressId: id | null}
 GET/POST   /api/wishlist-addresses             # GET lists label + country only
@@ -91,6 +96,18 @@ Limits: 25 lists per user, 200 items per list, 10 addresses per user, quantity 1
 
 ## Operating notes
 
+- Digital gifts: a list whose items are all digital products needs no address. The order has no
+  shipping address and nothing ships; the admin order page shows "Digital gift for" with the list
+  owner's account email (masked unless PII is revealed), and marking the order shipped sends the
+  owner the usual "a gift is on its way" email. A list with any physical item still needs an
+  address. The shop has no download delivery, so staff deliver the file or key themselves.
+- Past orders belong to a user only by email, since orders store the checkout email and no user id.
+  So "make a wishlist from this order" lists orders only when the account's email is verified
+  (`users.email_verified_at`), compares it case-insensitively, and skips gift orders and orders
+  that are not paid. Another account cannot pull someone else's order by id (a 404).
+- Agents: `/.well-known/agent-skills/buy-a-gift-from-a-wishlist/SKILL.md` describes the two public
+  gift routes. It names no route that needs a session; the chat assistant has no tool calls to
+  hang wishlist actions on, so a skill is the honest agent surface.
 - Apply migration `0038_wishlists.sql`. It also adds `commerce_order_items.options`.
 - Addresses need an encryption key. With none configured, one is generated into KV on the first
   save (`docs/ZERO_ENV_SETUP.md#secrets-at-rest`); set `ENCRYPTION_KEY` for production.
@@ -102,5 +119,5 @@ Limits: 25 lists per user, 200 items per list, 10 addresses per user, quantity 1
 
 ## Not built yet
 
-Digital gifts (they need an email, not an address), importing items by URL, the chat agent's
-wishlist tools, and the "add these again" button on a past order.
+Importing items from other stores by URL (an item must be a product of this shop, because that is
+what a buyer can pay for here), and automatic delivery of digital goods (the shop has none yet).

@@ -647,7 +647,7 @@ bun run deploy`;
 						address once; it is sealed with the site's encryption key and copied only onto the
 						order, so the buyer never sees it, Stripe never receives it and it is not in any
 						buyer's receipt or tracking email. Owners choose the name and country buyers see and
-						whether purchases stay a surprise. Needs migration <code>0038</code>. Details:
+						whether purchases stay a surprise. A list of only digital items needs no address, items can be added by pasting a product link, and a list can start from a past order. Agents can buy from a shared list with the <code>buy-a-gift-from-a-wishlist</code> skill. Needs migration <code>0038</code>. Details:
 						<code>docs/WISHLISTS.md</code>.
 					</p>
 				</div>

@@ -34,6 +34,12 @@
 				<dd>{order.address.name}, {order.address.lines} ({order.address.country})</dd>
 			</div>
 		{/if}
+		{#if order.digitalGiftTo}
+			<div>
+				<dt>Digital gift for</dt>
+				<dd>{order.digitalGiftTo} (the wishlist owner; nothing to ship)</dd>
+			</div>
+		{/if}
 		<div>
 			<dt>Paid with</dt>
 			<dd>{order.paymentProvider ?? '—'}</dd>

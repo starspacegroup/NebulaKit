@@ -8,6 +8,23 @@
 	let busy = $state(false);
 	let problem = $state('');
 
+	async function fromOrder(orderId: string, ref: string) {
+		busy = true;
+		problem = '';
+		try {
+			const response = await fetch('/api/wishlists', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ title: `Order ${ref} again`, fromOrderId: orderId })
+			});
+			const body = await response.json();
+			if (!response.ok) problem = [...(body.details ?? []), body.error].join(' ');
+			else await goto(`/wishlists/${body.id}`);
+		} finally {
+			busy = false;
+		}
+	}
+
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
 		busy = true;
@@ -56,6 +73,25 @@
 		{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
 		<button type="submit" disabled={busy}>Create</button>
 	</form>
+
+	{#if data.pastOrders.length}
+		<h2>Start from something you bought</h2>
+		<ul>
+			{#each data.pastOrders as past (past.id)}
+				<li>
+					<span>
+						Order {past.ref} · {past.createdAt.slice(0, 10)}
+						<span class="meta">
+							{past.items.map((i) => `${i.quantity} × ${i.name}${i.options ? ` (${i.options})` : ''}`).join(', ')}
+						</span>
+					</span>
+					<button type="button" disabled={busy} onclick={() => fromOrder(past.id, past.ref)}>
+						Make a wishlist from this order
+					</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </section>
 
 <style>

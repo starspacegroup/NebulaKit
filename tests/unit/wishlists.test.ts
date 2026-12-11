@@ -34,7 +34,8 @@ import {
 	WishlistError,
 	canClaim,
 	remainingUnits,
-	type OrderStatus
+	type OrderStatus,
+	productSlugFromLink
 } from '@nebulakit/commerce';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
 
@@ -408,5 +409,23 @@ describe('wishlists: input validation', () => {
 		expect(parseCartLines('nope')).toEqual([]);
 		expect(parseCartLines([{ productId: 'p', quantity: 'many' }])).toEqual([{ productId: 'p', quantity: 1, options: {} }]);
 		expect(parseCartLines([{ productId: 'p', quantity: 1000 }])[0].quantity).toBe(99);
+	});
+});
+
+describe('productSlugFromLink', () => {
+	const slug = fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,40}$/);
+	it('finds the slug in any shop link shape', () => {
+		fc.assert(
+			fc.property(slug, fc.constantFrom('https://a.test', 'http://b.example:8080', ''), (s, origin) => {
+				expect(productSlugFromLink(`${origin}/shop/${s}`)).toBe(s);
+				expect(productSlugFromLink(`${origin}/shop/${s}?x=1#top`)).toBe(s);
+			})
+		);
+	});
+	it('refuses everything that is not one product page', () => {
+		for (const bad of ['', '  ', 'https://a.test/', 'https://a.test/shop', 'https://a.test/shop/a/b', '/cart', '/shop/%E0%A4%A', '/shop/a b', 5, null]) {
+			expect(productSlugFromLink(bad)).toBeNull();
+		}
+		expect(productSlugFromLink('x'.repeat(501))).toBeNull();
 	});
 });

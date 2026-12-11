@@ -91,13 +91,17 @@ export async function giftCheckout(
 		lines.push({ productId: item.productId, quantity: wanted.quantity, options: item.options });
 	}
 
-	const address = await openAddress(platform, target.addressId, target.sealed);
-	if (!address) throw new ApiError(404, 'This wishlist is not available');
+	// A list of digital items has no address; nothing ships. Otherwise the address must open.
+	let address: Awaited<ReturnType<typeof openAddress>> = null;
+	if (target.addressId !== null && target.sealed !== null) {
+		address = await openAddress(platform, target.addressId, target.sealed);
+		if (!address) throw new ApiError(404, 'This wishlist is not available');
+	}
 
 	const { cart } = await priceCheckout(db, env, {
 		lines,
 		requestCountry: input.requestCountry,
-		shippingCountry: target.country
+		shippingCountry: target.country ?? undefined
 	});
 
 	const config = await resolveCheckout(db, env);

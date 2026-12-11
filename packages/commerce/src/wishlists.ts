@@ -179,6 +179,34 @@ export function validateWishlistInput(
 	return errors.length ? { ok: false, errors } : { ok: true, value: out };
 }
 
+/**
+ * The product slug named by a pasted shop link: `https://shop.example/shop/blue-tee?ref=x`,
+ * `/shop/blue-tee` or `shop/blue-tee`. Null when the text is not a link to one product page.
+ * It only finds the slug; the caller looks it up in its own catalog, so a link to some other
+ * site's `/shop/x` can at worst name a product that does not exist here.
+ */
+export function productSlugFromLink(text: unknown): string | null {
+	if (typeof text !== 'string') return null;
+	const raw = text.trim();
+	if (!raw || raw.length > 500) return null;
+	let path = raw;
+	try {
+		path = new URL(raw).pathname;
+	} catch {
+		path = raw.split(/[?#]/)[0];
+	}
+	const segments = path.split('/').filter(Boolean);
+	const at = segments.indexOf('shop');
+	if (at === -1 || segments.length !== at + 2) return null;
+	let slug: string;
+	try {
+		slug = decodeURIComponent(segments[at + 1]);
+	} catch {
+		return null;
+	}
+	return /^[a-z0-9][a-z0-9-]{0,99}$/i.test(slug) ? slug : null;
+}
+
 export function validateItemInput(
 	body: unknown,
 	partial: boolean
@@ -693,6 +721,11 @@ function toItemView(row: Row): PublicWishlistItem & { taken: number } {
 	};
 }
 
+/** True when the list has items and every one is a digital product that can still be bought. */
+function allDigital(items: Array<{ product: { type: string; available: boolean } }>): boolean {
+	return items.length > 0 && items.every((i) => i.product.type === 'digital' && i.product.available);
+}
+
 /** What the link shows a buyer. Null for an unknown token and for a private list. */
 export async function getPublicWishlist(
 	db: D1Database,
@@ -716,7 +749,7 @@ export async function getPublicWishlist(
 		ownerName: (row.display_name as string) || null,
 		country:
 			Number(row.show_country) === 1 ? ((row.address_country as string | null) ?? null) : null,
-		canReceive: row.address_id !== null,
+		canReceive: row.address_id !== null || allDigital(items),
 		// `taken` is the owner's business in surprise mode and nobody else's: strip it here.
 		items: items.map(({ taken: _taken, ...item }) => item)
 	};
@@ -776,20 +809,26 @@ export async function getOwnerWishlist(
 export interface GiftTarget {
 	wishlistId: string;
 	ownerId: string;
-	/** The sealed address; the route opens it and copies it onto the order. Never sent to a buyer. */
-	sealed: string;
-	addressId: string;
-	country: string;
+	/**
+	 * The sealed address; the route opens it and copies it onto the order. Never sent to a buyer.
+	 * Null for a list of digital items only, which needs no address.
+	 */
+	sealed: string | null;
+	addressId: string | null;
+	country: string | null;
 	items: Map<string, { productId: string; options: Record<string, string>; remaining: number }>;
 }
 
-/** What a gift checkout needs, by share token. Null for an unknown or private list, or no address. */
+/**
+ * What a gift checkout needs, by share token. Null for an unknown or private list, and for a list
+ * with no address unless everything on it is digital (nothing to ship, so nowhere to ship to).
+ */
 export async function giftTarget(db: D1Database, token: string): Promise<GiftTarget | null> {
 	if (!SHARE_TOKEN.test(token)) return null;
 	const row = await db
 		.prepare(
 			`SELECT w.id, w.owner_id, a.id AS address_id, a.sealed, a.country
-			 FROM wishlists w JOIN wishlist_addresses a ON a.id = w.address_id
+			 FROM wishlists w LEFT JOIN wishlist_addresses a ON a.id = w.address_id
 			 WHERE w.share_token = ? AND w.visibility = 'link'`
 		)
 		.bind(token)
@@ -799,7 +838,9 @@ export async function giftTarget(db: D1Database, token: string): Promise<GiftTar
 		string,
 		{ productId: string; options: Record<string, string>; remaining: number }
 	>();
-	for (const raw of await loadItems(db, row.id as string)) {
+	const loaded = await loadItems(db, row.id as string);
+	if (row.address_id === null && !allDigital(loaded.map(toItemView))) return null;
+	for (const raw of loaded) {
 		const view = toItemView(raw);
 		items.set(view.id, {
 			productId: raw.product_id as string,
@@ -810,9 +851,9 @@ export async function giftTarget(db: D1Database, token: string): Promise<GiftTar
 	return {
 		wishlistId: row.id as string,
 		ownerId: row.owner_id as string,
-		sealed: row.sealed as string,
-		addressId: row.address_id as string,
-		country: row.country as string,
+		sealed: (row.sealed as string | null) ?? null,
+		addressId: (row.address_id as string | null) ?? null,
+		country: (row.country as string | null) ?? null,
 		items
 	};
 }

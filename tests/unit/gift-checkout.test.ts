@@ -11,6 +11,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import {
 	addItem,
 	createProduct,
+	giftTarget,
 	createWishlist,
 	getOrder,
 	getOrderStatus,
@@ -223,5 +224,45 @@ describe('a gift purchase never shows the buyer the address', () => {
 		expect(await openAddress(platform, 'id-1', sealed)).toEqual(address);
 		expect(await openAddress(platform, 'id-2', sealed)).toBeNull();
 		expect(await openAddress(platform, 'id-1', 'garbage')).toBeNull();
+	});
+});
+
+describe('digital gifts need no address', () => {
+	const checkout = (token: string, itemId: string) =>
+		giftCheckout(db, platform, {} as never, {
+			token,
+			body: { email: 'b@example.com', items: [{ itemId, quantity: 1 }], fromName: null, message: '' },
+			origin: 'https://shop.test',
+			requestCountry: 'US'
+		});
+
+	it('sells a list of only digital items with no address, and shows it can receive', async () => {
+		const ebook = (await createProduct(db, { slug: 'ebook', name: 'Ebook', priceCents: 900, type: 'digital' })).id;
+		const listId = await createWishlist(db, OWNER, { title: 'Reading' });
+		const itemId = (await addItem(db, OWNER, listId, { productId: ebook, quantity: 1 })) as string;
+		const token = (await getOwnerWishlist(db, OWNER, listId))!.shareToken;
+		expect((await getPublicWishlist(db, token))?.canReceive).toBe(true);
+		const receipt = await checkout(token, itemId);
+		const order = (await getOrder(db, receipt.order.id))!;
+		expect(order.shippingAddress).toBeNull();
+		expect(order.wishlistId).not.toBeNull();
+		expect(receipt.order.shippingCents).toBe(0);
+	});
+
+	it('still refuses a list with any physical item and no address', async () => {
+		const ebook = (await createProduct(db, { slug: 'ebook', name: 'Ebook', priceCents: 900, type: 'digital' })).id;
+		const listId = await createWishlist(db, OWNER, { title: 'Mixed' });
+		await addItem(db, OWNER, listId, { productId: ebook });
+		const itemId = (await addItem(db, OWNER, listId, { productId: tee })) as string;
+		const token = (await getOwnerWishlist(db, OWNER, listId))!.shareToken;
+		expect((await getPublicWishlist(db, token))?.canReceive).toBe(false);
+		await expect(checkout(token, itemId)).rejects.toMatchObject({ status: 404 });
+	});
+
+	it('refuses an empty list with no address', async () => {
+		const listId = await createWishlist(db, OWNER, { title: 'Empty' });
+		const token = (await getOwnerWishlist(db, OWNER, listId))!.shareToken;
+		expect((await getPublicWishlist(db, token))?.canReceive).toBe(false);
+		expect(await giftTarget(db, token)).toBeNull();
 	});
 });

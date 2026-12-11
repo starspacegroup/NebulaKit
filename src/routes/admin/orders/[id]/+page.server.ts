@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { formatMoney, getOrder, listOrderPaymentEvents } from '@nebulakit/commerce';
+import { formatMoney, getOrder, giftOwnerOf, listOrderPaymentEvents } from '@nebulakit/commerce';
 import { requirePermission } from '$lib/server/auth-guards';
 import {
 	isPiiRevealed,
@@ -26,12 +26,25 @@ export const load: PageServerLoad = async ({ params, locals, platform, cookies }
 	const money = (minor: number, currency = order.currency) => formatMoney(minor, currency);
 	const events = await listOrderPaymentEvents(db, order.id);
 	const address = order.shippingAddress;
+	// A digital gift has no address: staff deliver it to the list owner's account email.
+	let digitalGiftTo: string | null = null;
+	if (order.wishlistId && !address) {
+		const gift = await giftOwnerOf(db, order.id);
+		const owner = gift
+			? await db
+					.prepare('SELECT email FROM users WHERE id = ?')
+					.bind(gift.ownerId)
+					.first<{ email: string | null }>()
+			: null;
+		if (owner?.email) digitalGiftTo = reveal ? owner.email : maskEmail(owner.email);
+	}
 	return {
 		order: {
 			id: order.id,
 			ref: order.id.slice(0, 8),
 			status: order.status,
 			email: reveal ? order.email : maskEmail(order.email),
+			digitalGiftTo,
 			created: order.createdAt,
 			updated: order.updatedAt,
 			address: address
