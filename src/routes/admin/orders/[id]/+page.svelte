@@ -64,7 +64,7 @@
 			<tbody>
 				{#each order.items as item (item.id)}
 					<tr>
-						<td>{item.name}</td>
+						<td>{item.name}{#if item.options}<br /><small>{item.options}</small>{/if}</td>
 						<td class="num">{item.quantity}</td>
 						<td class="num">{item.unit}</td>
 						<td class="num">{item.total}</td>

@@ -7,6 +7,24 @@
 	let { data }: { data: PageData } = $props();
 	let quantity = $state(1);
 	let message = $state('');
+	let listId = $state('');
+	let wantSize = $state('');
+	let wantColor = $state('');
+	let wishMessage = $state('');
+
+	async function addToWishlist(event: SubmitEvent) {
+		event.preventDefault();
+		const options: Record<string, string> = {};
+		if (wantSize) options.Size = wantSize;
+		if (wantColor) options.Color = wantColor;
+		const response = await fetch(`/api/wishlists/${listId}/items`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ productId: data.product.id, quantity, options })
+		});
+		const body = await response.json().catch(() => ({}));
+		wishMessage = response.ok ? 'Added to your wishlist.' : (body.error ?? 'Could not add it.');
+	}
 
 	function add(event: SubmitEvent) {
 		event.preventDefault();
@@ -57,6 +75,28 @@
 				</label>
 				<button type="submit">Add to cart</button>
 			</form>
+			{#if data.wishlists}
+				<form onsubmit={addToWishlist} class="wish">
+					<h2>Add to a wishlist</h2>
+					{#if data.wishlists.length}
+						<label>
+							List
+							<select bind:value={listId} required>
+								<option value="" disabled>Choose…</option>
+								{#each data.wishlists as w (w.id)}<option value={w.id}>{w.title}</option>{/each}
+							</select>
+						</label>
+						<label>Size <input bind:value={wantSize} maxlength="60" /></label>
+						<label>Color <input bind:value={wantColor} maxlength="60" /></label>
+						<button type="submit">Add to wishlist</button>
+					{:else}
+						<p><a href="/wishlists">Make a wishlist</a> first.</p>
+					{/if}
+					<p role="status">{wishMessage}</p>
+				</form>
+			{:else}
+				<p><a href="/auth/login?next=/shop/{data.product.slug}">Sign in</a> to add this to a wishlist.</p>
+			{/if}
 			<p role="status" class="status">
 				{message}
 				{#if message}<a href="/cart">View cart</a>{/if}

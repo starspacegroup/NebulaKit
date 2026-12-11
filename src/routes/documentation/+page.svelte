@@ -638,6 +638,20 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Wishlists</h3>
+					<p>
+						A signed-in user keeps lists at <code>/wishlists</code>: save the cart as a list, add a
+						product from its page with a size or colour, mark what is most wanted, and share the
+						list by its link, <code>/w/[token]</code>. Anyone with the link sees what is wanted and
+						what is still unbought, and buys it with only an email. The list owner saves a delivery
+						address once; it is sealed with the site's encryption key and copied only onto the
+						order, so the buyer never sees it, Stripe never receives it and it is not in any
+						buyer's receipt or tracking email. Owners choose the name and country buyers see and
+						whether purchases stay a surprise. Needs migration <code>0038</code>. Details:
+						<code>docs/WISHLISTS.md</code>.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Regional pricing</h3>
 					<p>
 						<code>/admin/settings/pricing</code> lowers prices for shoppers in countries where money

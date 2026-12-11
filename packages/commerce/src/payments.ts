@@ -35,7 +35,14 @@ export interface PaymentSession {
  *   `clientSecret` and no address. (A card whose bank insists on a full page of its own comes back
  *   to this address; the page passes it when it confirms the payment.)
  */
-export type PaymentUrls = { successUrl: string; cancelUrl: string } | { returnUrl: string };
+export type PaymentUrls =
+	| {
+			successUrl: string;
+			cancelUrl: string;
+			/** Close Stripe's page this many minutes from now (30 to 1440). A gift order's hold needs it. */
+			expiresInMinutes?: number;
+	  }
+	| { returnUrl: string };
 
 export interface PaymentProvider {
 	readonly name: string;
@@ -230,6 +237,10 @@ export function stripePayments(
 			form.set('mode', 'payment');
 			form.set('success_url', urls.successUrl);
 			form.set('cancel_url', urls.cancelUrl);
+			if (urls.expiresInMinutes !== undefined) {
+				const minutes = Math.min(1440, Math.max(30, Math.ceil(urls.expiresInMinutes)));
+				form.set('expires_at', String(Math.floor(Date.now() / 1000) + minutes * 60));
+			}
 			form.set('customer_email', order.email);
 			form.set('client_reference_id', order.id);
 			form.set('metadata[orderId]', order.id);

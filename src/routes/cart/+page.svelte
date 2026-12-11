@@ -77,6 +77,33 @@
 		await tick();
 		problemsBox?.focus();
 	}
+	let savingList = $state(false);
+	let listProblem = $state('');
+
+	/** The cart becomes a wishlist the signed-in user can share (docs/WISHLISTS.md). */
+	async function saveAsWishlist() {
+		savingList = true;
+		listProblem = '';
+		try {
+			const response = await fetch('/api/wishlists', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					title: 'My wishlist',
+					lines: cart.map((line) => ({ productId: line.productId, quantity: line.quantity }))
+				})
+			});
+			if (response.status === 401) {
+				location.href = '/auth/login?next=/cart';
+				return;
+			}
+			const body = await response.json();
+			if (!response.ok) listProblem = body.error ?? 'Could not save the wishlist.';
+			else location.href = `/wishlists/${body.id}`;
+		} finally {
+			savingList = false;
+		}
+	}
 	let placed = $state<{ id: string; totalCents: number; currency: string } | null>(null);
 
 	// Coming back from the payment page with ?order=…, the cart has been paid for.
@@ -366,6 +393,13 @@
 					: ''}. Shipping and tax are added when you place the order.
 			</p>
 		{/if}
+
+		<p class="wish">
+			<button type="button" onclick={saveAsWishlist} disabled={savingList}>
+				{savingList ? 'Saving…' : 'Save this cart as a wishlist'}
+			</button>
+			{#if listProblem}<span class="problems" role="alert">{listProblem}</span>{/if}
+		</p>
 
 		<form onsubmit={checkout}>
 			<h2>Checkout</h2>
