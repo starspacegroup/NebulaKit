@@ -50,6 +50,9 @@ jobs:
       - name: Validate theme contrast
         run: bun run validate:contrast
 
+      - name: Validate spacing scale
+        run: bun run validate:spacing
+
       # The repository intentionally commits placeholder Cloudflare ids. A
       # production build rejects them, while this local-only CI build reports
       # them and compiles without contacting Cloudflare.

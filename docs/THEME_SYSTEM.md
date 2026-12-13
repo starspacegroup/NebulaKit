@@ -110,13 +110,29 @@ Apply `data-theme="dark"` to `<html>` or any container:
 ### Spacing
 
 ```css
+--spacing-2xs: 0.125rem; /* 2px */
 --spacing-xs: 0.25rem; /* 4px */
 --spacing-sm: 0.5rem; /* 8px */
+--spacing-smd: 0.75rem; /* 12px */
 --spacing-md: 1rem; /* 16px */
+--spacing-mdl: 1.25rem; /* 20px */
 --spacing-lg: 1.5rem; /* 24px */
 --spacing-xl: 2rem; /* 32px */
 --spacing-2xl: 3rem; /* 48px */
 ```
+
+### Spacing is enforced
+
+Every `padding`, `margin`, and `gap` uses a token from the scale above. Relative units (`em`, `ch`, `%`,
+`vw`), `0`, `auto`, and `1px` hairlines are allowed; a fixed `px` or `rem` length is not.
+
+- `bun run validate:spacing` lists each violation. CI runs it, and so does `tests/unit/spacing-guard.test.ts`.
+- `bun run fix:spacing` snaps each one to the nearest token (a tie goes up).
+- A line that must stay pixel-exact carries `spacing-ok: <reason>` in a comment on it or the line above.
+- `tests/e2e/spacing.test.ts` renders every static page at 360, 768, and 1280 px. It fails when the page
+  scrolls sideways, text sits within 8px of the viewport edge, or two lines of text overlap. Add a new
+  page to `ROUTES`; `tests/unit/spacing-routes.test.ts` fails if you forget.
+- The scale lives in two places that must agree: `src/app.css` and `SCALE` in `scripts/spacing.mjs`.
 
 ### Layout Widths
 

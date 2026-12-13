@@ -645,9 +645,12 @@ bun run deploy`;
 						list by its link, <code>/w/[token]</code>. Anyone with the link sees what is wanted and
 						what is still unbought, and buys it with only an email. The list owner saves a delivery
 						address once; it is sealed with the site's encryption key and copied only onto the
-						order, so the buyer never sees it, Stripe never receives it and it is not in any
-						buyer's receipt or tracking email. Owners choose the name and country buyers see and
-						whether purchases stay a surprise. A list of only digital items needs no address, items can be added by pasting a product link, and a list can start from a past order. Agents can buy from a shared list with the <code>buy-a-gift-from-a-wishlist</code> skill. Needs migration <code>0038</code>. Details:
+						order, so the buyer never sees it, Stripe never receives it and it is not in any buyer's
+						receipt or tracking email. Owners choose the name and country buyers see and whether
+						purchases stay a surprise. A list of only digital items needs no address, items can be
+						added by pasting a product link, and a list can start from a past order. Agents can buy
+						from a shared list with the <code>buy-a-gift-from-a-wishlist</code> skill. Needs
+						migration <code>0038</code>. Details:
 						<code>docs/WISHLISTS.md</code>.
 					</p>
 				</div>
@@ -1497,6 +1500,11 @@ bun run db:migrate:list`}
 					<ul>
 						<li><code>bun run deploy</code> builds then deploys .svelte-kit/cloudflare.</li>
 						<li><code>bun run validate:contrast</code> checks theme contrast.</li>
+						<li>
+							<code>bun run validate:spacing</code> fails when a padding, margin or gap uses a fixed
+							length instead of a <code>--spacing-*</code> token; <code>bun run fix:spacing</code> snaps
+							them.
+						</li>
 						<li><code>bun run validate:all</code> runs check + test + contrast validation.</li>
 					</ul>
 				</div>
@@ -1781,12 +1789,12 @@ bun run test:all`}
 	.docs-nav-label span,
 	.docs-group-label span {
 		color: var(--color-primary);
-		margin-right: 0.25rem;
+		margin-right: var(--spacing-xs);
 	}
 
 	.docs-nav a {
 		display: block;
-		padding: 0.3rem var(--spacing-sm);
+		padding: var(--spacing-xs) var(--spacing-sm);
 		color: var(--color-text-secondary);
 		text-decoration: none;
 		border-left: 2px solid transparent;
@@ -1817,7 +1825,7 @@ bun run test:all`}
 	.docs-tile {
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: var(--spacing-xs);
 		padding: var(--spacing-md);
 		background-color: var(--color-surface);
 		border: 1px solid var(--color-border);
@@ -1859,7 +1867,7 @@ bun run test:all`}
 	}
 
 	.docs-group-blurb {
-		margin: 0.25rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-text-secondary);
 	}
 
@@ -1970,7 +1978,7 @@ bun run test:all`}
 		overflow-wrap: anywhere;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		background-color: var(--color-surface);
 		border-radius: var(--radius-sm);
 		color: var(--color-text);
@@ -2100,7 +2108,7 @@ bun run test:all`}
 	.quickstart-tag {
 		display: inline-flex;
 		align-items: center;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		font-size: 0.8rem;
 		font-weight: 600;
 		border-radius: 999px;
@@ -2126,14 +2134,14 @@ bun run test:all`}
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.6rem 0.8rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		background-color: var(--color-surface);
 	}
 
 	.window-controls {
 		display: flex;
-		gap: 0.35rem;
+		gap: var(--spacing-xs);
 	}
 
 	.window-dot {
@@ -2176,13 +2184,13 @@ bun run test:all`}
 	}
 
 	.quickstart-line--comment {
-		margin-top: 0.15rem;
+		margin-top: var(--spacing-2xs);
 	}
 
 	.quickstart-line--command {
 		display: flex;
 		align-items: baseline;
-		gap: 0.4rem;
+		gap: var(--spacing-sm);
 	}
 
 	.token-comment {
@@ -2191,7 +2199,7 @@ bun run test:all`}
 
 	.token-prompt {
 		color: var(--color-success);
-		margin-right: 0.4rem;
+		margin-right: var(--spacing-sm);
 	}
 
 	.token-bin {

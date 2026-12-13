@@ -19,7 +19,8 @@ bun run test             # vitest run
 bun run test:coverage    # vitest run --coverage — fails below 95% (the real gate)
 bun run test:e2e         # db:migrate:local, then playwright
 bun run validate:contrast   # WCAG contrast check over src/app.css themes
-bun run validate:all     # check + test + validate:contrast
+bun run validate:spacing   # every padding/margin/gap on the --spacing-* scale (fix:spacing snaps them)
+bun run validate:all     # check + test + validate:contrast + validate:spacing
 bun run deploy           # build + wrangler pages deploy
 ```
 

@@ -21,6 +21,13 @@ the architecture.
   local D1 migration gate. Add migration-sensitive tests. See `migrations/README.md`.
 - Use theme tokens from `src/app.css`. Do not hardcode colors. Add the light value and the dark value
   together. Run contrast validation. See `docs/THEME_SYSTEM.md`.
+- Every `padding`, `margin`, and `gap` takes its length from the `--spacing-*` scale in
+  `src/app.css`. Do not write a fixed `px` or `rem` length. `bun run fix:spacing` snaps old values
+  to the nearest token. `bun run validate:spacing` and `tests/unit/spacing-guard.test.ts` fail on any
+  that remain. A line that must keep a fixed length carries `spacing-ok: <reason>`. Add each new
+  static page to `ROUTES` in `tests/e2e/spacing.test.ts`: it fails when a page scrolls sideways,
+  text touches the viewport edge, or text overlaps text at 360, 768, and 1280 px. See
+  `docs/THEME_SYSTEM.md`.
 - Code samples use `CodeBlock` from `$lib/ui`, never a bare `<pre>`. Its colours are the `--code-*`
   tokens; add a new token kind in the light and dark theme together. See `docs/UI_KIT.md`.
 - Put logs, generated analysis, debug traces, and temporary files in the ignored `.llm-outputs/`
