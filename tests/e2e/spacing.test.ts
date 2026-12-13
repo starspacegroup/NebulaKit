@@ -98,7 +98,13 @@ async function measure(page: Page) {
 				);
 			}
 			for (const line of Array.from(range.getClientRects())) {
-				if (line.width > 0 && line.height > 0) blocks.push({ el, r: line });
+				if (line.width <= 0 || line.height <= 0) continue;
+				// A tight line-height (a big display number at 0.9) is shorter than the
+				// glyph box; what a reader sees as a line is the line-height band.
+				const lh = parseFloat(cs.lineHeight);
+				const h = Number.isFinite(lh) && lh < line.height ? lh : line.height;
+				const top = line.top + (line.height - h) / 2;
+				blocks.push({ el, r: new DOMRect(line.left, top, line.width, h) });
 			}
 		}
 		for (let i = 0; i < blocks.length; i++) {
