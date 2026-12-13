@@ -165,9 +165,9 @@
 	.tags__chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		max-width: 100%;
-		padding: 2px 2px 2px var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-2xs) var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		background: var(--color-background);

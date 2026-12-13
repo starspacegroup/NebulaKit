@@ -63,17 +63,17 @@
 	.image-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 	}
 
 	.image-field-row {
 		display: flex;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 	}
 
 	.image-field-row input[type='text'] {
 		flex: 1;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -82,7 +82,7 @@
 	}
 
 	.image-field-upload {
-		padding: 0.5rem 0.875rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);

@@ -992,8 +992,8 @@
 	.key-voice-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
-		padding: 2px 8px;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		text-transform: capitalize;
@@ -1307,7 +1307,7 @@
 		font-size: 0.813rem;
 		color: var(--color-text-secondary);
 		background: var(--color-background);
-		padding: 2px 8px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 	}
 
@@ -1366,7 +1366,7 @@
 	.model-pricing {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.price-row {
@@ -1385,11 +1385,11 @@
 	.price-tag {
 		display: inline-flex;
 		align-items: center;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		font-size: 0.688rem;
 		color: var(--color-text-secondary);
 		background: var(--color-surface);
-		padding: 1px 4px;
+		padding: 1px var(--spacing-xs);
 		border-radius: var(--radius-sm);
 		font-family: monospace;
 	}
@@ -1506,7 +1506,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 2px 0;
+		padding: var(--spacing-2xs) 0;
 		font-size: 0.813rem;
 	}
 
@@ -1530,8 +1530,8 @@
 	.key-model-count {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
-		padding: 2px 8px;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		background: var(--color-primary);

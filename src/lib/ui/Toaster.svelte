@@ -58,7 +58,7 @@
 	}
 
 	.toast button {
-		padding: 0.25rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: transparent;

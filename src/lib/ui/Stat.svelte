@@ -94,7 +94,7 @@
 	}
 
 	.stat__delta {
-		padding: 0.0625rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		background: color-mix(in srgb, var(--tone) 14%, transparent);
 		/* Pulled toward the text colour so the tone keeps 4.5:1 on its own tint in both themes. */

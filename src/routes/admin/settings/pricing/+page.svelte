@@ -189,7 +189,7 @@
 	.pricing {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		max-width: 44rem;
 		color: var(--color-text);
 	}
@@ -205,8 +205,8 @@
 	.preview {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
+		gap: var(--spacing-smd);
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
@@ -214,23 +214,23 @@
 	.row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.check {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		min-height: 2.75rem;
 	}
 	input,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.4rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -254,7 +254,7 @@
 	button {
 		align-self: flex-start;
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: none;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);

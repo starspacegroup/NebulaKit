@@ -110,7 +110,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0.15rem 0.45rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.625rem;
 		font-weight: 700;

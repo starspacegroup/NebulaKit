@@ -582,7 +582,7 @@
 		height: 1.25rem;
 		color: var(--color-text-secondary);
 		flex-shrink: 0;
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 	}
 
 	.detail-content {

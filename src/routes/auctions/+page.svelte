@@ -63,32 +63,32 @@
 	.auctions {
 		max-width: 72rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	header {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	h1 {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--spacing-md);
 	}
 	.grid {
 		list-style: none;
-		margin: 0 0 1.5rem;
+		margin: 0 0 var(--spacing-lg);
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	.grid a {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 		height: 100%;
-		padding: 1rem;
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -108,7 +108,7 @@
 	}
 	.badge {
 		align-self: flex-start;
-		padding: 0.1rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		font-size: 0.75rem;

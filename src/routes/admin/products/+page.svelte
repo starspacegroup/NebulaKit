@@ -213,7 +213,7 @@
 	.products {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p {
@@ -221,7 +221,7 @@
 	}
 	.card,
 	.list li {
-		padding: 1rem;
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -230,7 +230,7 @@
 	.edit {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	h2,
 	h3 {
@@ -238,13 +238,13 @@
 		font-size: 1.1rem;
 	}
 	.price {
-		margin-left: 0.5rem;
+		margin-left: var(--spacing-sm);
 		color: var(--color-text-secondary);
 		font-weight: 400;
 	}
 	.badge {
-		margin-left: 0.5rem;
-		padding: 0.1rem 0.5rem;
+		margin-left: var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text-secondary);
@@ -254,7 +254,7 @@
 	.fields {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	@media (min-width: 40rem) {
 		.fields {
@@ -272,18 +272,18 @@
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.check {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	input,
 	select,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -296,11 +296,11 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-md);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -323,7 +323,7 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	.list li.archived {
 		opacity: 0.8;
@@ -333,7 +333,7 @@
 	}
 	.error {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-error);
 	}
 </style>

@@ -86,17 +86,17 @@
 	}
 
 	.btn--sm {
-		padding: 0.375rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		font-size: 0.875rem;
 	}
 
 	.btn--md {
-		padding: 0.625rem 1.125rem;
+		padding: var(--spacing-smd) var(--spacing-mdl);
 		font-size: 1rem;
 	}
 
 	.btn--lg {
-		padding: 0.875rem 1.5rem;
+		padding: var(--spacing-md) var(--spacing-lg);
 		font-size: 1.125rem;
 	}
 

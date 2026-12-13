@@ -187,7 +187,7 @@
 <style>
 	.card {
 		display: grid;
-		gap: 0.6rem;
+		gap: var(--spacing-sm);
 	}
 	.field.waiting {
 		min-height: 0;
@@ -200,11 +200,11 @@
 		line-height: 1.5;
 	}
 	.state p {
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--spacing-smd);
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0.5rem 1.25rem;
+		padding: var(--spacing-sm) var(--spacing-mdl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

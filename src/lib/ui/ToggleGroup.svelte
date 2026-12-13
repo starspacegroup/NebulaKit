@@ -89,9 +89,9 @@
 	.toggle-group {
 		display: inline-flex;
 		flex-wrap: wrap;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		max-width: 100%;
-		padding: 2px;
+		padding: var(--spacing-2xs);
 		border-radius: var(--radius-md);
 	}
 

@@ -70,7 +70,9 @@
 			<tbody>
 				{#each order.items as item (item.id)}
 					<tr>
-						<td>{item.name}{#if item.options}<br /><small>{item.options}</small>{/if}</td>
+						<td
+							>{item.name}{#if item.options}<br /><small>{item.options}</small>{/if}</td
+						>
 						<td class="num">{item.quantity}</td>
 						<td class="num">{item.unit}</td>
 						<td class="num">{item.total}</td>
@@ -145,7 +147,7 @@
 		max-width: var(--layout-page-max-width);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		min-width: 0;
 		color: var(--color-text);
 	}
@@ -163,7 +165,7 @@
 	}
 	.card {
 		margin: 0;
-		padding: 1rem;
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -172,8 +174,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 0.25rem 1rem;
-		padding: 0.25rem 0;
+		gap: var(--spacing-xs) var(--spacing-md);
+		padding: var(--spacing-xs) 0;
 	}
 	dt {
 		color: var(--color-text-secondary);
@@ -208,7 +210,7 @@
 	}
 	th,
 	td {
-		padding: 0.6rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		text-align: left;
 	}

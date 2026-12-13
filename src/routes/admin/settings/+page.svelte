@@ -633,7 +633,7 @@
 
 	.setup-badge {
 		display: inline-block;
-		padding: 2px 8px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -645,7 +645,7 @@
 
 	.key-provider {
 		display: inline-block;
-		padding: 2px 8px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		background: var(--color-background);

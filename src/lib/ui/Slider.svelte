@@ -73,7 +73,7 @@
 	input::-webkit-slider-thumb {
 		width: 1.125rem;
 		height: 1.125rem;
-		margin-top: -0.375rem;
+		margin-top: calc(-1 * var(--spacing-sm));
 		border: 2px solid var(--color-background);
 		border-radius: 50%;
 		background: var(--color-primary-solid);

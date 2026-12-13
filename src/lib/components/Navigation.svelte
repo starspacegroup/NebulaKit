@@ -478,7 +478,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.625rem;
 		font-weight: 700;
@@ -518,7 +518,7 @@
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 		color: var(--color-text-secondary);
@@ -855,7 +855,7 @@
 	.user-info {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.user-name {

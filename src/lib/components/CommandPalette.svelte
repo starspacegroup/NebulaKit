@@ -529,7 +529,7 @@
 
 		.command-badge {
 			font-size: 0.563rem;
-			padding: 0.0625rem 0.25rem;
+			padding: var(--spacing-2xs) var(--spacing-xs);
 		}
 
 		.command-description {
@@ -544,12 +544,12 @@
 
 		.hint {
 			font-size: 0.563rem;
-			gap: 0.188rem;
+			gap: var(--spacing-xs);
 		}
 
 		kbd {
 			font-size: 0.563rem;
-			padding: 0.0625rem 0.188rem;
+			padding: var(--spacing-2xs) var(--spacing-xs);
 		}
 	}
 
@@ -648,7 +648,7 @@
 	.command-label {
 		font-weight: 500;
 		color: var(--color-text);
-		margin-bottom: 0.125rem;
+		margin-bottom: var(--spacing-2xs);
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm);
@@ -659,7 +659,7 @@
 		font-weight: 600;
 		color: var(--color-primary);
 		background: var(--color-surface-hover);
-		padding: 0.125rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-md);
 		border: 1px solid var(--color-primary);
 	}
@@ -697,7 +697,7 @@
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 	}

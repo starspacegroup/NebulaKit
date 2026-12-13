@@ -571,16 +571,16 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem;
-		padding: 0.375rem;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-sm);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-surface);
 	}
 
 	.rte-group {
 		display: flex;
-		gap: 0.125rem;
-		padding: 0 0.25rem;
+		gap: var(--spacing-2xs);
+		padding: 0 var(--spacing-xs);
 		border-right: 1px solid var(--color-border);
 	}
 
@@ -596,7 +596,7 @@
 	.rte-btn {
 		min-width: 1.9rem;
 		height: 1.9rem;
-		padding: 0 0.4rem;
+		padding: 0 var(--spacing-sm);
 		background: none;
 		border: 1px solid transparent;
 		border-radius: var(--radius-sm);
@@ -646,15 +646,15 @@
 
 	.rte-linkbar {
 		display: flex;
-		gap: 0.375rem;
-		padding: 0.375rem;
+		gap: var(--spacing-sm);
+		padding: var(--spacing-sm);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-surface);
 	}
 
 	.rte-linkbar input {
 		flex: 1;
-		padding: 0.25rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -666,13 +666,13 @@
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
 		align-self: center;
-		padding: 0 0.375rem;
+		padding: 0 var(--spacing-sm);
 	}
 
 	.rte-upload-error {
 		color: var(--color-danger);
 		font-size: 0.8125rem;
-		padding: 0.375rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		margin: 0;
 	}
@@ -692,7 +692,7 @@
 	/* ProseMirror content styling */
 	.rte-editor :global(.ProseMirror) {
 		min-height: 16rem;
-		padding: 0.75rem 1rem;
+		padding: var(--spacing-smd) var(--spacing-md);
 		outline: none;
 		color: var(--color-text);
 		font-size: 0.9375rem;
@@ -712,13 +712,13 @@
 
 	.rte-editor :global(.ProseMirror ul),
 	.rte-editor :global(.ProseMirror ol) {
-		padding-left: 1.5rem;
+		padding-left: var(--spacing-lg);
 		margin: 0 0 0.75em;
 	}
 
 	.rte-editor :global(.ProseMirror blockquote) {
 		border-left: 3px solid var(--color-border);
-		padding-left: 1rem;
+		padding-left: var(--spacing-md);
 		margin: 0 0 0.75em;
 		color: var(--color-text-secondary);
 	}
@@ -727,7 +727,7 @@
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		overflow-x: auto;
@@ -780,7 +780,7 @@
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		line-height: 1.6;
-		padding: 0.75rem 1rem;
+		padding: var(--spacing-smd) var(--spacing-md);
 		resize: vertical;
 		outline: none;
 	}
@@ -790,18 +790,18 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		border: 1px dashed var(--color-primary);
 		border-radius: var(--radius-md);
 		background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
-		padding: 0.6rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		margin: 0.75em 0;
 	}
 
 	.rte-editor :global(.rte-embed-info) {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: var(--spacing-2xs);
 		font-size: 0.8125rem;
 	}
 
@@ -818,7 +818,7 @@
 
 	.rte-editor :global(.rte-embed-actions) {
 		display: flex;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 		flex: none;
 	}
 
@@ -828,7 +828,7 @@
 		border-radius: var(--radius-sm);
 		color: var(--color-text-secondary);
 		font-size: 0.75rem;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		cursor: pointer;
 	}
 
@@ -846,7 +846,7 @@
 		align-items: center;
 		justify-content: center;
 		z-index: 200;
-		padding: 1rem;
+		padding: var(--spacing-md);
 	}
 
 	.rte-modal {
@@ -855,12 +855,12 @@
 		border-radius: var(--radius-lg);
 		width: 100%;
 		max-width: 460px;
-		padding: 1rem;
+		padding: var(--spacing-md);
 	}
 
 	.rte-modal h3 {
 		font-size: 0.9375rem;
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--spacing-smd);
 		color: var(--color-text);
 	}
 
@@ -868,8 +868,8 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		margin: 0 0 0.75rem;
+		gap: var(--spacing-sm);
+		margin: 0 0 var(--spacing-smd);
 		padding: 0;
 		max-height: 320px;
 		overflow-y: auto;
@@ -879,12 +879,12 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--spacing-2xs);
 		text-align: left;
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		color: var(--color-text);
 		cursor: pointer;
 		font-size: 0.8125rem;
@@ -907,26 +907,26 @@
 		color: var(--color-text);
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		resize: vertical;
 	}
 
 	.rte-props-error {
 		color: var(--color-danger);
 		font-size: 0.8125rem;
-		margin-top: 0.375rem;
+		margin-top: var(--spacing-sm);
 	}
 
 	.rte-props-form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 
 	.rte-props-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.rte-props-label {
@@ -944,7 +944,7 @@
 		border-radius: var(--radius-md);
 		color: var(--color-text);
 		font-size: 0.875rem;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 	}
 
 	.rte-props-field input[type='checkbox'] {
@@ -959,7 +959,7 @@
 	.rte-modal-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.375rem;
-		margin-top: 0.75rem;
+		gap: var(--spacing-sm);
+		margin-top: var(--spacing-smd);
 	}
 </style>

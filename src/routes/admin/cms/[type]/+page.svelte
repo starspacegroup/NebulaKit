@@ -508,7 +508,7 @@
 
 	.tag-chip {
 		display: inline-block;
-		padding: 0.125rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -649,7 +649,7 @@
 		display: block;
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
-		margin-top: 0.125rem;
+		margin-top: var(--spacing-2xs);
 	}
 
 	.td-date {
@@ -670,7 +670,7 @@
 
 	.status-badge {
 		display: inline-block;
-		padding: 0.125rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 500;

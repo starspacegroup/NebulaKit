@@ -98,7 +98,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
 		align-content: center;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		min-height: 56px;
 		min-width: 44px;
 		padding: var(--spacing-xs);
@@ -140,7 +140,7 @@
 		inset-block-start: -4px;
 		inset-inline-start: 100%;
 		min-width: 1.1rem;
-		padding: 0 0.25rem;
+		padding: 0 var(--spacing-xs);
 		border-radius: 999px;
 		background: var(--color-danger-solid);
 		color: var(--color-on-solid);

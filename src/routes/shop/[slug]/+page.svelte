@@ -95,7 +95,9 @@
 					<p role="status">{wishMessage}</p>
 				</form>
 			{:else}
-				<p><a href="/auth/login?next=/shop/{data.product.slug}">Sign in</a> to add this to a wishlist.</p>
+				<p>
+					<a href="/auth/login?next=/shop/{data.product.slug}">Sign in</a> to add this to a wishlist.
+				</p>
 			{/if}
 			<p role="status" class="status">
 				{message}
@@ -109,12 +111,12 @@
 	.product {
 		max-width: 64rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	.layout {
 		display: grid;
-		gap: 1.5rem;
+		gap: var(--spacing-lg);
 	}
 	@media (min-width: 48rem) {
 		.layout:has(img) {
@@ -130,7 +132,7 @@
 		font-weight: 600;
 	}
 	.was {
-		margin-right: 0.5rem;
+		margin-right: var(--spacing-sm);
 		color: var(--color-text-secondary);
 		font-weight: 400;
 	}
@@ -138,17 +140,17 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: flex-end;
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input {
 		width: 6rem;
 		min-height: 2.75rem;
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -157,7 +159,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);

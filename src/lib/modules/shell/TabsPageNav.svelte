@@ -141,7 +141,7 @@
 	}
 
 	.tab__badge {
-		padding: 0 0.4rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		background: var(--color-surface);

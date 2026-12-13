@@ -140,7 +140,7 @@
 	}
 
 	.code__lang {
-		padding: 0 0.375rem;
+		padding: 0 var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface-hover);
 		font-size: 0.75rem;
@@ -150,10 +150,10 @@
 	.code__copy {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 		min-height: 2rem;
 		margin-left: auto;
-		padding: 0.25rem 0.625rem;
+		padding: var(--spacing-xs) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);

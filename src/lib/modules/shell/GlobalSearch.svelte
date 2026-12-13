@@ -406,7 +406,7 @@
 	.option {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		min-height: 44px;
 		padding: var(--spacing-sm);
 		border-radius: var(--radius-md);

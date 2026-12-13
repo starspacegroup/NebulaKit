@@ -113,14 +113,14 @@
 		margin: 0 0 var(--spacing-sm) 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.task-item {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		padding: 0.375rem var(--spacing-sm);
+		padding: var(--spacing-sm) var(--spacing-sm);
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -213,7 +213,7 @@
 	.task-add-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 		padding: var(--spacing-xs) var(--spacing-sm);
 		background: var(--color-primary);
 		color: var(--color-background);

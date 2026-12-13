@@ -147,7 +147,8 @@
 		gap: var(--spacing-xs);
 		min-height: 2.75rem;
 		padding-block: var(--spacing-xs);
-		padding-inline: calc(var(--level, 1) * 1.25rem - 0.75rem) var(--spacing-md);
+		padding-inline: calc(var(--level, 1) * var(--spacing-mdl) - var(--spacing-smd))
+			var(--spacing-md);
 		border-inline-start: 3px solid transparent;
 		border-radius: var(--radius-md);
 		color: var(--color-text);

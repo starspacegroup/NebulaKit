@@ -75,7 +75,7 @@
 	}
 
 	.callout-body {
-		margin: 0.25rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-text-secondary);
 	}
 </style>

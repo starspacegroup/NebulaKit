@@ -204,8 +204,8 @@
 		position: absolute;
 		z-index: 5;
 		display: grid;
-		gap: 2px;
-		padding: 0.375rem 0.625rem;
+		gap: var(--spacing-2xs);
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -232,7 +232,7 @@
 		grid-template-columns: auto 1fr auto auto;
 		align-items: center;
 		gap: var(--spacing-sm);
-		padding: 2px var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-xs);
 		border-radius: var(--radius-sm);
 		color: var(--color-text);
 	}

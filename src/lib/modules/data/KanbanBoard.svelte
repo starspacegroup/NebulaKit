@@ -409,7 +409,7 @@
 	}
 
 	.kanban__tags li {
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 	}
@@ -457,7 +457,7 @@
 	.kanban__btn,
 	.kanban__primary {
 		min-height: 2.75rem;
-		padding: 0.5rem 1rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);

@@ -147,7 +147,7 @@
 	.cform__btn,
 	.cform__primary {
 		min-height: 2.75rem;
-		padding: 0.5rem 1.125rem;
+		padding: var(--spacing-sm) var(--spacing-mdl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);

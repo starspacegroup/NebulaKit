@@ -129,7 +129,7 @@
 
 	@media (min-width: 48rem) {
 		.hero {
-			padding: 4rem var(--spacing-xl);
+			padding: var(--spacing-2xl) var(--spacing-xl);
 		}
 
 		.hero--split {

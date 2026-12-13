@@ -292,7 +292,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 3px;
+		gap: var(--spacing-xs);
 		height: 24px;
 		width: 24px;
 	}

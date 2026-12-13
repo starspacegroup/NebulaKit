@@ -92,7 +92,15 @@
 		editing = id;
 		label = '';
 		if (id === 'new') {
-			address = { name: '', line1: '', line2: '', city: '', state: '', postalCode: '', country: 'US' };
+			address = {
+				name: '',
+				line1: '',
+				line2: '',
+				city: '',
+				state: '',
+				postalCode: '',
+				country: 'US'
+			};
 			return;
 		}
 		const response = await fetch(`/api/wishlist-addresses/${id}`);
@@ -115,7 +123,8 @@
 				problem = [...(body.details ?? []), body.error].join(' ');
 				return;
 			}
-			if (await call(`/api/wishlists/${list.id}/address`, 'PUT', { addressId: body.id })) editing = null;
+			if (await call(`/api/wishlists/${list.id}/address`, 'PUT', { addressId: body.id }))
+				editing = null;
 		} else if (await call(`/api/wishlist-addresses/${editing}`, 'PUT', payload)) {
 			editing = null;
 		}
@@ -136,15 +145,33 @@
 	<h2>Share</h2>
 	{#if list.visibility === 'link'}
 		<p>Anyone with this link can see the list and buy from it.</p>
-		<p><input type="text" readonly value={shareUrl} aria-label="Share link" onfocus={(e) => e.currentTarget.select()} /></p>
+		<p>
+			<input
+				type="text"
+				readonly
+				value={shareUrl}
+				aria-label="Share link"
+				onfocus={(e) => e.currentTarget.select()}
+			/>
+		</p>
 		<button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
-		<button type="button" onclick={() => call(`/api/wishlists/${list.id}`, 'PATCH', { visibility: 'private' })}>Stop sharing</button>
+		<button
+			type="button"
+			onclick={() => call(`/api/wishlists/${list.id}`, 'PATCH', { visibility: 'private' })}
+			>Stop sharing</button
+		>
 	{:else}
 		<p>This list is private. Nobody can open it.</p>
-		<button type="button" onclick={() => call(`/api/wishlists/${list.id}`, 'PATCH', { visibility: 'link' })}>Share by link</button>
+		<button
+			type="button"
+			onclick={() => call(`/api/wishlists/${list.id}`, 'PATCH', { visibility: 'link' })}
+			>Share by link</button
+		>
 	{/if}
 	{#if !list.addressId}
-		<p role="status" class="problem">Add a delivery address below before anyone can buy from this list.</p>
+		<p role="status" class="problem">
+			Add a delivery address below before anyone can buy from this list.
+		</p>
 	{/if}
 
 	<h2>Delivery address</h2>
@@ -154,7 +181,10 @@
 			Ship this list's gifts to
 			<select
 				value={list.addressId ?? ''}
-				onchange={(e) => call(`/api/wishlists/${list.id}/address`, 'PUT', { addressId: e.currentTarget.value || null })}
+				onchange={(e) =>
+					call(`/api/wishlists/${list.id}/address`, 'PUT', {
+						addressId: e.currentTarget.value || null
+					})}
 			>
 				<option value="">No address</option>
 				{#each data.addresses as a (a.id)}
@@ -163,7 +193,8 @@
 			</select>
 		</label>
 		{#if list.addressId}
-			<button type="button" onclick={() => edit(list.addressId as string)}>Edit this address</button>
+			<button type="button" onclick={() => edit(list.addressId as string)}>Edit this address</button
+			>
 		{/if}
 	{/if}
 	<button type="button" onclick={() => edit('new')}>New address</button>
@@ -171,12 +202,28 @@
 		<form onsubmit={saveAddress}>
 			<label>Label (only you see it)<input bind:value={label} maxlength="60" /></label>
 			<label>Full name<input bind:value={address.name} required autocomplete="name" /></label>
-			<label>Address<input bind:value={address.line1} required autocomplete="address-line1" /></label>
+			<label
+				>Address<input bind:value={address.line1} required autocomplete="address-line1" /></label
+			>
 			<label>Address line 2<input bind:value={address.line2} autocomplete="address-line2" /></label>
 			<label>City<input bind:value={address.city} required autocomplete="address-level2" /></label>
-			<label>State / region<input bind:value={address.state} autocomplete="address-level1" /></label>
-			<label>Postal code<input bind:value={address.postalCode} required autocomplete="postal-code" /></label>
-			<label>Country (2 letters)<input bind:value={address.country} required maxlength="2" autocomplete="country" /></label>
+			<label>State / region<input bind:value={address.state} autocomplete="address-level1" /></label
+			>
+			<label
+				>Postal code<input
+					bind:value={address.postalCode}
+					required
+					autocomplete="postal-code"
+				/></label
+			>
+			<label
+				>Country (2 letters)<input
+					bind:value={address.country}
+					required
+					maxlength="2"
+					autocomplete="country"
+				/></label
+			>
 			<button type="submit">Save address</button>
 			<button type="button" onclick={() => (editing = null)}>Cancel</button>
 		</form>
@@ -191,11 +238,21 @@
 			<input bind:value={displayName} maxlength="60" />
 		</label>
 		<label class="inline">
-			<input type="checkbox" checked={list.showCountry} onchange={(e) => call(`/api/wishlists/${list.id}`, 'PATCH', { showCountry: e.currentTarget.checked })} />
+			<input
+				type="checkbox"
+				checked={list.showCountry}
+				onchange={(e) =>
+					call(`/api/wishlists/${list.id}`, 'PATCH', { showCountry: e.currentTarget.checked })}
+			/>
 			Show my country to buyers
 		</label>
 		<label class="inline">
-			<input type="checkbox" checked={list.surprise} onchange={(e) => call(`/api/wishlists/${list.id}`, 'PATCH', { surprise: e.currentTarget.checked })} />
+			<input
+				type="checkbox"
+				checked={list.surprise}
+				onchange={(e) =>
+					call(`/api/wishlists/${list.id}`, 'PATCH', { surprise: e.currentTarget.checked })}
+			/>
 			Keep gifts a surprise (I won't see what was bought or by whom)
 		</label>
 		<button type="submit">Save</button>
@@ -210,19 +267,44 @@
 					<strong>{item.product.name}</strong>
 					<span class="meta">{formatMoney(item.product.priceCents, item.product.currency)}</span>
 					{#if Object.keys(item.options).length}
-						<span class="meta">{Object.entries(item.options).map(([k, v]) => `${k}: ${v}`).join(' · ')}</span>
+						<span class="meta"
+							>{Object.entries(item.options)
+								.map(([k, v]) => `${k}: ${v}`)
+								.join(' · ')}</span
+						>
 					{/if}
 					{#if item.note}<span class="meta">{item.note}</span>{/if}
-					{#if item.purchased !== null}<span class="meta">{item.purchased} of {item.wanted} bought</span>{/if}
+					{#if item.purchased !== null}<span class="meta"
+							>{item.purchased} of {item.wanted} bought</span
+						>{/if}
 				</div>
 				<label>
 					Qty
-					<input type="number" min="1" max="99" value={item.wanted} onchange={(e) => call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', { quantity: e.currentTarget.valueAsNumber })} />
+					<input
+						type="number"
+						min="1"
+						max="99"
+						value={item.wanted}
+						onchange={(e) =>
+							call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', {
+								quantity: e.currentTarget.valueAsNumber
+							})}
+					/>
 				</label>
-				<button type="button" onclick={() => call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', { priority: item.priority ? 0 : 1 })}>
+				<button
+					type="button"
+					onclick={() =>
+						call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', {
+							priority: item.priority ? 0 : 1
+						})}
+				>
 					{item.priority ? 'Most wanted ✓' : 'Mark most wanted'}
 				</button>
-				<button type="button" onclick={() => call(`/api/wishlists/${list.id}/items/${item.id}`, 'DELETE')}>Remove</button>
+				<button
+					type="button"
+					onclick={() => call(`/api/wishlists/${list.id}/items/${item.id}`, 'DELETE')}
+					>Remove</button
+				>
 			</li>
 		{/each}
 	</ul>
@@ -269,30 +351,30 @@
 	.manage {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin: 1rem 0;
+		gap: var(--spacing-smd);
+		margin: var(--spacing-md) 0;
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.inline {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	input:not([type='checkbox']),
 	select,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.25rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -301,14 +383,14 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);
 		color: var(--color-text);
 		font: inherit;
 		cursor: pointer;
-		margin: 0.25rem 0.25rem 0.25rem 0;
+		margin: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) 0;
 		align-self: flex-start;
 	}
 	form button[type='submit'] {
@@ -331,9 +413,9 @@
 	.items li {
 		display: grid;
 		grid-template-columns: 1fr auto auto auto;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		align-items: center;
-		padding: 0.5rem 0;
+		padding: var(--spacing-sm) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	.items li > div {

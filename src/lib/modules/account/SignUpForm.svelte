@@ -261,7 +261,7 @@
 		flex: none;
 		inline-size: 1.5rem;
 		block-size: 1.5rem;
-		margin-block-start: 0.125rem;
+		margin-block-start: var(--spacing-2xs);
 		accent-color: var(--color-primary-solid);
 	}
 

@@ -65,7 +65,8 @@
 	{#if data.wishlist.note}<p>{data.wishlist.note}</p>{/if}
 	{#if data.wishlist.country}<p class="meta">Ships to: {data.wishlist.country}</p>{/if}
 	<p class="privacy">
-		Gifts from this list are delivered for you. The recipient's address stays private: you never see it.
+		Gifts from this list are delivered for you. The recipient's address stays private: you never see
+		it.
 	</p>
 
 	{#if thanks}
@@ -73,7 +74,9 @@
 	{/if}
 
 	{#if !data.wishlist.canReceive}
-		<p role="status">This list can't take gifts yet because its owner hasn't set a delivery address.</p>
+		<p role="status">
+			This list can't take gifts yet because its owner hasn't set a delivery address.
+		</p>
 	{/if}
 
 	{#if data.wishlist.items.length === 0}
@@ -144,7 +147,9 @@
 							{#each problems as problem (problem)}<li>{problem}</li>{/each}
 						</ul>
 					{/if}
-					<button type="submit" disabled={placing}>{placing ? 'Placing…' : 'Continue to payment'}</button>
+					<button type="submit" disabled={placing}
+						>{placing ? 'Placing…' : 'Continue to payment'}</button
+					>
 				</fieldset>
 			{/if}
 		</form>
@@ -155,7 +160,7 @@
 	.gift {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	.owner,
@@ -165,15 +170,15 @@
 	}
 	.items {
 		list-style: none;
-		margin: 1rem 0;
+		margin: var(--spacing-md) 0;
 		padding: 0;
 	}
 	.items > li {
 		display: grid;
 		grid-template-columns: auto 1fr auto;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		align-items: center;
-		padding: 0.75rem 0;
+		padding: var(--spacing-smd) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	.items > li.done {
@@ -187,52 +192,52 @@
 	}
 	.options {
 		list-style: none;
-		margin: 0.25rem 0;
+		margin: var(--spacing-xs) 0;
 		padding: 0;
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		flex-wrap: wrap;
 	}
 	.options li {
-		padding: 0.1rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 	}
 	.badge {
-		margin-left: 0.5rem;
-		padding: 0.1rem 0.5rem;
+		margin-left: var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-primary);
 		border-radius: var(--radius-sm);
 	}
 	.note {
-		margin: 0.25rem 0;
+		margin: var(--spacing-xs) 0;
 	}
 	fieldset {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		border: 0;
 		padding: 0;
 	}
 	legend {
 		font-weight: 600;
 		padding: 0;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--spacing-sm);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.inline {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	input:not([type='checkbox']),
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.25rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -244,7 +249,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -265,11 +270,11 @@
 	}
 	.problems {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-danger);
 	}
 	.notice {
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		border: 1px solid var(--color-success);
 		border-radius: var(--radius-md);
 	}

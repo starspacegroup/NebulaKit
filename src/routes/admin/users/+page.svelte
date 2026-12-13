@@ -694,7 +694,7 @@
 
 	.search-input {
 		width: 100%;
-		padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) 44px;
+		padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) var(--spacing-2xl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		font-size: 1rem;
@@ -763,7 +763,7 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--spacing-xs);
 	}
 
 	.username {
@@ -885,7 +885,7 @@
 
 	.badge {
 		display: inline-block;
-		padding: 4px 12px;
+		padding: var(--spacing-xs) var(--spacing-smd);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		font-weight: 500;
@@ -1056,7 +1056,7 @@
 	.selected-user div {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--spacing-xs);
 	}
 
 	.form-group {
@@ -1159,7 +1159,7 @@
 			position: static;
 			display: block;
 			margin-top: var(--spacing-sm);
-			padding-left: 44px;
+			padding-left: var(--spacing-2xl);
 			transform: none;
 		}
 

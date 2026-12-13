@@ -265,7 +265,7 @@
 	.combobox__input {
 		width: 100%;
 		box-sizing: border-box;
-		padding-right: 2.5rem;
+		padding-right: var(--spacing-2xl);
 	}
 
 	.combobox__toggle {

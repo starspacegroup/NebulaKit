@@ -41,17 +41,17 @@
 	.shop {
 		max-width: 72rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	header {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	h1 {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--spacing-md);
 	}
 	.grid {
 		list-style: none;
@@ -59,14 +59,14 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	.grid a {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		height: 100%;
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

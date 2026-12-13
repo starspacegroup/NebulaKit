@@ -1525,14 +1525,14 @@
 	.ai-icon {
 		display: inline-block;
 		vertical-align: middle;
-		margin: 0 0.25rem;
+		margin: 0 var(--spacing-xs);
 		transform: translateY(-2px);
 	}
 
 	@media (min-width: 768px) {
 		.subtitle {
 			font-size: 1.35rem;
-			margin-bottom: 3rem;
+			margin-bottom: var(--spacing-2xl);
 		}
 	}
 
@@ -1600,7 +1600,7 @@
 	.command-options {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--spacing-xs);
 	}
 
 	.command-option {
@@ -2011,8 +2011,8 @@
 
 	.features-header {
 		text-align: center;
-		padding-top: 4rem;
-		padding-bottom: 4rem;
+		padding-top: var(--spacing-2xl);
+		padding-bottom: var(--spacing-2xl);
 		max-width: 900px;
 		margin-left: auto;
 		margin-right: auto;

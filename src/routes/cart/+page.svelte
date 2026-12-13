@@ -497,7 +497,7 @@
 	.cart {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	.lines {
@@ -509,8 +509,8 @@
 		display: grid;
 		grid-template-columns: 1fr auto auto auto;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 0;
+		gap: var(--spacing-smd);
+		padding: var(--spacing-sm) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	@media (max-width: 30rem) {
@@ -522,27 +522,27 @@
 	fieldset {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		border: 0;
 		padding: 0;
 		margin: 0;
 	}
 	fieldset {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	legend {
 		font-weight: 600;
 		padding: 0;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--spacing-sm);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input {
 		min-height: 2.75rem;
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -554,7 +554,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);
@@ -580,7 +580,7 @@
 		outline-offset: 2px;
 	}
 	.payment {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	button:focus-visible {
 		outline: 3px solid var(--color-primary);
@@ -588,24 +588,24 @@
 	}
 	.problems {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-danger);
 	}
 	.subtotal {
 		color: var(--color-text-secondary);
 	}
 	.notice {
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		border: 1px solid var(--color-success);
 		border-radius: var(--radius-md);
 	}
 	.totals {
-		margin: 1rem 0;
+		margin: var(--spacing-md) 0;
 	}
 	.totals div {
 		display: flex;
 		justify-content: space-between;
-		padding: 0.25rem 0;
+		padding: var(--spacing-xs) 0;
 	}
 	.totals dt {
 		color: var(--color-text-secondary);

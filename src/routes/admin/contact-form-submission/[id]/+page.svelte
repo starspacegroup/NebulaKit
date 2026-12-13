@@ -121,7 +121,7 @@
 
 	.badge {
 		display: inline-block;
-		padding: 0.15rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		background: color-mix(in srgb, var(--color-warning) 15%, transparent);

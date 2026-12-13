@@ -282,7 +282,7 @@
 	}
 
 	kbd {
-		padding: 0.0625rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
@@ -381,6 +381,6 @@
 	}
 
 	.command__hints kbd + kbd {
-		margin-left: 2px;
+		margin-left: var(--spacing-2xs);
 	}
 </style>

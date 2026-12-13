@@ -40,7 +40,7 @@
 		align-items: center;
 		width: 2.5rem;
 		height: 1.5rem;
-		padding: 0.1875rem;
+		padding: var(--spacing-xs);
 		box-sizing: border-box;
 		border-radius: 999px;
 		background: var(--color-border);

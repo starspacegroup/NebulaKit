@@ -126,7 +126,7 @@
 	}
 
 	.alert-dialog__button {
-		padding: 0.625rem 1.125rem;
+		padding: var(--spacing-smd) var(--spacing-mdl);
 		border: 1px solid transparent;
 		border-radius: var(--radius-md);
 		font: inherit;

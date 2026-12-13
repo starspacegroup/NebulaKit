@@ -445,7 +445,7 @@
 	.setting-info {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.setting-label {
@@ -574,7 +574,7 @@
 
 	.notes {
 		margin: 0;
-		padding-left: 1.1rem;
+		padding-left: var(--spacing-md);
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-sm);

@@ -61,7 +61,7 @@
 		max-width: var(--layout-page-max-width);
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		min-width: 0;
 		color: var(--color-text);
 	}
@@ -71,10 +71,10 @@
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.filters a {
-		padding: 0.35rem 0.75rem;
+		padding: var(--spacing-xs) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		color: var(--color-text);
@@ -102,7 +102,7 @@
 	}
 	th,
 	td {
-		padding: 0.6rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		text-align: left;
 		white-space: nowrap;

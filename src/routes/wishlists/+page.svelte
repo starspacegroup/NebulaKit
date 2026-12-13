@@ -49,16 +49,20 @@
 <section class="lists">
 	<h1>My wishlists</h1>
 	{#if data.wishlists.length === 0}
-		<p>You have no wishlists yet. Make one here, or save your cart as a wishlist from the cart page.</p>
+		<p>
+			You have no wishlists yet. Make one here, or save your cart as a wishlist from the cart page.
+		</p>
 	{:else}
 		<ul>
 			{#each data.wishlists as list (list.id)}
 				<li>
 					<a href={`/wishlists/${list.id}`}>{list.title}</a>
 					<span class="meta">
-						{list.itemCount} {list.itemCount === 1 ? 'item' : 'items'} ·
+						{list.itemCount}
+						{list.itemCount === 1 ? 'item' : 'items'} ·
 						{list.visibility === 'link' ? 'shared by link' : 'private'}
-						{#if !list.hasAddress} · no address yet{/if}
+						{#if !list.hasAddress}
+							· no address yet{/if}
 					</span>
 				</li>
 			{/each}
@@ -68,7 +72,13 @@
 	<form onsubmit={create}>
 		<label>
 			New wishlist
-			<input type="text" bind:value={title} maxlength="80" required placeholder="Birthday, Home, Gear…" />
+			<input
+				type="text"
+				bind:value={title}
+				maxlength="80"
+				required
+				placeholder="Birthday, Home, Gear…"
+			/>
 		</label>
 		{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
 		<button type="submit" disabled={busy}>Create</button>
@@ -82,7 +92,9 @@
 					<span>
 						Order {past.ref} · {past.createdAt.slice(0, 10)}
 						<span class="meta">
-							{past.items.map((i) => `${i.quantity} × ${i.name}${i.options ? ` (${i.options})` : ''}`).join(', ')}
+							{past.items
+								.map((i) => `${i.quantity} × ${i.name}${i.options ? ` (${i.options})` : ''}`)
+								.join(', ')}
 						</span>
 					</span>
 					<button type="button" disabled={busy} onclick={() => fromOrder(past.id, past.ref)}>
@@ -98,7 +110,7 @@
 	.lists {
 		max-width: 44rem;
 		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding: var(--spacing-lg) var(--spacing-md);
 		color: var(--color-text);
 	}
 	ul {
@@ -108,7 +120,7 @@
 	li {
 		display: flex;
 		flex-direction: column;
-		padding: 0.75rem 0;
+		padding: var(--spacing-smd) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	.meta {
@@ -117,17 +129,17 @@
 	form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin-top: 1.5rem;
+		gap: var(--spacing-smd);
+		margin-top: var(--spacing-lg);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input {
 		min-height: 2.75rem;
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -136,7 +148,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);

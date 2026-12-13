@@ -453,7 +453,7 @@
 	}
 
 	.info-section ul li {
-		margin-bottom: 4px;
+		margin-bottom: var(--spacing-xs);
 	}
 
 	.info-section a {
@@ -470,7 +470,7 @@
 	.info-section code {
 		background-color: var(--color-surface);
 		color: var(--color-text);
-		padding: 2px 6px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-family: monospace;
 		font-size: 0.9em;
@@ -514,7 +514,7 @@
 
 	.required {
 		color: var(--color-error);
-		margin-left: 2px;
+		margin-left: var(--spacing-2xs);
 	}
 
 	.help-text {
@@ -554,7 +554,7 @@
 	.error-text {
 		color: var(--color-error);
 		font-size: 0.85rem;
-		margin-top: -4px;
+		margin-top: calc(-1 * var(--spacing-xs));
 	}
 
 	.save-button {
