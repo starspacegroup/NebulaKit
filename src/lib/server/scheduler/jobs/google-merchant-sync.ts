@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '$lib/server/outbound';
 import { listingContext } from '$lib/server/google-feed';
 import { runMerchantSync } from '$lib/server/google-merchant';
 import type { CommerceEnv } from '$lib/server/site-info';
@@ -20,7 +21,7 @@ export const GOOGLE_MERCHANT_SYNC_JOB: ScheduledJob = {
 		const outcome = await runMerchantSync({
 			db,
 			platform: { env } as App.Platform,
-			fetch: (input, init) => fetch(input, init),
+			fetch: (input, init) => fetchWithTimeout(input, init, { timeoutMs: 15_000 }),
 			ctx,
 			nowMs: now * 1000,
 			signal

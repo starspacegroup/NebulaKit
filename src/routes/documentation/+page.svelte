@@ -734,6 +734,16 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Outbound calls have a deadline</h3>
+					<p>
+						Server code calls other services through <code>fetchWithTimeout</code>
+						(<code>src/lib/server/outbound.ts</code>, 8 seconds by default), including the GitHub
+						and Discord sign-in callbacks and the OpenAI calls. A slow upstream fails fast into the
+						caller's error path instead of hanging the request. <code>check:queries</code> and a
+						unit test fail on a bare <code>fetch(</code> in server code.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Subscribers</h3>
 					<p>
 						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you
@@ -1071,8 +1081,11 @@ bun run deploy`;
 				Authentication fails closed if D1 or <code>SESSION_SECRET</code> is unavailable.
 			</p>
 			<p>
-				You can sign in with email and password, or with GitHub and Discord once those providers are
-				configured. The main routes are <code>/setup</code>, <code>/auth/login</code>,
+				You can sign in with email and password, or with GitHub, Discord and Google once those
+				providers are configured (Google is opt-in: add its client id and secret on the Auth Keys
+				admin; see
+				<code>docs/GOOGLE_AUTH.md</code>). The main routes are <code>/setup</code>,
+				<code>/auth/login</code>,
 				<code>/auth/signup</code>, and <code>/reset</code>. Password sign-in counts failures per
 				address and per email (KV). Sign-up is limited to 5 accounts in ten minutes and 20 a day per
 				address, counted in D1 before the password is hashed, so a script cannot spend your CPU for
@@ -1091,10 +1104,10 @@ bun run deploy`;
 					<h3>2. Lock Setup</h3>
 					<p>
 						After owner/config state exists, only the authenticated owner can change setup or manage
-						authentication keys. GitHub and Discord validate unexpired one-time state in D1,
+						authentication keys. GitHub, Discord and Google validate unexpired one-time state in D1,
 						exchange the provider code, then atomically consume that state before changing accounts
-						or sessions. Discord does not bootstrap ownership; it inherits owner status only when
-						linked or matched to the configured GitHub owner account.
+						or sessions. Discord and Google do not bootstrap ownership; they inherit owner status
+						only when linked or matched to the configured GitHub owner account.
 					</p>
 				</div>
 				<div class="callout-card">

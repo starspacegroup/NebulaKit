@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const left = $derived(data.left || Boolean(form && 'done' in form && form.done));
 </script>
 
-<svelte:head>
-	<title>Unsubscribe</title>
-	<meta name="robots" content="noindex, nofollow" />
-</svelte:head>
+<SharingMeta title="Unsubscribe" noindex={true} />
 
 <section class="page-fill unsub">
 	<h1>{left ? 'You are unsubscribed' : 'Unsubscribe'}</h1>

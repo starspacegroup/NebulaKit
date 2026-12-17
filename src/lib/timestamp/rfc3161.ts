@@ -13,6 +13,8 @@
  * silently accept that as success.
  */
 
+import { fetchWithTimeout } from '$lib/server/outbound';
+
 const DEFAULT_TSA_URL = 'https://freetsa.org/tsr';
 
 // Fixed DER byte sequences that never change for this request shape.
@@ -183,7 +185,7 @@ export async function requestTimestamp(
 ): Promise<TimestampResult> {
 	try {
 		const query = encodeTimeStampReq(hashHex, { certReq: true });
-		const res = await fetch(tsaUrl, {
+		const res = await fetchWithTimeout(tsaUrl, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/timestamp-query' },
 			body: query as BodyInit

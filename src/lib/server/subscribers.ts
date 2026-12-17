@@ -146,6 +146,7 @@ export async function listSubscribers(
 	const r = await db
 		.prepare(
 			`SELECT id, email, name, source, created_at, unsubscribed_at${withToken ? ', token' : ''}
+			 -- cost-guard: ok admin list, one page of at most 200 rows from a small table
 			 FROM subscribers ORDER BY created_at DESC, id LIMIT ? OFFSET ?`
 		)
 		.bind(limit, offset)

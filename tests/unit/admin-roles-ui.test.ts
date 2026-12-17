@@ -56,7 +56,16 @@ describe('admin nav follows the permission list', () => {
 		render(AdminLayout, {
 			props: { data: { ...base, user: user({ role: 'admin', permissions: ['cms', 'contact'] }) } }
 		});
-		expect(links()).toEqual(['/admin', '/admin/cms', '/admin/contact-form-submissions']);
+		// Content and contact forms; Early access and Subscribers are contact-gated, and Recently
+		// deleted shows for any of shop, cms or pages.
+		expect(links()).toEqual([
+			'/admin',
+			'/admin/cms',
+			'/admin/early-access',
+			'/admin/subscribers',
+			'/admin/trash',
+			'/admin/contact-form-submissions'
+		]);
 	});
 
 	it('shows nothing but the dashboard to an admin with no grants', () => {

@@ -494,7 +494,8 @@ describe('cron and page', () => {
 			retentionDays: 365,
 			pruned: 1,
 			prunedSignIns: 0,
-			prunedSessions: 0
+			prunedSessions: 0,
+			prunedRevisions: 0
 		});
 	});
 
