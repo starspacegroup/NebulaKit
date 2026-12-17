@@ -6,7 +6,8 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import GoogleAnalytics from '$lib/components/GoogleAnalytics.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { focusAfterNavigation } from '$lib/utils/a11y';
 	import { takeNext } from '$lib/utils/after-login';
 	import { showCommandPalette, toggleCommandPalette } from '$lib/stores/commandPalette';
 	import { resolvedTheme, themePreference } from '$lib/stores/theme';
@@ -29,6 +30,13 @@
 		canAccessAdmin: Boolean(data.user?.isAdmin || data.user?.isOwner || data.user?.isSuperAdmin),
 		cmsCommands: data.cmsPaletteItems
 	} as Record<string, unknown>;
+
+	// After a client-side navigation, move focus to the new page's <h1> (or <main>) so a
+	// keyboard or screen-reader user starts at the new content instead of in the old nav.
+	// The first load (`enter`) keeps the browser's own focus handling.
+	afterNavigate(({ type }) => {
+		if (type !== 'enter') focusAfterNavigation(document);
+	});
 
 	// Subscribe to theme changes and apply to DOM
 	if (browser) {
@@ -104,9 +112,11 @@
 </script>
 
 <div class="app">
+	<a class="skip-link" href="#main">Skip to main content</a>
+
 	<Navigation user={data.user} onCommandPaletteClick={toggleCommandPalette} />
 
-	<main>
+	<main id="main" tabindex="-1">
 		<slot />
 	</main>
 
@@ -129,6 +139,27 @@
 		flex-direction: column;
 		min-height: 100vh;
 		min-height: 100dvh;
+	}
+
+	.skip-link {
+		position: absolute;
+		top: var(--spacing-sm);
+		left: var(--spacing-sm);
+		z-index: 1000;
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--radius-sm);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
+		font-weight: 600;
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus {
+		transform: none;
+	}
+
+	main:focus {
+		outline: none;
 	}
 
 	main {

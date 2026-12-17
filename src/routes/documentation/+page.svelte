@@ -175,7 +175,7 @@ bun run deploy`;
 	description="NebulaKit documentation: accurate setup, development, testing, and deployment guidance for every user."
 />
 
-<main class="docs-page">
+<div class="docs-page">
 	<div class="docs-container">
 		<header class="docs-header">
 			<h1>NebulaKit Documentation</h1>
@@ -1726,7 +1726,7 @@ bun run test:all`}
 			</p>
 		</footer>
 	</div>
-</main>
+</div>
 
 <style>
 	.docs-page {

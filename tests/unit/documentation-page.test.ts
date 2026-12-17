@@ -307,9 +307,9 @@ describe('Documentation Page', () => {
 		);
 	});
 
-	it('renders a main landmark and section navigation', () => {
+	it('renders the page root and section navigation', () => {
 		render(Page);
-		expect(document.querySelector('main')).toBeInTheDocument();
+		expect(document.querySelector('.docs-page')).toBeInTheDocument();
 		expect(
 			screen.getByRole('navigation', { name: /documentation navigation/i })
 		).toBeInTheDocument();

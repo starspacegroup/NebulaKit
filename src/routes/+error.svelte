@@ -66,7 +66,7 @@
 		<div class="nebula"></div>
 	</div>
 
-	<main class="error-content">
+	<div class="error-content">
 		<!-- Floating icon -->
 		<div class="error-icon" aria-hidden="true">
 			<span class="icon-main">{info.icon}</span>
@@ -127,7 +127,7 @@
 				<pre>{error.message}</pre>
 			</details>
 		{/if}
-	</main>
+	</div>
 </div>
 
 <style>

@@ -296,9 +296,9 @@
 			<a href="/profile#time-zone" class="clock-change">Change my time zone</a>
 		</p>
 	</aside>
-	<main class="admin-content">
+	<div class="admin-content">
 		<slot />
-	</main>
+	</div>
 </div>
 
 <style>
