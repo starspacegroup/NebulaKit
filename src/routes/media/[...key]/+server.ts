@@ -3,7 +3,7 @@
  * GET /media/[...key] — streams an object from the R2 BUCKET binding.
  * Keys are UUID-addressed and immutable, so responses cache aggressively.
  */
-import { isValidMediaKey } from '$lib/cms/upload';
+import { isValidMediaKey, mediaTypeHeaders } from '$lib/cms/upload';
 import { MEDIA_CACHE_CONTROL, etagMatches, parseByteRange } from '$lib/server/media-range';
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -49,7 +49,7 @@ export const GET: RequestHandler = async ({ platform, params, request }) => {
 	}
 
 	const headers: Record<string, string> = {
-		'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+		...mediaTypeHeaders(object.httpMetadata?.contentType),
 		'Cache-Control': MEDIA_CACHE_CONTROL,
 		'Accept-Ranges': 'bytes'
 	};

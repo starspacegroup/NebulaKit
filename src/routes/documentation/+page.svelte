@@ -1651,6 +1651,11 @@ bun run test:all`}
 				so video plays on iOS, and answers a conditional request (weak, listed or <code>*</code>
 				<code>If-None-Match</code>) with a 304 that repeats the cache header. <code>/privacy</code>
 				and <code>/terms</code> ship as template text. Replace both with your own before you launch.
+				Admin image uploads (<code>/api/admin/upload</code>) are typed by their leading bytes, not
+				the declared MIME type: only real PNG, JPEG, GIF and WebP files are stored, and a file whose
+				declared type disagrees with its bytes is refused. Anything else in the bucket is served as
+				a download, never inline. Metadata inside an image (EXIF, GPS) is stored as uploaded, so
+				strip it first if it must not be public.
 			</p>
 		</section>
 
