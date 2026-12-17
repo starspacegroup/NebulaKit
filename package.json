@@ -8,6 +8,7 @@
 		"check:bindings": "node scripts/check-bindings.mjs",
 		"check:migrations": "node scripts/check-migrations.mjs",
 		"check:queries": "node scripts/check-queries.mjs",
+		"check:branding": "node scripts/check-branding.mjs",
 		"audit:deps": "node scripts/audit-deps.mjs",
 		"format:check": "prettier --check .",
 		"build:dafny": "node scripts/build-dafny.mjs",

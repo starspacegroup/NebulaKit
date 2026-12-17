@@ -1539,6 +1539,11 @@ bun run db:migrate:list`}
 						</li>
 						<li><code>bun run check:watch</code> keeps svelte-check running.</li>
 						<li>
+							<code>bun run check:branding</code> scans the built output of a customized app for
+							leftover template names, an empty prerender and a relative <code>og:image</code>. It
+							does nothing while <code>site.slug</code> is still <code>nebulakit</code>.
+						</li>
+						<li>
 							<code>bun run format:check</code> runs <code>prettier --check</code> over the
 							repository (CI runs it). <code>bun run audit:deps</code> prints a
 							<code>bun audit</code>
