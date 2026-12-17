@@ -11,6 +11,7 @@ import { discordDisplayName, discordEmailPolicy } from '$lib/utils/discord-ident
 import { findValidSession } from '$lib/utils/db';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { isRedirect, redirect } from '@sveltejs/kit';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, cookies, platform, locals, request }) => {
@@ -67,7 +68,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 				client_secret: clientSecret,
 				code,
 				grant_type: 'authorization_code',
-				redirect_uri: `${url.origin}/api/auth/discord/callback`
+				redirect_uri: `${publicOrigin(url, request?.headers)}/api/auth/discord/callback`
 			})
 		});
 		if (!tokenResponse.ok) throw redirect(302, '/auth/login?error=token_exchange_failed');

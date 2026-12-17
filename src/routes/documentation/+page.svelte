@@ -704,6 +704,19 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>OAuth redirect address</h3>
+					<p>
+						The GitHub and Discord <code>redirect_uri</code> is built with
+						<code>publicOrigin()</code>
+						(<code>src/lib/utils/public-origin.ts</code>), not <code>url.origin</code>. Behind a
+						tunnel or proxy the Worker can see plain http for a page the visitor loaded over https,
+						and a
+						<code>redirect_uri</code>
+						that differs from the one registered with the provider is refused. An
+						<code>x-forwarded-proto: https</code> header upgrades http to https; nothing ever downgrades.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Security contact</h3>
 					<p>
 						<code>/.well-known/security.txt</code> (RFC 9116) tells researchers where to send a

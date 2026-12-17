@@ -1,6 +1,7 @@
 import { createAuthSession, replaceAuthSession } from '$lib/utils/db';
 import { resolveOwnerStatus, type AuthIdentityRecord } from '$lib/utils/auth-identity';
 import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
 import { trackSignIn } from '$lib/server/sign-ins';
@@ -77,7 +78,7 @@ export async function finalizeOAuthLogin({
 	return new Response(null, {
 		status: 302,
 		headers: {
-			Location: new URL(destination, url.origin).toString(),
+			Location: new URL(destination, publicOrigin(url, request?.headers)).toString(),
 			'Set-Cookie': buildSessionCookieHeader(sessionToken, url)
 		}
 	});

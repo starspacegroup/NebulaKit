@@ -10,6 +10,7 @@ import {
 import { findValidSession } from '$lib/utils/db';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { isRedirect, redirect } from '@sveltejs/kit';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { RequestHandler } from './$types';
 import { site } from '$lib/site.config';
 
@@ -66,7 +67,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 				client_id: clientId,
 				client_secret: clientSecret,
 				code,
-				redirect_uri: `${url.origin}/api/auth/github/callback`
+				redirect_uri: `${publicOrigin(url, request?.headers)}/api/auth/github/callback`
 			})
 		});
 		if (!tokenResponse.ok) throw redirect(302, '/auth/login?error=token_exchange_failed');
