@@ -50,6 +50,16 @@ export const EARLY_ACCESS_LIMITS: RequestLimit[] = [
 	{ scope: 'early-access:day', max: 30, windowSeconds: 86_400 }
 ];
 
+/**
+ * The newsletter signup form (POST /api/subscribe): 5 in ten minutes and 30 in a day from one
+ * address. Each new address writes a row and mails the owner, so an unmetered form is a free way to
+ * fill the table and the owner's inbox.
+ */
+export const SUBSCRIBE_LIMITS: RequestLimit[] = [
+	{ scope: 'subscribe:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'subscribe:day', max: 30, windowSeconds: 86_400 }
+];
+
 /** The start (unix seconds) of the fixed window that `nowMs` falls in. */
 export function windowStart(nowMs: number, windowSeconds: number): number {
 	const seconds = Math.floor(nowMs / 1000);

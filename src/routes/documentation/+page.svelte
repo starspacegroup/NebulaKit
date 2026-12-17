@@ -708,6 +708,20 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Subscribers</h3>
+					<p>
+						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you
+						give it <code>endpoint="/api/subscribe"</code>. Off by default: the owner turns it on at
+						<code>/admin/subscribers</code> (site setting <code>subscribers_enabled</code>, table
+						from <code>0061_subscribers.sql</code>). Signups are rate limited per address, a repeat
+						gets the same answer as a new one, and a honeypot field catches bots. Each new address
+						emails <code>CONTACT_NOTIFY_EMAIL</code> once. The admin list masks names and addresses,
+						and <code>/api/subscribers?format=csv</code> is refused until the owner turns on PII
+						reveal. Everyone can leave at <code>/unsubscribe/&lt;token&gt;</code>: opening the link
+						asks, the button does it.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Redirects</h3>
 					<p>
 						Admins manage old-to-new addresses at <code>/admin/redirects</code> (migration

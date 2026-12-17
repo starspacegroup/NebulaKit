@@ -34,6 +34,7 @@
 		{ path: '/admin/pages', label: 'Pages', icon: 'layout', permission: 'pages' },
 		{ path: '/admin/redirects', label: 'Redirects', icon: 'link', permission: 'pages' },
 		{ path: '/admin/early-access', label: 'Early access', icon: 'mail', permission: 'contact' },
+		{ path: '/admin/subscribers', label: 'Subscribers', icon: 'mail', permission: 'contact' },
 		{ path: '/admin/trash', label: 'Recently deleted', icon: 'clock' },
 		{ path: '/admin/products', label: 'Products', icon: 'bag', permission: 'shop' },
 		{ path: '/admin/orders', label: 'Orders', icon: 'bag', permission: 'shop' },

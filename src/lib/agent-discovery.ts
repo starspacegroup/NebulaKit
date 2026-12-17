@@ -80,6 +80,8 @@ export const SITEMAP_EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 	cart: "The shopper's own cart and checkout — per-visitor, nothing to index.",
 	w: 'A shared wishlist, reachable only by its secret link — never listed, never crawled (noindex).',
 	wishlists: "The signed-in user's own wishlists — per-user, nothing to index.",
+	unsubscribe:
+		'The leave-the-email-list page, reachable only by the secret link in a mail (noindex, no-store).',
 	p: 'Builder pages — published ones are enumerated dynamically at request time.',
 	'[family=landingFamily]':
 		'Landing pages; their paths come from landingSitemapRoutes(LANDING), empty while the example content ships.'

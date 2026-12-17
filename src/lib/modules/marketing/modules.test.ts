@@ -599,6 +599,39 @@ describe('NewsletterSignup', () => {
 		expect(events).toEqual([['subscribe', { email: 'a@b.co', consent: true }]]);
 	});
 
+	it('posts to its endpoint itself and reports success', async () => {
+		const fetchMock = vi.fn().mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
+		vi.stubGlobal('fetch', fetchMock);
+		harness('newsletter', { endpoint: '/api/subscribe', source: '/blog', requireConsent: false });
+		await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'a@b.co');
+		await userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+		expect(fetchMock).toHaveBeenCalledOnce();
+		const [url, init] = fetchMock.mock.calls[0];
+		expect(url).toBe('/api/subscribe');
+		expect(JSON.parse(init.body)).toEqual({ email: 'a@b.co', source: '/blog', website: '' });
+		expect(await screen.findByText(/Thanks/)).toBeInTheDocument();
+	});
+
+	it.each([
+		[
+			'a refusal',
+			() => Promise.resolve(new Response('{"message":"Slow down."}', { status: 429 })),
+			/Slow down/
+		],
+		[
+			'a server error',
+			() => Promise.resolve(new Response('nope', { status: 500 })),
+			/Something went wrong/
+		],
+		['a network failure', () => Promise.reject(new Error('offline')), /Something went wrong/]
+	])('shows an error after %s from its endpoint', async (_n, reply, text) => {
+		vi.stubGlobal('fetch', vi.fn(reply));
+		harness('newsletter', { endpoint: '/api/subscribe', requireConsent: false });
+		await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'a@b.co');
+		await userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+		expect(await screen.findByText(text)).toBeInTheDocument();
+	});
+
 	it('fakes success for bots without firing anything', async () => {
 		const { events, container } = harness('newsletter');
 		await userEvent.type(screen.getByRole('textbox', { name: /Email/ }), 'a@b.co');
