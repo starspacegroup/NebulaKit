@@ -201,7 +201,11 @@
 						id: 'logout',
 						label: 'Log Out',
 						description: 'Sign out of your account',
-						action: () => goto('/api/auth/logout'),
+						action: () =>
+							goto(
+								'/api/auth/logout?next=' +
+									encodeURIComponent(window.location.pathname + window.location.search)
+							),
 						icon: '↩️'
 					}
 				]
