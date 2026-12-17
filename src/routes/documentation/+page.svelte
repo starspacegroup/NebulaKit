@@ -366,8 +366,11 @@ bun run deploy`;
 					<h3>Contact Abuse Protection</h3>
 					<p>
 						Turnstile is optional only when both keys are absent. Set
-						<code>TURNSTILE_SITE_KEY</code> and <code>TURNSTILE_SECRET_KEY</code> together to enable it;
-						partial configuration fails closed so the browser and server cannot disagree.
+						<code>TURNSTILE_SITE_KEY</code> and <code>TURNSTILE_SECRET_KEY</code> together to enable
+						it; partial configuration fails closed so the browser and server cannot disagree. The
+						widget is rendered explicitly by <code>use:turnstileWidget</code>
+						(<code>src/lib/actions/turnstile.ts</code>), so it also appears when a visitor reaches
+						the form by client-side navigation. Use that action on any new Turnstile form.
 					</p>
 				</div>
 				<div class="callout-card">

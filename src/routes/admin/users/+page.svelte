@@ -977,11 +977,11 @@
 	}
 
 	.btn-danger {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 	}
 
 	.btn-danger:hover {
-		background: rgba(220, 53, 69, 0.1);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 	}
 
 	.btn-icon:disabled,
@@ -1087,22 +1087,22 @@
 	}
 
 	.form-group input.error {
-		border-color: var(--color-danger, #dc3545);
+		border-color: var(--color-danger);
 	}
 
 	.error-message {
 		display: block;
 		margin-top: var(--spacing-xs);
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		font-size: 0.875rem;
 	}
 
 	.error-banner {
 		padding: var(--spacing-md);
-		background: rgba(220, 53, 69, 0.1);
-		border: 1px solid var(--color-danger, #dc3545);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+		border: 1px solid var(--color-danger);
 		border-radius: var(--radius-md);
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		margin-bottom: var(--spacing-lg);
 	}
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { turnstileWidget } from '$lib/actions/turnstile';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import type { ActionData, PageData } from './$types';
 
@@ -7,12 +8,6 @@
 </script>
 
 <SharingMeta title="Contact" description="Get in touch — send us a message." />
-
-<svelte:head>
-	{#if data.turnstileSiteKey}
-		<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-	{/if}
-</svelte:head>
 
 <div class="contact-page">
 	<div class="contact-panel">
@@ -48,7 +43,7 @@
 					</label>
 
 					{#if data.turnstileSiteKey}
-						<div class="cf-turnstile" data-sitekey={data.turnstileSiteKey}></div>
+						<div use:turnstileWidget={data.turnstileSiteKey}></div>
 					{/if}
 
 					<button type="submit" class="submit-btn">Send Message</button>

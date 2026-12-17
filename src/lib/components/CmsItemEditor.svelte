@@ -528,9 +528,9 @@
 	}
 
 	.error-banner {
-		background: color-mix(in srgb, var(--color-danger, #dc3545) 10%, var(--color-surface));
-		border: 1px solid var(--color-danger, #dc3545);
-		color: var(--color-danger, #dc3545);
+		background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+		border: 1px solid var(--color-danger);
+		color: var(--color-danger);
 		padding: var(--spacing-sm) var(--spacing-md);
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
@@ -580,7 +580,7 @@
 	}
 
 	.form-group input.error {
-		border-color: var(--color-danger, #dc3545);
+		border-color: var(--color-danger);
 	}
 
 	.form-group input::placeholder,
@@ -611,13 +611,13 @@
 	}
 
 	.required {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 	}
 
 	.error-message {
 		display: block;
 		font-size: 0.75rem;
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		margin-top: var(--spacing-xs);
 	}
 

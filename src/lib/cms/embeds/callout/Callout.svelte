@@ -50,10 +50,10 @@
 		border-left-color: var(--color-primary);
 	}
 	.callout-success {
-		border-left-color: var(--color-success, #16a34a);
+		border-left-color: var(--color-success);
 	}
 	.callout-warning {
-		border-left-color: var(--color-warning, #d97706);
+		border-left-color: var(--color-warning);
 	}
 	.callout-danger {
 		border-left-color: var(--color-danger);

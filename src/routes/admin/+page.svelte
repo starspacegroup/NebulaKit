@@ -837,7 +837,7 @@
 		background: var(--chart-views, var(--color-primary-solid));
 	}
 	.split__seg--likely-bot {
-		background: var(--color-warning, #d97706);
+		background: var(--color-warning);
 	}
 	.split__seg--bot {
 		background: var(--color-text-secondary);

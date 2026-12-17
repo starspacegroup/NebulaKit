@@ -744,13 +744,13 @@
 	}
 
 	.alert-error {
-		background-color: rgba(239, 68, 68, 0.1);
+		background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
 		border: 1px solid var(--color-error);
 		color: var(--color-error);
 	}
 
 	.alert-success {
-		background-color: rgba(34, 197, 94, 0.1);
+		background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
 		border: 1px solid var(--color-success);
 		color: var(--color-success);
 	}
@@ -791,7 +791,7 @@
 
 	.connected-badge {
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background-color: rgba(34, 197, 94, 0.1);
+		background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
 		border: 1px solid var(--color-success);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;

@@ -514,12 +514,12 @@
 	}
 
 	.btn-danger {
-		background: #ef4444;
-		color: white;
+		background: var(--color-danger-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover {
-		background: #dc2626;
+		background: var(--color-danger-solid-hover);
 	}
 
 	.btn-icon {
@@ -542,8 +542,8 @@
 	}
 
 	.btn-icon.btn-danger:hover:not(:disabled) {
-		background: #fef2f2;
-		color: #ef4444;
+		background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
+		color: var(--color-danger-solid);
 	}
 
 	.btn-icon:disabled {
@@ -791,14 +791,14 @@
 	}
 
 	.form-group input.error {
-		border-color: #ef4444;
+		border-color: var(--color-danger-solid);
 	}
 
 	.error-message {
 		display: block;
 		margin-top: var(--spacing-xs);
 		font-size: 0.875rem;
-		color: #ef4444;
+		color: var(--color-danger-solid);
 	}
 
 	@media (max-width: 768px) {

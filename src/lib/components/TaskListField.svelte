@@ -171,8 +171,8 @@
 	}
 
 	.task-remove:hover {
-		color: var(--color-danger, #dc3545);
-		background: color-mix(in srgb, var(--color-danger, #dc3545) 10%, transparent);
+		color: var(--color-danger);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 	}
 
 	.task-empty {

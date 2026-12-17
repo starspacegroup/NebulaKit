@@ -607,7 +607,7 @@
 	}
 
 	.rte-btn:hover:not(:disabled) {
-		background: var(--color-surface-hover, rgba(128, 128, 128, 0.15));
+		background: var(--color-surface-hover);
 		color: var(--color-text);
 	}
 
@@ -618,12 +618,12 @@
 
 	.rte-active {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.rte-active:hover:not(:disabled) {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.rte-b {
@@ -834,7 +834,7 @@
 
 	.rte-editor :global(.rte-embed-actions button:hover) {
 		color: var(--color-text);
-		background: var(--color-surface-hover, rgba(128, 128, 128, 0.15));
+		background: var(--color-surface-hover);
 	}
 
 	/* Modals */

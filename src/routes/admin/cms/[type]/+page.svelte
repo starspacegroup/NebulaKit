@@ -128,11 +128,11 @@
 	function getStatusColor(status: string): string {
 		switch (status) {
 			case 'scheduled':
-				return 'var(--color-info, #3b82f6)';
+				return 'var(--color-primary)';
 			case 'published':
-				return 'var(--color-success, #22c55e)';
+				return 'var(--color-success)';
 			case 'draft':
-				return 'var(--color-warning, #f59e0b)';
+				return 'var(--color-warning)';
 			case 'archived':
 				return 'var(--color-text-secondary)';
 			default:
@@ -752,8 +752,8 @@
 	}
 
 	.btn-danger {
-		background: var(--color-danger, #dc3545);
-		color: #fff;
+		background: var(--color-danger);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover:not(:disabled) {
@@ -785,7 +785,7 @@
 	}
 
 	.btn-icon-danger:hover {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 	}
 
 	/* Modal (delete confirmation) */
@@ -855,7 +855,7 @@
 	}
 
 	.delete-error {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		font-size: 0.875rem;
 		margin-top: var(--spacing-sm);
 	}

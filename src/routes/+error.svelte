@@ -346,7 +346,7 @@
 
 	.btn-primary {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		color: white;
+		color: var(--color-on-solid);
 		border: none;
 		box-shadow: 0 4px 15px var(--color-primary);
 	}
@@ -354,7 +354,7 @@
 	.btn-primary:hover {
 		transform: translateY(-2px);
 		box-shadow: 0 6px 20px var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.btn-secondary {

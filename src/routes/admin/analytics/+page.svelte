@@ -486,7 +486,7 @@
 		left: 3px;
 		width: 20px;
 		height: 20px;
-		background: white;
+		background: var(--color-on-solid);
 		border-radius: 50%;
 		transition: transform var(--transition-fast);
 	}

@@ -989,7 +989,7 @@
 	.message.user .message-avatar {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
 		border: none;
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.message-bubble {
@@ -1014,7 +1014,7 @@
 
 	.message.user .message-content {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		color: white;
+		color: var(--color-on-solid);
 		border: none;
 	}
 
@@ -1026,10 +1026,10 @@
 	@keyframes pulse {
 		0%,
 		100% {
-			box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 40%, transparent);
 		}
 		50% {
-			box-shadow: 0 0 0 8px rgba(59, 130, 246, 0);
+			box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-primary) 0%, transparent);
 		}
 	}
 
@@ -1162,7 +1162,7 @@
 	.model-select:focus {
 		outline: none;
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
 	}
 
 	.model-select:disabled {
@@ -1193,7 +1193,7 @@
 	.input-container.focused {
 		border-color: var(--color-primary);
 		box-shadow:
-			0 0 0 4px rgba(59, 130, 246, 0.08),
+			0 0 0 4px color-mix(in srgb, var(--color-primary) 8%, transparent),
 			var(--shadow-md);
 	}
 
@@ -1304,12 +1304,12 @@
 
 	.send-button-inline.can-send {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		color: white;
-		box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+		color: var(--color-on-solid);
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent);
 	}
 
 	.send-button-inline.can-send:hover {
-		box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+		box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 40%, transparent);
 		transform: scale(1.08) translateY(-1px);
 	}
 

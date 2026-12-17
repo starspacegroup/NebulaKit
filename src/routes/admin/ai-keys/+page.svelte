@@ -895,12 +895,12 @@
 	}
 
 	.btn-danger {
-		background: #ef4444;
-		color: white;
+		background: var(--color-danger-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover {
-		background: #dc2626;
+		background: var(--color-danger-solid-hover);
 	}
 
 	.btn-icon {
@@ -923,7 +923,7 @@
 	}
 
 	.btn-icon.btn-danger:hover {
-		background: #fef2f2;
+		background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
 		color: var(--color-danger);
 	}
 
@@ -1200,8 +1200,8 @@
 		padding: var(--spacing-md);
 		background: linear-gradient(
 			135deg,
-			var(--color-primary-soft, rgba(99, 102, 241, 0.1)),
-			var(--color-secondary-soft, rgba(139, 92, 246, 0.1))
+			color-mix(in srgb, var(--color-primary) 10%, transparent),
+			color-mix(in srgb, var(--color-secondary) 10%, transparent)
 		);
 		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
@@ -1341,8 +1341,8 @@
 		border-color: var(--color-primary);
 		background: linear-gradient(
 			135deg,
-			var(--color-primary-soft, rgba(99, 102, 241, 0.1)),
-			var(--color-secondary-soft, rgba(139, 92, 246, 0.05))
+			color-mix(in srgb, var(--color-primary) 10%, transparent),
+			color-mix(in srgb, var(--color-secondary) 5%, transparent)
 		);
 	}
 
@@ -1395,13 +1395,13 @@
 	}
 
 	.price-tag.cached {
-		background: rgba(16, 185, 129, 0.1);
+		background: color-mix(in srgb, var(--color-success) 10%, transparent);
 		color: var(--color-success);
 	}
 
 	.price-tag.audio {
-		background: rgba(139, 92, 246, 0.1);
-		color: var(--color-secondary, #8b5cf6);
+		background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
+		color: var(--color-secondary);
 	}
 
 	.price-label {
@@ -1523,7 +1523,7 @@
 	.submit-error {
 		margin-top: var(--spacing-md);
 		padding: var(--spacing-sm);
-		background: rgba(239, 68, 68, 0.1);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 		border-radius: var(--radius-md);
 	}
 
