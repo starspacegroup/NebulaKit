@@ -61,3 +61,17 @@ named like a secret are never kept; `data-no-draft` opts a field out. The draft 
 
 Examples: `/admin/redirects` (guard, draft, and a confirm on Delete) and
 `/admin/settings/pricing` (guard).
+
+## URL as view state (`src/lib/utils/url-state.ts`)
+
+Keep filters, page, selection and the open item in the address, not in component state, so Back,
+Forward, reload and a pasted link all show the same view.
+
+`defineUrlState({ q: { type: 'string' }, status: { type: 'enum', values }, page: { type: 'int',
+default: 1, min: 1 }, all: { type: 'bool' } })` names the fields. `useUrlState(schema, { getUrl,
+goto })` gives `get()` (typed, always valid: a bad value reads as its default), `set(patch)` and
+`href(patch)`. Defaults are left out of the URL and parameters the schema does not own are kept.
+Typing in a `string` field replaces the history entry; any other change pushes one (override with
+`history: 'push' | 'replace'` on a field).
+
+Example: `/admin/orders`. The status links are `view.href(...)` and the search box writes `q`.

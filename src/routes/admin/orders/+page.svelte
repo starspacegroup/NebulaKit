@@ -1,7 +1,31 @@
 <script lang="ts">
+	import { ORDER_STATUSES } from '@nebulakit/commerce';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import { defineUrlState, useUrlState } from '$lib/utils/url-state';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	// The address is the view: Back, reload and a pasted link all show the same orders.
+	const view = useUrlState(
+		defineUrlState({
+			status: { type: 'enum', values: ORDER_STATUSES },
+			q: { type: 'string', maxLength: 100 }
+		}),
+		{ getUrl: () => $page.url, goto }
+	);
+	const query = $derived.by(() => {
+		$page.url; // re-read when the address changes
+		return view.get().q.trim().toLowerCase();
+	});
+	const shown = $derived(
+		query
+			? data.orders.filter(
+					(o) => o.ref.toLowerCase().includes(query) || o.email.toLowerCase().includes(query)
+				)
+			: data.orders
+	);
 </script>
 
 <svelte:head><title>Orders</title></svelte:head>
@@ -14,17 +38,31 @@
 	</p>
 
 	<nav class="filters" aria-label="Filter orders by status">
-		<a href="/admin/orders" aria-current={data.status === null ? 'page' : undefined}>All</a>
+		<a href={view.href({ status: '' })} aria-current={data.status === null ? 'page' : undefined}
+			>All</a
+		>
 		{#each data.statuses as status (status)}
-			<a
-				href="/admin/orders?status={status}"
-				aria-current={data.status === status ? 'page' : undefined}>{status}</a
+			<a href={view.href({ status })} aria-current={data.status === status ? 'page' : undefined}
+				>{status}</a
 			>
 		{/each}
 	</nav>
 
-	{#if data.orders.length === 0}
-		<p class="empty">No orders{data.status ? ` with status ${data.status}` : ''} yet.</p>
+	<label class="search">
+		Search by order or email
+		<input
+			type="search"
+			value={view.get().q}
+			oninput={(e) => view.set({ q: e.currentTarget.value })}
+		/>
+	</label>
+
+	{#if shown.length === 0}
+		<p class="empty">
+			No orders{data.status ? ` with status ${data.status}` : ''}{query
+				? ` matching "${query}"`
+				: ' yet'}.
+		</p>
 	{:else}
 		<div class="table-wrap">
 			<table>
@@ -40,7 +78,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.orders as order (order.id)}
+					{#each shown as order (order.id)}
 						<tr>
 							<td><a href="/admin/orders/{order.id}">{order.ref}</a></td>
 							<td>{order.created}</td>
@@ -89,6 +127,21 @@
 	td a:focus-visible {
 		outline: 3px solid var(--color-primary);
 		outline-offset: 2px;
+	}
+	.search {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-xs);
+		max-width: 24rem;
+	}
+	.search input {
+		min-height: 2.75rem;
+		padding: 0 var(--spacing-sm);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-background);
+		color: var(--color-text);
+		font: inherit;
 	}
 	.table-wrap {
 		overflow-x: auto;
