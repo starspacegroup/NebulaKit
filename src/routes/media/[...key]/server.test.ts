@@ -104,6 +104,19 @@ describe('GET /media/[...key] — responses', () => {
 		expect(response.headers.get('ETag')).toBe(ETAG);
 	});
 
+	it.each([`W/${ETAG}`, `"x", ${ETAG}`, '*', `"x", W/${ETAG}`])(
+		'returns 304 for If-None-Match %s and repeats Cache-Control',
+		async (ifNoneMatch) => {
+			const { event } = makeEvent({ ifNoneMatch });
+
+			const response = await GET(event as never);
+
+			expect(response.status).toBe(304);
+			expect(response.headers.get('ETag')).toBe(ETAG);
+			expect(response.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+		}
+	);
+
 	it('serves the body when the client sends a stale etag', async () => {
 		const { event } = makeEvent({ ifNoneMatch: '"stale"' });
 

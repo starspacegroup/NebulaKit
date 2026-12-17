@@ -1633,8 +1633,9 @@ bun run test:all`}
 			/>
 			<p>
 				<code>/media/&lt;key&gt;</code> streams uploaded files from the R2 bucket, with byte ranges
-				so video plays on iOS. <code>/privacy</code> and <code>/terms</code> ship as template text. Replace
-				both with your own before you launch.
+				so video plays on iOS, and answers a conditional request (weak, listed or <code>*</code>
+				<code>If-None-Match</code>) with a 304 that repeats the cache header. <code>/privacy</code>
+				and <code>/terms</code> ship as template text. Replace both with your own before you launch.
 			</p>
 		</section>
 
