@@ -156,14 +156,16 @@ export const catalog: CatalogEntry[] = [
 		name: 'Toaster',
 		group: 'Feedback',
 		summary:
-			'Brief messages from anywhere. One <Toaster /> in the layout; raise them with toast.*().',
+			'Brief messages from anywhere. One <Toaster /> in the layout; raise them with toast.*(). Duration follows the tone, and an action button (Undo) is optional.',
 		code:
 			ui('Toaster, toast') +
 			`<!-- once, in +layout.svelte -->
 <Toaster />
 
 toast.success('Saved');
-toast.danger('Could not reach the server', 0); // 0 = stays until dismissed`
+toast.danger('Could not reach the server', 0); // 0 = stays until dismissed
+// No duration: by tone (success 3 s … danger 8 s). An action gets at least 8 s.
+toast.success('Deleted', { action: { label: 'Undo', onClick: restore } });`
 	},
 	{
 		id: 'badge',

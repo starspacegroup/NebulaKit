@@ -115,3 +115,11 @@ root layout (on the `AlertDialog`). `confirmDialog({ tone: 'danger', confirmText
 the button as destructive and keeps it off until the name is typed. `promptDialog` takes `validate`.
 Requests queue, so only one dialog shows at a time. `src/lib/ui/dialogs.test.ts` fails if a native
 call reappears in `src/`.
+
+## Toasts: duration by tone, actions, `theme-color`
+
+`toast.*(message, options?)` takes a number (milliseconds) or `{ duration, action }`. With no
+duration the tone decides: success 3 s, info 4 s, warning 6 s, danger 8 s; 0 keeps it until dismissed.
+`action: { label, onClick }` adds a button (typically Undo) and raises the minimum to 8 s.
+The root layout also keeps `<meta name="theme-color">` equal to `--color-background`, so the browser
+chrome follows the light/dark theme (`src/lib/utils/theme-color.ts`).

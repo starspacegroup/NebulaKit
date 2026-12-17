@@ -8,6 +8,7 @@
 	import Navigation from '$lib/components/Navigation.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { focusAfterNavigation } from '$lib/utils/a11y';
+	import { syncThemeColor } from '$lib/utils/theme-color';
 	import { takeNext } from '$lib/utils/after-login';
 	import { showCommandPalette, toggleCommandPalette } from '$lib/stores/commandPalette';
 	import { resolvedTheme, themePreference } from '$lib/stores/theme';
@@ -42,6 +43,7 @@
 	if (browser) {
 		resolvedTheme.subscribe((theme) => {
 			document.documentElement.setAttribute('data-theme', theme);
+			syncThemeColor();
 		});
 	}
 
