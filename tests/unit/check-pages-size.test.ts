@@ -1,7 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, truncateSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-// @ts-expect-error plain .mjs script, no types
 import { LIMIT_BYTES, findOversize } from '../../scripts/check-pages-size.mjs';
 
 const dirs: string[] = [];

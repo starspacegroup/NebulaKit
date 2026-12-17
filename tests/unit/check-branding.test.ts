@@ -1,7 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-// @ts-expect-error plain .mjs script, no types
 import { scan, shouldRun } from '../../scripts/check-branding.mjs';
 
 const dirs: string[] = [];

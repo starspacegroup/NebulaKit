@@ -30,13 +30,21 @@ const TEXTY = new Set([
 ]);
 export const TEMPLATE_SLUG = 'nebulakit';
 
-/** True when the check should run: the app has been renamed, or it is forced on. */
+/**
+ * True when the check should run: the app has been renamed, or it is forced on.
+ * @param {string | undefined} slug
+ * @param {Record<string, string | undefined>} [env]
+ */
 export function shouldRun(slug, env = process.env) {
 	if (env.CHECK_BRANDING === '1') return true;
 	if (env.CHECK_BRANDING === '0') return false;
 	return slug !== undefined && slug !== TEMPLATE_SLUG;
 }
 
+/**
+ * @param {string} dir
+ * @param {(path: string) => void} visit
+ */
 function walk(dir, visit) {
 	for (const name of readdirSync(dir)) {
 		const path = join(dir, name);
@@ -50,6 +58,7 @@ function walk(dir, visit) {
  * @returns {{ problems: string[] }}
  */
 export function scan(roots) {
+	/** @type {string[]} */
 	const problems = [];
 	let pages = 0;
 	for (const root of roots) {

@@ -21,7 +21,9 @@ export const LIMIT_BYTES = 25 * 1024 * 1024;
  * @returns {{ path: string, bytes: number }[]} files strictly over the limit
  */
 export function findOversize(root, limit = LIMIT_BYTES) {
+	/** @type {{ path: string, bytes: number }[]} */
 	const found = [];
+	/** @param {string} dir */
 	const walk = (dir) => {
 		for (const name of readdirSync(dir)) {
 			const path = join(dir, name);
