@@ -744,6 +744,17 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Lighthouse from GitHub Actions</h3>
+					<p>
+						<code>.github/workflows/lighthouse.yml</code> runs Lighthouse daily on the live pages
+						and sends the scores to <code>POST /api/lighthouse/report</code>, shown at
+						<code>/admin/lighthouse</code> without Google's PageSpeed quota. Off until the
+						repository has the variable <code>SITE_URL</code> and the secret
+						<code>CRON_SECRET</code>. Run it by hand with
+						<code>bun run lighthouse:report https://your.site</code>.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Subscribers</h3>
 					<p>
 						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you

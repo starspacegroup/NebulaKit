@@ -10,6 +10,7 @@
 		"check:queries": "node scripts/check-queries.mjs",
 		"check:pages-size": "node scripts/check-pages-size.mjs",
 		"check:branding": "node scripts/check-branding.mjs",
+		"lighthouse:report": "node scripts/lighthouse-report.mjs",
 		"audit:deps": "node scripts/audit-deps.mjs",
 		"format:check": "prettier --check .",
 		"build:dafny": "node scripts/build-dafny.mjs",
