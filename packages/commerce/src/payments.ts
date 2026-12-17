@@ -93,6 +93,24 @@ export function isStripePublishableKey(value: unknown): value is string {
 	return typeof value === 'string' && /^pk_(live|test)_[A-Za-z0-9]{10,}$/.test(value);
 }
 
+/** `live` or `test` from a Stripe key's prefix (`sk_live_`, `rk_test_`, `pk_live_`); null when it is neither. */
+export function stripeKeyMode(key: unknown): 'live' | 'test' | null {
+	const m = typeof key === 'string' ? /^(?:sk|rk|pk)_(live|test)_/.exec(key) : null;
+	return m ? (m[1] as 'live' | 'test') : null;
+}
+
+/**
+ * True when the secret and publishable keys come from different modes. A live secret beside a
+ * test publishable key looks like it works (the form mounts, a test card is taken) while the money
+ * goes nowhere, so the pair is refused. An unset or unrecognized key is not a mismatch here: other
+ * checks report those.
+ */
+export function stripeKeysMismatch(secret: unknown, publishable: unknown): boolean {
+	const a = stripeKeyMode(secret);
+	const b = stripeKeyMode(publishable);
+	return a !== null && b !== null && a !== b;
+}
+
 const INTENT_ID = /^pi_[A-Za-z0-9_]+$/;
 const SESSION_ID = /^cs_[A-Za-z0-9_]+$/;
 
