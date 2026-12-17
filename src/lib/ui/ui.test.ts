@@ -109,6 +109,46 @@ describe('form controls', () => {
 		expect(options[2].disabled).toBe(true);
 	});
 
+	it('Switch marks a change that has not been saved, and clears the mark when it is', async () => {
+		const { rerender } = render(Switch, {
+			props: { label: 'Show', checked: false, saved: false }
+		});
+		const toggle = screen.getByRole('switch', { name: 'Show' }) as HTMLInputElement;
+		const label = toggle.closest('label') as HTMLElement;
+		expect(label.classList.contains('switch--unsaved')).toBe(false);
+		expect(toggle.getAttribute('aria-describedby')).toBeNull();
+
+		await fireEvent.click(toggle);
+		// It flips at once, and says it is not saved. The name stays the label alone.
+		expect(toggle.checked).toBe(true);
+		expect(label.classList.contains('switch--unsaved')).toBe(true);
+		expect(label.getAttribute('title')).toBe('Changed, not saved yet');
+		expect(screen.getByRole('switch', { name: 'Show' })).toBe(toggle);
+		expect(toggle).toHaveAccessibleDescription('Changed, not saved yet');
+
+		// The save lands: the stored value catches up and the mark goes.
+		await rerender({ checked: true, saved: true });
+		expect(label.classList.contains('switch--unsaved')).toBe(false);
+		expect(toggle.getAttribute('aria-describedby')).toBeNull();
+
+		// Flip it back to a state that differs from the stored one again.
+		await fireEvent.click(toggle);
+		expect(label.classList.contains('switch--unsaved')).toBe(true);
+	});
+
+	it('Switch takes an explicit unsaved flag and custom text when the stored value is not tracked', () => {
+		render(Switch, { props: { label: 'Beta', unsaved: true, unsavedText: 'Pending save' } });
+		const toggle = screen.getByRole('switch', { name: 'Beta' });
+		expect(toggle).toHaveAccessibleDescription('Pending save');
+	});
+
+	it('Switch shows no mark when no stored value is given', async () => {
+		render(Switch, { props: { label: 'Plain' } });
+		const toggle = screen.getByRole('switch', { name: 'Plain' }) as HTMLInputElement;
+		await fireEvent.click(toggle);
+		expect(toggle.closest('label')!.classList.contains('switch--unsaved')).toBe(false);
+	});
+
 	it('Checkbox, Switch and RadioGroup are real, labelled inputs', async () => {
 		render(Checkbox, { props: { label: 'Agree', hint: 'Required' } });
 		const box = screen.getByLabelText(/Agree/) as HTMLInputElement;

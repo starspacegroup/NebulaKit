@@ -116,8 +116,12 @@ export const catalog: CatalogEntry[] = [
 		id: 'switch',
 		name: 'Switch',
 		group: 'Forms',
-		summary: 'An on/off setting that applies at once. A real checkbox with role="switch".',
-		code: ui('Switch') + `<Switch label="Notifications" bind:checked={notify} />`
+		summary:
+			'An on/off setting that applies at once. A real checkbox with role="switch". Pass `saved` and it marks a change that is not saved yet.',
+		code:
+			ui('Switch') +
+			`<Switch label="Notifications" bind:checked={notify} />
+<Switch label="Show" bind:checked={show} saved={savedShow} />`
 	},
 	{
 		id: 'slider',
