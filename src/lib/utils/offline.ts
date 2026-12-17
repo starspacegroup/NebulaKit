@@ -86,7 +86,7 @@ export function allSiteCaches(keys: readonly string[], slug: string): string[] {
 interface WorkerHost {
 	serviceWorker?: {
 		register(url: string): Promise<unknown>;
-		getRegistrations(): Promise<{ unregister(): Promise<boolean> }[]>;
+		getRegistrations(): Promise<readonly { unregister(): Promise<boolean> }[]>;
 	};
 }
 interface CacheHost {
