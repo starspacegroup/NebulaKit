@@ -44,6 +44,12 @@ export const SIGNUP_LIMITS: RequestLimit[] = [
 	{ scope: 'signup:day', max: 20, windowSeconds: 86_400 }
 ];
 
+/** The coming-soon waitlist form: its own scopes, so it never spends the account sign-up allowance. */
+export const EARLY_ACCESS_LIMITS: RequestLimit[] = [
+	{ scope: 'early-access:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'early-access:day', max: 30, windowSeconds: 86_400 }
+];
+
 /** The start (unix seconds) of the fixed window that `nowMs` falls in. */
 export function windowStart(nowMs: number, windowSeconds: number): number {
 	const seconds = Math.floor(nowMs / 1000);

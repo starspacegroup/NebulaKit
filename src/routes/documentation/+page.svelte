@@ -48,6 +48,7 @@
 				{ id: 'auth-and-setup', label: 'Sign-in and setup' },
 				{ id: 'roles-permissions', label: 'Roles and permissions' },
 				{ id: 'access-gate', label: 'Sign-up and sign-in access' },
+				{ id: 'early-access', label: 'Early-access waitlist' },
 				{ id: 'secrets-at-rest', label: 'Secrets at rest' },
 				{ id: 'admin-analytics', label: 'Admin analytics' },
 				{ id: 'admin-time-zone', label: 'Time zone' },
@@ -1071,6 +1072,19 @@ bun run deploy`;
 				environment variable of the same name pins the policy and makes the form read-only. The API
 				is <code>/api/admin/settings/access</code>. Details:
 				<code>docs/ACCESS_GATE.md</code>.
+			</p>
+		</section>
+
+		<section id="early-access" class="docs-section">
+			<h2>Early-access Waitlist</h2>
+			<p>
+				While coming-soon mode is on, the holding page carries an email form that posts to
+				<code>/api/early-access</code>. It is idempotent, has a hidden honeypot field, is rate
+				limited, and creates no session. The list is at <code>/admin/early-access</code> (the
+				<code>contact</code> area). Addresses are masked; the CSV (<code
+					>/api/early-access?format=csv</code
+				>) is only served to someone who may reveal PII and has reveal switched on. Details:
+				<code>docs/EARLY_ACCESS.md</code>.
 			</p>
 		</section>
 
