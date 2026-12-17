@@ -65,6 +65,9 @@ jobs:
       - name: Build application
         run: bun run build:ci
 
+      - name: Check Pages file size
+        run: bun run check:pages-size
+
       # The coverage gate lives in vite.config.ts: vitest `thresholds` fail this
       # step below 95% on lines, functions, branches AND statements (AGENTS.md §1).
       #

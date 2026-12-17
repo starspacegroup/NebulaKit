@@ -1550,6 +1550,10 @@ bun run db:migrate:list`}
 							report and exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>. Dependabot opens
 							weekly grouped updates for bun and GitHub Actions.
 						</li>
+						<li>
+							<code>bun run check:pages-size</code> fails when a built file is over 25 MiB, the most Cloudflare
+							Pages accepts for one file. Run it after a build.
+						</li>
 						<li><code>bun run build:dafny</code> compiles the Dafny proof cores to JavaScript.</li>
 						<li><code>bun run setup:cf</code> creates the Cloudflare resources for you.</li>
 						<li><code>bun run dev:tunnel</code> starts the dev server behind a public tunnel.</li>
