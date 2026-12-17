@@ -106,3 +106,12 @@ toast.dismiss(id);
 Any handler that acts on Enter (submit, pick, add a tag) starts with `if (isImeComposing(event)) return;`
 from `$lib/ui/ime`. While an input method is composing, Enter confirms the candidate text and must
 do nothing else. `src/lib/ui/ime.test.ts` fails when a file reads `key === 'Enter'` without the guard.
+
+## No native dialogs
+
+`alert()`, `confirm()` and `prompt()` are not used. `confirmDialog()`, `promptDialog()` and
+`alertDialog()` from `$lib/ui` return promises and render through one `<DialogHost />` mounted in the
+root layout (on the `AlertDialog`). `confirmDialog({ tone: 'danger', confirmText: 'Aurora' })` styles
+the button as destructive and keeps it off until the name is typed. `promptDialog` takes `validate`.
+Requests queue, so only one dialog shows at a time. `src/lib/ui/dialogs.test.ts` fails if a native
+call reappears in `src/`.

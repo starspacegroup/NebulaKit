@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { alertDialog } from '$lib/ui';
 	import { isImeComposing } from '$lib/ui/ime';
 	import { chatHistoryStore, currentMessages, type MessageCost } from '$lib/stores/chatHistory';
 	import { calculateCost, formatCost, getModelDisplayName } from '$lib/utils/cost';
@@ -251,7 +252,7 @@
 					const errorData = await response
 						.json()
 						.catch(() => ({ error: 'Voice chat is not enabled' }));
-					alert(
+					void alertDialog(
 						errorData.error || 'Voice chat is not enabled. Please enable it in admin settings.'
 					);
 					return;
@@ -519,16 +520,16 @@
 						// Handle various error types
 						if (errorCode === 'session_expired' || errorCode === 'invalid_session') {
 							stopVoiceChat();
-							alert('Voice session expired. Please start again.');
+							void alertDialog('Voice session expired. Please start again.');
 						} else if (errorCode === 'rate_limit_exceeded') {
 							stopVoiceChat();
-							alert('Rate limit exceeded. Please wait a moment and try again.');
+							void alertDialog('Rate limit exceeded. Please wait a moment and try again.');
 						} else if (errorCode === 'invalid_api_key' || errorCode === 'authentication_error') {
 							stopVoiceChat();
-							alert('Authentication error. Please check your API key configuration.');
+							void alertDialog('Authentication error. Please check your API key configuration.');
 						} else if (errorCode === 'model_not_found' || errorCode === 'invalid_model') {
 							stopVoiceChat();
-							alert('Voice model not available. Please check your configuration.');
+							void alertDialog('Voice model not available. Please check your configuration.');
 						} else {
 							// Log but don't necessarily stop for unknown errors
 							console.warn(`Voice chat error (${errorCode}): ${errorMessage}`);
@@ -576,9 +577,9 @@
 		} catch (err) {
 			console.error('Failed to start voice chat:', err);
 			if (err instanceof Error && err.message.includes('Permission denied')) {
-				alert('Microphone permission denied. Please allow microphone access to use voice chat.');
+				void alertDialog('Microphone permission denied. Please allow microphone access to use voice chat.');
 			} else if (err instanceof Error) {
-				alert(`Failed to start voice chat: ${err.message}`);
+				void alertDialog(`Failed to start voice chat: ${err.message}`);
 			}
 			stopVoiceChat();
 		}

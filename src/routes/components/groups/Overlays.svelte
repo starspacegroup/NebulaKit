@@ -5,6 +5,9 @@
 		Avatar,
 		Button,
 		Checkbox,
+		alertDialog,
+		confirmDialog,
+		promptDialog,
 		ContextMenu,
 		Dialog,
 		HoverCard,
@@ -152,6 +155,46 @@
 		on:confirm={() => toast.danger('Project deleted (not really)')}
 		on:cancel={() => toast.info('Kept')}
 	/>
+</CatalogItem>
+
+<CatalogItem id="dialog-host">
+	<div style="display: flex; flex-wrap: wrap; gap: var(--spacing-sm)">
+		<Button
+			variant="danger"
+			on:click={async () => {
+				const ok = await confirmDialog({
+					title: 'Delete “Aurora”?',
+					description: 'Type the project name to confirm. This cannot be undone.',
+					confirmLabel: 'Delete project',
+					tone: 'danger',
+					confirmText: 'Aurora'
+				});
+				toast.info(ok ? 'Deleted (not really)' : 'Kept');
+			}}>Type to confirm…</Button
+		>
+		<Button
+			variant="secondary"
+			on:click={async () => {
+				const name = await promptDialog({
+					title: 'Rename project',
+					label: 'Name',
+					defaultValue: 'Aurora',
+					validate: (v) => (v.trim() ? '' : 'A name is required')
+				});
+				toast.info(name === null ? 'Cancelled' : `Renamed to ${name}`);
+			}}>Prompt…</Button
+		>
+		<Button
+			variant="secondary"
+			on:click={async () => {
+				await alertDialog({
+					title: 'Could not reach the server',
+					description: 'Try again in a moment.'
+				});
+				toast.info('Acknowledged');
+			}}>Alert…</Button
+		>
+	</div>
 </CatalogItem>
 
 <CatalogItem id="context-menu">

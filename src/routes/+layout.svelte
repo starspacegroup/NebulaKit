@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Toaster } from '$lib/ui';
+	import { DialogHost, Toaster } from '$lib/ui';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
@@ -128,6 +128,9 @@
 
 	<!-- Toasts raised anywhere with toast.*() from $lib/ui. -->
 	<Toaster />
+
+	<!-- confirmDialog() / promptDialog() / alertDialog() from $lib/ui render here. -->
+	<DialogHost />
 
 	<!-- Optional GA4 tag; renders nothing unless an owner connected one. -->
 	<GoogleAnalytics measurementId={data.gaMeasurementId ?? null} />

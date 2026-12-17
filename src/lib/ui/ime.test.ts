@@ -17,7 +17,7 @@ describe('isImeComposing', () => {
 	});
 });
 
-function mount(which: string, extra: Record<string, unknown> = {}) {
+function mount(which: 'tags' | 'combobox', extra: Record<string, unknown> = {}) {
 	render(Harness, { props: { which, onEvent: vi.fn(), ...extra } });
 	return () => JSON.parse(screen.getByTestId('state').textContent ?? '{}');
 }

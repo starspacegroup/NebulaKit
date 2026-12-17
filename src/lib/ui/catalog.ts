@@ -460,6 +460,21 @@ toast.danger('Could not reach the server', 0); // 0 = stays until dismissed`
 />`
 	},
 	{
+		id: 'dialog-host',
+		name: 'DialogHost',
+		group: 'Overlays',
+		summary:
+			'Replaces the native browser alert, confirm and prompt boxes with awaitable dialogs: confirmDialog, promptDialog, alertDialog. Danger styling and type-to-confirm. Mount one host in the layout.',
+		code:
+			ui('DialogHost, confirmDialog, promptDialog, alertDialog') +
+			`<!-- once, in +layout.svelte -->
+<DialogHost />
+
+if (await confirmDialog({ title: 'Delete Aurora?', tone: 'danger', confirmText: 'Aurora' })) remove();
+const name = await promptDialog({ title: 'Rename project', defaultValue: project.name }); // null if cancelled
+await alertDialog('Could not reach the server.');`
+	},
+	{
 		id: 'context-menu',
 		name: 'ContextMenu',
 		group: 'Overlays',

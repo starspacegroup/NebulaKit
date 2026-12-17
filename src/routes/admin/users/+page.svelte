@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
+	import { alertDialog, confirmDialog } from '$lib/ui';
 	import type { PageData } from './$types';
 	import { can, PERMISSIONS, PERMISSION_LABELS, canEditPermissions } from '$lib/access/permissions';
 	import { assignableBy, canActOn, canGrant, effectiveRole, type Role } from '$lib/access/roles';
@@ -193,9 +194,12 @@
 	}
 
 	async function toggleAdmin(userId: string, currentStatus: boolean) {
-		if (!confirm(`Are you sure you want to ${currentStatus ? 'demote' : 'promote'} this user?`)) {
-			return;
-		}
+		const ok = await confirmDialog({
+			title: `${currentStatus ? 'Demote' : 'Promote'} this user?`,
+			description: `Are you sure you want to ${currentStatus ? 'demote' : 'promote'} this user?`,
+			confirmLabel: currentStatus ? 'Demote' : 'Promote'
+		});
+		if (!ok) return;
 
 		try {
 			const response = await fetch(`/api/admin/users/${userId}`, {
@@ -213,18 +217,22 @@
 				}
 			} else {
 				const errorData = await response.json();
-				alert(errorData.message || 'Failed to update user');
+				void alertDialog(errorData.message || 'Failed to update user');
 			}
 		} catch (error) {
 			console.error('Update failed:', error);
-			alert('Failed to update user');
+			void alertDialog('Failed to update user');
 		}
 	}
 
 	async function deleteUser(userId: string, userName: string) {
-		if (!confirm(`Are you sure you want to delete ${userName}? This action cannot be undone.`)) {
-			return;
-		}
+		const ok = await confirmDialog({
+			title: `Delete ${userName}?`,
+			description: 'This action cannot be undone.',
+			confirmLabel: 'Delete user',
+			tone: 'danger'
+		});
+		if (!ok) return;
 
 		try {
 			const response = await fetch(`/api/admin/users/${userId}`, {
@@ -240,11 +248,11 @@
 				}
 			} else {
 				const errorData = await response.json();
-				alert(errorData.message || 'Failed to delete user');
+				void alertDialog(errorData.message || 'Failed to delete user');
 			}
 		} catch (error) {
 			console.error('Delete failed:', error);
-			alert('Failed to delete user');
+			void alertDialog('Failed to delete user');
 		}
 	}
 
