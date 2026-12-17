@@ -1,5 +1,5 @@
 import { buildLinkHeader } from '$lib/agent-discovery';
-import { canonicalRedirect, withHostRobots } from '$lib/server/canonical-host';
+import { canonicalRedirect, httpsRedirect, withHostRobots } from '$lib/server/canonical-host';
 import {
 	isConvertibleHtml,
 	prefersMarkdown,
@@ -359,7 +359,8 @@ export const authRobotsHandler: Handle = async ({ event, resolve }) => {
 };
 
 /**
- * Canonical host (src/lib/server/canonical-host.ts): `www.<site host>` is sent
+ * Canonical host (src/lib/server/canonical-host.ts): a plain-HTTP request that reached the
+ * Worker goes to https first (never on localhost); `www.<site host>` is sent
  * to the host in site.config (301 for GET/HEAD, 308 otherwise) because the
  * session cookie is host-only, and every other non-canonical host (localhost,
  * *.pages.dev, previews, tunnels) is answered normally with
@@ -372,6 +373,8 @@ export const authRobotsHandler: Handle = async ({ event, resolve }) => {
  * Exported for direct unit testing (sequence() needs Kit's request store).
  */
 export const canonicalHostHandler: Handle = async ({ event, resolve }) => {
+	const toHttps = httpsRedirect(event.url, event.request.method, event.request.headers);
+	if (toHttps) return toHttps;
 	const redirect = canonicalRedirect(event.url, event.request.method);
 	if (redirect) return redirect;
 	return withHostRobots(await resolve(event), event.url.hostname);
