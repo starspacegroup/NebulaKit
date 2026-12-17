@@ -53,6 +53,7 @@
 				{ id: 'contact-messages', label: 'Contact messages' },
 				{ id: 'cms-content-loss', label: 'CMS content-loss guard' },
 				{ id: 'impersonation', label: 'Signing in as a user' },
+				{ id: 'origin-guard', label: 'Cross-site write guard' },
 				{ id: 'secrets-at-rest', label: 'Secrets at rest' },
 				{ id: 'admin-analytics', label: 'Admin analytics' },
 				{ id: 'admin-time-zone', label: 'Time zone' },
@@ -1249,6 +1250,20 @@ bun run deploy`;
 				<code>/api/admin/users/[id]/impersonate</code> and
 				<code>/api/auth/impersonation/stop</code> (POST, JSON only). Details:
 				<code>docs/IMPERSONATION.md</code>.
+			</p>
+		</section>
+
+		<section id="origin-guard" class="docs-section">
+			<h2>Cross-site Write Guard</h2>
+			<p>
+				A hook refuses any write (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>,
+				<code>DELETE</code>) that carries the session cookie but does not come from this site: the
+				<code>Origin</code> header must match, else the <code>Referer</code>, else
+				<code>Sec-Fetch-Site</code>, and <code>Origin: null</code> is refused. Webhooks and cron,
+				requests with an <code>Authorization</code> header (site API keys) and requests with no
+				session are exempt. It runs for every route, so a new endpoint cannot forget. SvelteKit's
+				own check covers form posts only; this covers JSON too. Details:
+				<code>docs/ORIGIN_GUARD.md</code>.
 			</p>
 		</section>
 

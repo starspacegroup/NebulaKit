@@ -82,6 +82,10 @@ the architecture.
   `docs/CHECKOUT.md`. The money core is proved in `dafny/PaymentCore.dfy`.
 - Minimize PII in APIs and logs. A reveal of PII must be explicit, audited, short-lived, and
   owner-only.
+- Every write that authenticates by the session cookie is refused unless it is same-origin
+  (`originGuardHandler`, `src/lib/server/origin-guard.ts`). Do not add a route-level opt-out. A new
+  machine caller (webhook, cron) goes in `ORIGIN_EXEMPT_PREFIXES` and must not read `locals.user`.
+  `tests/unit/origin-guard.test.ts` enforces both.
 - Parameterize D1 statements. Never put user input into SQL, HTML, redirects, headers, or provider
   requests.
 - Never print, commit, or copy credentials, tokens, secrets, `.dev.vars`, or real Cloudflare resource

@@ -57,7 +57,7 @@ SvelteKit 2 + **Svelte 5** (`^5.56.8`) + TypeScript run on Cloudflare Pages (`@s
 **`src/hooks.server.ts` — the sequence order is load-bearing.**
 
 ```
-sequence(securityHeadersHandler, usageHandler, databaseIdentityHandler, canonicalHostHandler, redirectsHandler, agentDiscoveryHandler, auditHandler, authHandler, pageViewsHandler)
+sequence(securityHeadersHandler, usageHandler, databaseIdentityHandler, canonicalHostHandler, originGuardHandler, redirectsHandler, agentDiscoveryHandler, auditHandler, authHandler, pageViewsHandler)
 ```
 
 - `securityHeadersHandler` outermost: it only adds response headers, so it can wrap everything.
