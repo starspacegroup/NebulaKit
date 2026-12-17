@@ -17,3 +17,13 @@ page until the page calls it.
 
 The cart (`src/lib/shop/cart.ts`) and the chat history keep their own stored formats and were
 not moved onto it, so existing browsers keep their data.
+
+## Undo/redo history (`src/lib/utils/history.ts`)
+
+`createHistory<T>({ limit })` keeps snapshots. Call `checkpoint(current)` before a change,
+`undo(current)` / `redo(current)` to step (they return the snapshot to apply, or `null`), and
+`batch(fn)` to make several changes one undo step. The oldest step is dropped past `limit`.
+
+No admin delete action shows a toast today (they confirm first, and the delete is final on the
+server), so no Undo button is wired. A page that soft-deletes can pass
+`toast.success('Deleted', { action: { label: 'Undo', onClick } })`.
