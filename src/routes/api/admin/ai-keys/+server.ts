@@ -1,3 +1,4 @@
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import { error, json } from '@sveltejs/kit';
 import {
 	aiKeySpec,
@@ -97,6 +98,7 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 		// Return key without the secret
 		const responseKey = redactRecord(sealedKey, aiKeySpec(id));
 
+		await invalidateLayoutChrome();
 		return json({ success: true, key: responseKey });
 	} catch (err) {
 		if (err instanceof Error && 'status' in err) {

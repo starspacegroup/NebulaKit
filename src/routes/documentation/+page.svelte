@@ -722,6 +722,17 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Root layout cache</h3>
+					<p>
+						The command-palette items, the AI-provider flag and the analytics id are shared by every
+						visitor, so the root layout reads them once and keeps the copy for five minutes (<code
+							>src/lib/server/layout-chrome.ts</code
+						>). Admins always see fresh data, and an admin write to content, AI keys or the
+						analytics connection drops the copy at once. The content-type sync runs once per isolate
+						instead of on every page view.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Subscribers</h3>
 					<p>
 						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you
@@ -1034,9 +1045,10 @@ bun run deploy`;
 			</ul>
 			<h3 id="offline-mode">Offline mode (off by default)</h3>
 			<p>
-				Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the service
-				worker in <code>src/service-worker.ts</code>. It precaches the build, serves pages network
-				first, and shows <code>/offline.html</code> when there is no network. It never caches
+				Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the
+				service worker in <code>src/service-worker.ts</code>. It precaches the build, serves pages
+				network first, and shows <code>/offline.html</code> when there is no network. It never
+				caches
 				<code>/admin</code>, <code>/api</code>, <code>/auth</code>, <code>/setup</code>,
 				<code>/cart</code>, or private responses. Setting the flag back to false removes the worker
 				and its caches on the next visit. See <code>docs/OFFLINE.md</code>.

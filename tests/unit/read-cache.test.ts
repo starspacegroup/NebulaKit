@@ -37,6 +37,33 @@ describe('read cache', () => {
 		expect(fn).toHaveBeenCalledTimes(2);
 	});
 
+	it('prime replaces the copy in memory and at the edge; a no-op without the Cache API', async () => {
+		const now = { t: 0 };
+		const { edge, store } = fakeEdge(now);
+		const c = createReadCache(env(now, edge));
+		const fn = vi.fn().mockResolvedValue('old');
+		expect(await c.cached('k', fn)).toBe('old');
+		await c.prime('k', 'new');
+		expect(await c.cached('k', fn)).toBe('new');
+		expect(fn).toHaveBeenCalledTimes(1);
+		// A fresh isolate (empty memory) reads the primed copy from the edge.
+		const other = createReadCache(env(now, edge));
+		expect(await other.cached('k', fn)).toBe('new');
+		expect([...store.values()][0].body).toBe('"new"');
+
+		const none = createReadCache(env(now, null));
+		await none.prime('k', 'x');
+		expect(none.size()).toBe(0);
+
+		const throwing = {
+			match: async () => undefined,
+			put: async () => Promise.reject(new Error('full'))
+		};
+		const t = createReadCache(env(now, throwing as unknown as Cache));
+		await expect(t.prime('k', 'y')).resolves.toBeUndefined();
+		expect(t.size()).toBe(1);
+	});
+
 	it('reuses a value inside the window and refreshes after it', async () => {
 		const now = { t: 0 };
 		const c = createReadCache(env(now, fakeEdge(now).edge));
