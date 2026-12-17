@@ -90,7 +90,11 @@ describe('service', () => {
 describe('POST /api/early-access', () => {
 	it('stores, reports repeats, and creates no session', async () => {
 		const first = await post({ email: 'New@Example.com' });
-		expect(first.headers.get('set-cookie')).toBeNull();
+		// (happy-dom hides Set-Cookie, so check the database instead: no session, no user)
+		expect((await db.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>())?.n).toBe(
+			0
+		);
+		expect((await db.prepare('SELECT COUNT(*) AS n FROM users').first<{ n: number }>())?.n).toBe(0);
 		expect(await first.json()).toEqual({ ok: true, already: false });
 		expect(await (await post({ email: 'new@example.com' })).json()).toEqual({
 			ok: true,

@@ -6,6 +6,7 @@
 	import { page } from '$app/stores';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import ImpersonationBanner from '$lib/components/ImpersonationBanner.svelte';
 	import GoogleAnalytics from '$lib/components/GoogleAnalytics.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -141,6 +142,7 @@
 
 <div class="app">
 	<a class="skip-link" href="#main">Skip to main content</a>
+	<ImpersonationBanner user={data.user} />
 
 	<Navigation user={data.user} onCommandPaletteClick={toggleCommandPalette} />
 

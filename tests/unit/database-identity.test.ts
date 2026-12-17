@@ -107,12 +107,13 @@ describe('checkDatabaseIdentity', () => {
 });
 
 describe('databaseIdentityHandler', () => {
-	const run = (env: object, path = '/') => {
+	const run = async (env: object, path = '/') => {
 		const resolve = vi.fn(async () => new Response('ok'));
-		return databaseIdentityHandler({
+		const res = await databaseIdentityHandler({
 			event: { platform: { env }, url: new URL(`http://x${path}`) },
 			resolve
-		} as never).then((res) => ({ res, resolve }));
+		} as never);
+		return { res, resolve };
 	};
 
 	it('passes everything through when unset', async () => {

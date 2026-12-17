@@ -31,6 +31,9 @@ declare global {
 				/** Granted admin areas (permissions.ts), re-read on every request. */
 				permissions?: string[];
 				isPretend?: boolean;
+				/** Set by the auth hook while an admin is signed in as this user. The actor is
+				 *  re-read from the DB on every request (docs/IMPERSONATION.md). */
+				impersonator?: { id: string; login: string; name?: string };
 			};
 			/** Set by the CMS content route so the page-view hook can attribute the
 			 *  view to an item without a second lookup. Unset on every other route,

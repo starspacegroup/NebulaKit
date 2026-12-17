@@ -15,6 +15,9 @@ export interface SessionUser {
 	isSuperAdmin?: boolean;
 	githubLogin?: string;
 	isPretend?: boolean;
+	/** Written only by the server into `sessions.data` when an impersonation starts: the
+	 *  real actor. Never read from a request. See src/lib/server/impersonation.ts. */
+	impersonatorId?: string;
 	simulatedConnections?: string[];
 }
 

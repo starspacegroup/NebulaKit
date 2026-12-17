@@ -19,6 +19,7 @@ import {
 	isIdentityExempt,
 	mismatchResponse
 } from '$lib/server/database-identity';
+import { resolveImpersonation } from '$lib/server/impersonation';
 import { gatedResponse, isReachableWhileGated, readSiteMode } from '$lib/server/site-mode';
 import { withSecurityHeaders } from '$lib/server/security-headers';
 import { trackSessionSeen } from '$lib/server/sign-ins';
@@ -162,6 +163,18 @@ export async function authHandler({ event, resolve }: Parameters<Handle>[0]): Pr
 					isSuperAdmin: role === 'superadmin',
 					canViewStats: userRecord.can_view_stats === 1 || permissions.includes('stats')
 				};
+				// Signed in as someone else: the actor named in the stored session is re-read
+				// and the rule re-applied now. Any doubt ends the session (fail closed).
+				if (stored.impersonatorId) {
+					const resolved = await resolveImpersonation(
+						db,
+						event.platform,
+						stored.impersonatorId,
+						event.locals.user
+					);
+					if (!resolved) throw new Error('Impersonation is no longer permitted');
+					event.locals.user = resolved;
+				}
 			}
 		} catch {
 			// Unknown, expired, or unverifiable session — clear the stale cookie.

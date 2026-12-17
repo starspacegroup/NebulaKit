@@ -612,8 +612,14 @@ export async function auditAround(
 		await recordRule(
 			event.platform?.env?.DB,
 			rule,
-			{ id: user.id, login: user.login },
-			{ params: event.params, extra }
+			// While impersonating, the real person is the actor, not the account they borrowed.
+			user.impersonator
+				? { id: user.impersonator.id, login: user.impersonator.login }
+				: { id: user.id, login: user.login },
+			{
+				params: event.params,
+				extra: user.impersonator ? { ...extra, asUser: user.id } : extra
+			}
 		);
 	} catch (err) {
 		console.error('[audit] request audit failed:', err);

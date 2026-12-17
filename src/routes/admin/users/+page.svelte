@@ -3,6 +3,7 @@
 	import { alertDialog, confirmDialog } from '$lib/ui';
 	import type { PageData } from './$types';
 	import { can, PERMISSIONS, PERMISSION_LABELS, canEditPermissions } from '$lib/access/permissions';
+	import { canImpersonate } from '$lib/access/impersonation';
 	import { assignableBy, canActOn, canGrant, effectiveRole, type Role } from '$lib/access/roles';
 
 	export let data: PageData;
@@ -38,6 +39,40 @@
 				: 'You can only act on people below your own role';
 		}
 		return null;
+	}
+
+	// Signing in as someone: the same pure rule the server applies. Null when allowed.
+	function impersonateBlockedReason(user: any): string | null {
+		const base = blockedReason(user);
+		if (base) return base;
+		const decision = canImpersonate(
+			{ ...data.user, impersonating: Boolean(data.user.impersonator) },
+			{ id: user.id, role: rowRole(user) }
+		);
+		return decision.ok ? null : (decision.reason ?? 'Not allowed');
+	}
+
+	async function impersonate(user: any) {
+		const who = user.name || user.email;
+		const ok = await confirmDialog({
+			title: `Sign in as ${who}?`,
+			description:
+				'You will see the site as they do. A banner stays on screen until you stop, and both steps are written to the audit log.',
+			confirmLabel: 'Sign in as them'
+		});
+		if (!ok) return;
+		const response = await fetch(`/api/admin/users/${user.id}/impersonate`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: '{}'
+		});
+		if (response.ok) {
+			const result = await response.json().catch(() => ({}));
+			window.location.assign(result.redirectTo || '/');
+			return;
+		}
+		const errorData = await response.json().catch(() => ({}));
+		await alertDialog(errorData.message || 'Could not start impersonation');
 	}
 
 	// Promoting needs the right to hand out the admin role; demoting does not.
@@ -467,6 +502,26 @@
 												<path
 													d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
 												/>
+											</svg>
+										</button>
+										<button
+											class="btn-icon"
+											class:disabled={impersonateBlockedReason(user) !== null}
+											disabled={impersonateBlockedReason(user) !== null}
+											on:click={() => impersonate(user)}
+											title={impersonateBlockedReason(user) ?? 'Sign in as this user'}
+											aria-label="Sign in as {user.name || user.email}"
+										>
+											<svg
+												fill="none"
+												height="18"
+												stroke="currentColor"
+												stroke-width="2"
+												viewBox="0 0 24 24"
+												width="18"
+												aria-hidden="true"
+											>
+												<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5m5 5H3" />
 											</svg>
 										</button>
 										<button

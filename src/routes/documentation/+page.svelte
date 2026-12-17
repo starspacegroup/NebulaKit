@@ -52,6 +52,7 @@
 				{ id: 'early-access', label: 'Early-access waitlist' },
 				{ id: 'contact-messages', label: 'Contact messages' },
 				{ id: 'cms-content-loss', label: 'CMS content-loss guard' },
+				{ id: 'impersonation', label: 'Signing in as a user' },
 				{ id: 'secrets-at-rest', label: 'Secrets at rest' },
 				{ id: 'admin-analytics', label: 'Admin analytics' },
 				{ id: 'admin-time-zone', label: 'Time zone' },
@@ -1207,6 +1208,23 @@ bun run deploy`;
 				count with a <code>409</code> that names what would be lost. The editor asks you to confirm;
 				a confirmed save sends <code>allowContentLoss</code> and is audited. Details:
 				<code>docs/CMS_CONTENT_LOSS.md</code>.
+			</p>
+		</section>
+
+		<section id="impersonation" class="docs-section">
+			<h2>Signing in as a User</h2>
+			<p>
+				On <code>/admin/users</code> an owner, a superadmin, or an admin with
+				<em>Manage users</em> can sign in as someone strictly below their own role to see what they
+				see. Never the owner, a peer, yourself, or from inside another impersonation. The real
+				person is stored server-side in the session and their privileges are re-read from the
+				database on every request: demote them and the impersonation ends on the next click. The
+				borrowed session holds only the areas the actor also holds. A banner with a
+				<strong>Stop impersonating</strong> button stays on screen; start, stop and refused attempts
+				are written to the audit log under the real actor. Endpoints:
+				<code>/api/admin/users/[id]/impersonate</code> and
+				<code>/api/auth/impersonation/stop</code> (POST, JSON only). Details:
+				<code>docs/IMPERSONATION.md</code>.
 			</p>
 		</section>
 
