@@ -15,7 +15,7 @@
 	}}
 />
 
-<section class="shop">
+<section class="shop page-fill">
 	<header>
 		<h1>Shop</h1>
 		<a href="/cart">Cart</a>
@@ -39,9 +39,7 @@
 
 <style>
 	.shop {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
 	}
 	header {

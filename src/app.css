@@ -264,6 +264,60 @@ button {
 	}
 }
 
+/* Page layout. A page uses the width the screen gives it, up to --layout-page-max-width.
+   Content spreads over columns instead of sitting in one narrow strip with empty
+   space either side. Only running text keeps a measure (--layout-prose-max-width),
+   and single-purpose cards (sign in, reset) stay narrow on purpose.
+   See AGENTS.md "Pages use the viewport". */
+:root {
+	--layout-gutter: var(--spacing-md);
+}
+@media (min-width: 640px) {
+	:root {
+		--layout-gutter: var(--spacing-lg);
+	}
+}
+@media (min-width: 1024px) {
+	:root {
+		--layout-gutter: var(--spacing-xl);
+	}
+}
+@media (min-width: 1440px) {
+	:root {
+		--layout-gutter: clamp(var(--spacing-xl), 3vw, var(--spacing-2xl));
+	}
+}
+
+/* Root of a page. Give it vertical padding in the page's own CSS, never a max-width. */
+.page-fill {
+	width: 100%;
+	max-width: var(--layout-page-max-width);
+	margin-inline: auto;
+	padding-inline: var(--layout-gutter);
+	box-sizing: border-box;
+}
+
+/* Cards or sections side by side: as many columns as fit, none narrower than --fit-min. */
+.fit-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fit-min, 24rem)), 1fr));
+	gap: var(--spacing-md);
+	align-items: start;
+}
+
+/* A main column and a side column (a cart and its summary). One column on a phone. */
+.split {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--spacing-lg);
+	align-items: start;
+}
+@media (min-width: 1024px) {
+	.split {
+		grid-template-columns: minmax(0, 1fr) minmax(var(--split-aside-min, 20rem), var(--split-aside-max, 32rem));
+	}
+}
+
 /* Scrollbar styles */
 ::-webkit-scrollbar {
 	width: 10px;

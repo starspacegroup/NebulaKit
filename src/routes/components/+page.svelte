@@ -81,7 +81,7 @@
 <style>
 	.catalog {
 		width: 100%;
-		max-width: 90rem;
+		max-width: var(--layout-page-max-width);
 		margin: 0 auto;
 		padding: var(--spacing-2xl) var(--spacing-md);
 		box-sizing: border-box;
@@ -89,7 +89,7 @@
 
 	@media (min-width: 768px) {
 		.catalog {
-			padding-inline: var(--spacing-xl);
+			padding-inline: var(--layout-gutter);
 		}
 	}
 

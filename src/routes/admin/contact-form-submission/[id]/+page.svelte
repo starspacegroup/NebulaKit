@@ -65,7 +65,7 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		padding: var(--spacing-xl);
-		max-width: 42rem;
+		max-width: var(--layout-prose-max-width);
 	}
 
 	.detail-header {

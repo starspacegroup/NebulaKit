@@ -53,6 +53,13 @@ the architecture.
   overrides the operating system. After a toggle, `<picture media="(prefers-color-scheme: dark)">`
   shows the wrong capture. Give both images the same size and the same `alt` text. If the site has
   only one mode, say this beside the single image.
+- A page uses the viewport. Give its root `class="page-fill"` (width up to
+  `--layout-page-max-width`, gutter `--layout-gutter`) and spread the content over columns with
+  `.fit-grid` (cards) or `.split` (a main column and a side column). Do not put a `max-width` on a page
+  root. Only running text keeps a measure (`--layout-prose-max-width`), and a single-purpose card
+  (sign in, reset) stays narrow: list it in `NARROW_ON_PURPOSE` in `tests/unit/layout-width.test.ts`
+  with the reason. Look at the page at 2560 px wide, not only at phone width. See
+  `docs/THEME_SYSTEM.md` "Layout Widths".
 
 ## Security Boundaries
 

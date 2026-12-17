@@ -299,7 +299,7 @@
 
 <SharingMeta title="Cart" noindex={true} />
 
-<section class="cart">
+<section class="cart page-fill">
 	<h1>Cart</h1>
 
 	{#if returnedOrder}
@@ -337,6 +337,8 @@
 		<p>Your cart is empty.</p>
 		<p><a href="/shop">Browse the shop</a></p>
 	{:else}
+		<div class="split">
+		<div class="cart-main">
 		<ul class="lines">
 			{#each cart as line (line.productId)}
 				<li>
@@ -400,6 +402,8 @@
 			</button>
 			{#if listProblem}<span class="problems" role="alert">{listProblem}</span>{/if}
 		</p>
+
+		</div>
 
 		<form onsubmit={checkout}>
 			<h2>Checkout</h2>
@@ -490,15 +494,18 @@
 				</button>
 			{/if}
 		</form>
+		</div>
 	{/if}
 </section>
 
 <style>
 	.cart {
-		max-width: 44rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
+	}
+	/* The form sits beside the lines on a wide screen and below them on a phone. */
+	.cart-main {
+		min-width: 0;
 	}
 	.lines {
 		list-style: none;

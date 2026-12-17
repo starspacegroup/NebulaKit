@@ -186,12 +186,22 @@
 </section>
 
 <style>
+	/* The form and its preview sit side by side on a wide screen; everything else spans both. */
 	.pricing {
-		display: flex;
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--spacing-md);
-		max-width: 44rem;
+		align-items: start;
 		color: var(--color-text);
+	}
+	.pricing > :not(form):not(.preview) {
+		grid-column: 1 / -1;
+	}
+	@media (min-width: 64rem) {
+		.pricing {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			gap: var(--spacing-lg);
+		}
 	}
 	p,
 	.hint {

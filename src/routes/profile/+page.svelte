@@ -183,7 +183,7 @@
 
 <SharingMeta title="Profile" noindex={true} />
 
-<div class="profile-container">
+<div class="profile-container page-fill">
 	<div class="profile-card">
 		<div class="profile-header">
 			{#if data.user.avatarUrl}
@@ -224,6 +224,7 @@
 			canEdit={true}
 		/>
 
+		<div class="profile-sections fit-grid">
 		<div class="profile-details">
 			<div class="detail-item">
 				<svg
@@ -475,14 +476,18 @@
 				{/each}
 			</div>
 		</div>
+		</div>
 	</div>
 </div>
 
 <style>
 	.profile-container {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: var(--spacing-xl);
+		padding-block: var(--spacing-xl);
+	}
+
+	.profile-sections {
+		--fit-min: 28rem;
+		gap: var(--spacing-xl);
 	}
 
 	.profile-card {

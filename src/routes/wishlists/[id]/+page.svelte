@@ -137,11 +137,99 @@
 
 <SharingMeta title={list.title} noindex={true} />
 
-<section class="manage">
+<section class="manage page-fill">
 	<p><a href="/wishlists">← My wishlists</a></p>
 	<h1>{list.title}</h1>
 	{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
 
+	<div class="split">
+	<div class="main-col">
+	<h2>Items</h2>
+	{#if list.items.length === 0}<p>No items yet.</p>{/if}
+	<ul class="items">
+		{#each list.items as item (item.id)}
+			<li>
+				<div>
+					<strong>{item.product.name}</strong>
+					<span class="meta">{formatMoney(item.product.priceCents, item.product.currency)}</span>
+					{#if Object.keys(item.options).length}
+						<span class="meta"
+							>{Object.entries(item.options)
+								.map(([k, v]) => `${k}: ${v}`)
+								.join(' · ')}</span
+						>
+					{/if}
+					{#if item.note}<span class="meta">{item.note}</span>{/if}
+					{#if item.purchased !== null}<span class="meta"
+							>{item.purchased} of {item.wanted} bought</span
+						>{/if}
+				</div>
+				<label>
+					Qty
+					<input
+						type="number"
+						min="1"
+						max="99"
+						value={item.wanted}
+						onchange={(e) =>
+							call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', {
+								quantity: e.currentTarget.valueAsNumber
+							})}
+					/>
+				</label>
+				<button
+					type="button"
+					onclick={() =>
+						call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', {
+							priority: item.priority ? 0 : 1
+						})}
+				>
+					{item.priority ? 'Most wanted ✓' : 'Mark most wanted'}
+				</button>
+				<button
+					type="button"
+					onclick={() => call(`/api/wishlists/${list.id}/items/${item.id}`, 'DELETE')}
+					>Remove</button
+				>
+			</li>
+		{/each}
+	</ul>
+
+	<form onsubmit={add}>
+		<h3>Add a product</h3>
+		<label>
+			Product
+			<select bind:value={productId} required={!productLink.trim()}>
+				<option value="" disabled>Choose…</option>
+				{#each data.products as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+			</select>
+		</label>
+		<label>
+			Or paste a link to a product page
+			<input bind:value={productLink} maxlength="500" placeholder="https://…/shop/blue-tee" />
+		</label>
+		<label>How many<input type="number" min="1" max="99" bind:value={quantity} /></label>
+		<label>Size<input bind:value={size} maxlength="60" /></label>
+		<label>Color<input bind:value={color} maxlength="60" /></label>
+		<label>Other details<input bind:value={details} maxlength="60" /></label>
+		<label>Note for buyers<input bind:value={itemNote} maxlength="300" /></label>
+		<label class="inline"><input type="checkbox" bind:checked={priority} /> Most wanted</label>
+		<button type="submit">Add</button>
+	</form>
+
+	{#if list.gifts.length}
+		<h2>Gifts so far</h2>
+		<ul>
+			{#each list.gifts as gift (gift.orderId)}
+				<li>
+					{gift.fromName ?? 'Someone'} · {gift.status}
+					{#if gift.message}<span class="meta">“{gift.message}”</span>{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+	</div>
+	<aside class="side-col">
 	<h2>Share</h2>
 	{#if list.visibility === 'link'}
 		<p>Anyone with this link can see the list and buy from it.</p>
@@ -258,101 +346,20 @@
 		<button type="submit">Save</button>
 	</form>
 
-	<h2>Items</h2>
-	{#if list.items.length === 0}<p>No items yet.</p>{/if}
-	<ul class="items">
-		{#each list.items as item (item.id)}
-			<li>
-				<div>
-					<strong>{item.product.name}</strong>
-					<span class="meta">{formatMoney(item.product.priceCents, item.product.currency)}</span>
-					{#if Object.keys(item.options).length}
-						<span class="meta"
-							>{Object.entries(item.options)
-								.map(([k, v]) => `${k}: ${v}`)
-								.join(' · ')}</span
-						>
-					{/if}
-					{#if item.note}<span class="meta">{item.note}</span>{/if}
-					{#if item.purchased !== null}<span class="meta"
-							>{item.purchased} of {item.wanted} bought</span
-						>{/if}
-				</div>
-				<label>
-					Qty
-					<input
-						type="number"
-						min="1"
-						max="99"
-						value={item.wanted}
-						onchange={(e) =>
-							call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', {
-								quantity: e.currentTarget.valueAsNumber
-							})}
-					/>
-				</label>
-				<button
-					type="button"
-					onclick={() =>
-						call(`/api/wishlists/${list.id}/items/${item.id}`, 'PATCH', {
-							priority: item.priority ? 0 : 1
-						})}
-				>
-					{item.priority ? 'Most wanted ✓' : 'Mark most wanted'}
-				</button>
-				<button
-					type="button"
-					onclick={() => call(`/api/wishlists/${list.id}/items/${item.id}`, 'DELETE')}
-					>Remove</button
-				>
-			</li>
-		{/each}
-	</ul>
-
-	<form onsubmit={add}>
-		<h3>Add a product</h3>
-		<label>
-			Product
-			<select bind:value={productId} required={!productLink.trim()}>
-				<option value="" disabled>Choose…</option>
-				{#each data.products as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
-			</select>
-		</label>
-		<label>
-			Or paste a link to a product page
-			<input bind:value={productLink} maxlength="500" placeholder="https://…/shop/blue-tee" />
-		</label>
-		<label>How many<input type="number" min="1" max="99" bind:value={quantity} /></label>
-		<label>Size<input bind:value={size} maxlength="60" /></label>
-		<label>Color<input bind:value={color} maxlength="60" /></label>
-		<label>Other details<input bind:value={details} maxlength="60" /></label>
-		<label>Note for buyers<input bind:value={itemNote} maxlength="300" /></label>
-		<label class="inline"><input type="checkbox" bind:checked={priority} /> Most wanted</label>
-		<button type="submit">Add</button>
-	</form>
-
-	{#if list.gifts.length}
-		<h2>Gifts so far</h2>
-		<ul>
-			{#each list.gifts as gift (gift.orderId)}
-				<li>
-					{gift.fromName ?? 'Someone'} · {gift.status}
-					{#if gift.message}<span class="meta">“{gift.message}”</span>{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
-
 	<h2>Delete</h2>
 	<button type="button" class="danger" onclick={remove}>Delete this wishlist</button>
+	</aside>
+	</div>
 </section>
 
 <style>
 	.manage {
-		max-width: 44rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
+	}
+	.main-col,
+	.side-col {
+		min-width: 0;
 	}
 	form {
 		display: flex;

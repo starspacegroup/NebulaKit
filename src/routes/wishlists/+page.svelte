@@ -46,14 +46,14 @@
 
 <SharingMeta title="My wishlists" noindex={true} />
 
-<section class="lists">
+<section class="lists page-fill">
 	<h1>My wishlists</h1>
 	{#if data.wishlists.length === 0}
 		<p>
 			You have no wishlists yet. Make one here, or save your cart as a wishlist from the cart page.
 		</p>
 	{:else}
-		<ul>
+		<ul class="fit-grid lists-grid">
 			{#each data.wishlists as list (list.id)}
 				<li>
 					<a href={`/wishlists/${list.id}`}>{list.title}</a>
@@ -86,7 +86,7 @@
 
 	{#if data.pastOrders.length}
 		<h2>Start from something you bought</h2>
-		<ul>
+		<ul class="fit-grid lists-grid">
 			{#each data.pastOrders as past (past.id)}
 				<li>
 					<span>
@@ -108,34 +108,43 @@
 
 <style>
 	.lists {
-		max-width: 44rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
 	}
 	ul {
 		list-style: none;
 		padding: 0;
 	}
+	.lists-grid {
+		--fit-min: 22rem;
+		margin: 0;
+	}
 	li {
 		display: flex;
 		flex-direction: column;
-		padding: var(--spacing-smd) 0;
-		border-bottom: 1px solid var(--color-border);
+		gap: var(--spacing-xs);
+		padding: var(--spacing-md);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
 	}
 	.meta {
 		color: var(--color-text-secondary);
 	}
+	/* One field and its button share a row, so the form never stretches to a lone wide input. */
 	form {
 		display: flex;
-		flex-direction: column;
+		flex-wrap: wrap;
+		align-items: flex-end;
 		gap: var(--spacing-smd);
 		margin-top: var(--spacing-lg);
 	}
 	label {
 		display: flex;
+		flex: 1 1 20rem;
 		flex-direction: column;
 		gap: var(--spacing-xs);
+		max-width: 40rem;
 	}
 	input {
 		min-height: 2.75rem;

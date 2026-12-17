@@ -59,7 +59,7 @@
 
 <SharingMeta title={data.wishlist.title} noindex={true} />
 
-<section class="gift">
+<section class="gift page-fill">
 	<h1>{data.wishlist.title}</h1>
 	{#if data.wishlist.ownerName}<p class="owner">By {data.wishlist.ownerName}</p>{/if}
 	{#if data.wishlist.note}<p>{data.wishlist.note}</p>{/if}
@@ -82,7 +82,7 @@
 	{#if data.wishlist.items.length === 0}
 		<p>Nothing on this list yet.</p>
 	{:else}
-		<form onsubmit={buy}>
+		<form onsubmit={buy} class="split">
 			<ul class="items">
 				{#each data.wishlist.items as item (item.id)}
 					<li class:done={item.remaining === 0}>
@@ -151,6 +151,8 @@
 						>{placing ? 'Placing…' : 'Continue to payment'}</button
 					>
 				</fieldset>
+			{:else}
+				<p class="meta">Choose how many of an item to give. The details to send it appear here.</p>
 			{/if}
 		</form>
 	{/if}
@@ -158,9 +160,7 @@
 
 <style>
 	.gift {
-		max-width: 44rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
 	}
 	.owner,

@@ -42,6 +42,30 @@ describe('layout widths', () => {
 		expect(appCss).toMatch(/--layout-feature-grid-max-width:\s*var\(--layout-page-max-width\);/);
 	});
 
+	it('ships the page layout utilities pages opt into', () => {
+		expect(appCss).toMatch(/\.page-fill\s*\{[\s\S]*?max-width:\s*var\(--layout-page-max-width\);/);
+		expect(appCss).toMatch(/\.page-fill\s*\{[\s\S]*?padding-inline:\s*var\(--layout-gutter\);/);
+		expect(appCss).toMatch(/\.fit-grid\s*\{[\s\S]*?repeat\(auto-fit,\s*minmax\(min\(100%,\s*var\(--fit-min,/);
+		expect(appCss).toMatch(/\.split\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\);/);
+		expect(appCss).toMatch(/--layout-gutter:\s*clamp\(/);
+	});
+
+	it.each([
+		['status', 'status'],
+		['shop', 'shop'],
+		['auctions', 'auctions'],
+		['cart', 'cart'],
+		['wishlists', 'wishlists'],
+		['wishlist', 'wishlists/[id]'],
+		['gift list', 'w/[token]'],
+		['product', 'shop/[slug]'],
+		['auction', 'auctions/[slug]'],
+		['profile', 'profile']
+	])('the %s page root is page-fill, with no cap of its own', (_name, dir) => {
+		const source = readFileSync(resolve(process.cwd(), `src/routes/${dir}/+page.svelte`), 'utf-8');
+		expect(source).toMatch(/<(?:section|div|article)\s+class="[^"]*\bpage-fill\b/);
+	});
+
 	it('grows the container gutter past the old 1280px cap', () => {
 		expect(appCss).toMatch(
 			/@media \(min-width:\s*1440px\)\s*\{[\s\S]*?\.container\s*\{[\s\S]*?padding:\s*0 clamp\(/
@@ -100,8 +124,17 @@ describe('layout widths', () => {
 		'auth/login/+page.svelte': 'A single sign-in card; a 2K-wide login form is not a login form.',
 		'auth/signup/+page.svelte': 'Same card as the sign-in page.',
 		'documentation/+page.svelte': 'The quickstart card alone; .docs-container fills the shell.',
-		'profile/+page.svelte': 'One settings card. Stretching it to 2K would strand every label.'
 	};
+
+	/**
+	 * The root element of a page, whatever it is called. `.cart` and `.status` are page
+	 * shells too; matching only names like `.container` let them keep a 44rem cap.
+	 */
+	function rootClass(source: string): string | null {
+		const markup = source.slice(source.lastIndexOf('</script>') + 1);
+		const root = markup.match(/<(?:section|div|article|main)\s+class="([^"{\s]+)/);
+		return root ? `.${root[1]}` : null;
+	}
 
 	/** A class named like a page shell rather than a card or a control. */
 	const SHELLISH = /^\.[a-zA-Z0-9_-]*(container|shell|wrap|layout|grid|page)[a-zA-Z0-9_-]*$/;
@@ -119,7 +152,7 @@ describe('layout widths', () => {
 		const found: string[] = [];
 		for (const rule of source.matchAll(/\n\t(\.[a-zA-Z0-9_-]+)\s*\{([\s\S]*?)\n\t\}/g)) {
 			const [, selector, body] = rule;
-			if (!SHELLISH.test(selector)) continue;
+			if (!SHELLISH.test(selector) && selector !== rootClass(source)) continue;
 			const width = body.match(/max-width:\s*([^;]+);/);
 			if (width && !width[1].includes('var(--layout-'))
 				found.push(`${selector} = ${width[1].trim()}`);

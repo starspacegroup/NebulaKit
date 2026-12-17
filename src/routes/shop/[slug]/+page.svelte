@@ -57,7 +57,7 @@
 	}}
 />
 
-<article class="product">
+<article class="product page-fill">
 	<p><a href="/shop">← Shop</a></p>
 	<div class="layout">
 		{#if data.product.imageUrl}<img src={data.product.imageUrl} alt="" />{/if}
@@ -109,9 +109,7 @@
 
 <style>
 	.product {
-		max-width: 64rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md);
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
 	}
 	.layout {
@@ -120,11 +118,13 @@
 	}
 	@media (min-width: 48rem) {
 		.layout:has(img) {
-			grid-template-columns: 1fr 1fr;
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 		}
 	}
 	img {
 		width: 100%;
+		max-height: 80vh;
+		object-fit: contain;
 		border-radius: var(--radius-md);
 	}
 	.price {

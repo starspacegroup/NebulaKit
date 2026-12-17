@@ -16,11 +16,14 @@
 
 <div class="contact-page">
 	<div class="contact-panel">
-		<h1>Get in touch</h1>
-		<p class="subtitle">
-			Have a question or feedback? Send us a message and we'll get back to you.
-		</p>
+		<div class="contact-intro">
+			<h1>Get in touch</h1>
+			<p class="subtitle">
+				Have a question or feedback? Send us a message and we'll get back to you.
+			</p>
+		</div>
 
+		<div class="contact-main">
 		{#if form?.success}
 			<div class="banner banner-success" role="status">{form.message}</div>
 		{:else if form?.error}
@@ -51,6 +54,7 @@
 				<button type="submit" class="submit-btn">Send Message</button>
 			</form>
 		{/if}
+		</div>
 	</div>
 </div>
 
@@ -58,18 +62,28 @@
 	.contact-page {
 		display: flex;
 		justify-content: center;
-		padding: var(--spacing-2xl) var(--spacing-md);
+		align-items: flex-start;
+		padding: var(--spacing-2xl) var(--layout-gutter);
 		background: var(--color-background);
 		min-height: calc(100vh - 64px);
 	}
 
 	.contact-panel {
-		width: min(100%, 40rem);
+		width: min(100%, 72rem);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: var(--spacing-2xl);
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		padding: var(--spacing-2xl);
 		box-shadow: var(--shadow-md);
+	}
+
+	@media (min-width: 64rem) {
+		.contact-panel {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		}
 	}
 
 	h1 {

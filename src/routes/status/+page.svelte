@@ -67,7 +67,7 @@
 	<link rel="alternate" type="application/json" href="/api/status" title="Status feed" />
 </svelte:head>
 
-<section class="status">
+<section class="status page-fill">
 	<header class="intro">
 		<h1>{site.name} status</h1>
 		<p class="lede">Live checks of the website and the database, about once a minute.</p>
@@ -131,7 +131,7 @@
 
 		<section class="block" aria-labelledby="systems-h">
 			<h2 id="systems-h">Systems</h2>
-			<ul class="components">
+			<ul class="components fit-grid">
 				{#each snap.components as component (component.id)}
 					<li class="component">
 						<div class="c-top">
@@ -210,9 +210,7 @@
 
 <style>
 	.status {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl);
+		padding-block: var(--spacing-lg) var(--spacing-2xl);
 		color: var(--color-text);
 	}
 	h1 {
@@ -280,12 +278,10 @@
 		margin-bottom: var(--spacing-xl);
 	}
 	.components {
+		--fit-min: 30rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-smd);
 	}
 	.component,
 	.incident {
