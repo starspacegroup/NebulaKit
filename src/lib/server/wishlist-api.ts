@@ -47,7 +47,10 @@ export function userApi(
 /** Error → response for the routes that are public (the gift pages) and for `userApi`. */
 export function failure(err: unknown): Response {
 	if (err instanceof ApiError) {
-		return apiJson({ error: err.message, ...(err.details ? { details: err.details } : {}) }, err.status);
+		return apiJson(
+			{ error: err.message, ...(err.details ? { details: err.details } : {}) },
+			err.status
+		);
 	}
 	if (err instanceof WishlistError) return apiJson({ error: err.message }, err.status);
 	const status = (err as { status?: unknown })?.status;

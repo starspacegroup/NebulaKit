@@ -35,7 +35,9 @@ export function sendOrderShipped(
 	order: Order
 ): Promise<SendResult> {
 	if (order.wishlistId) void sendGiftShippedToOwner(platform, order);
-	const rendered = orderShipped(order, { reference: order.wishlistId ? null : order.fulfillmentReference });
+	const rendered = orderShipped(order, {
+		reference: order.wishlistId ? null : order.fulfillmentReference
+	});
 	return sendEmailAfterResponse(platform, {
 		to: order.email,
 		...rendered,

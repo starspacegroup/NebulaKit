@@ -44,7 +44,11 @@ export interface GiftReceipt {
 	payment: { provider: string; redirectUrl: string | null };
 }
 
-export function giftReceipt(order: Order, redirectUrl: string | null, provider: string): GiftReceipt {
+export function giftReceipt(
+	order: Order,
+	redirectUrl: string | null,
+	provider: string
+): GiftReceipt {
 	return {
 		order: {
 			id: order.id,
@@ -106,7 +110,8 @@ export async function giftCheckout(
 
 	const config = await resolveCheckout(db, env);
 	const provider =
-		config.provider === 'stripe' ? stripePayments(env.STRIPE_SECRET_KEY as string, input.fetchImpl)
+		config.provider === 'stripe'
+			? stripePayments(env.STRIPE_SECRET_KEY as string, input.fetchImpl)
 			: manualPayments;
 	const order = await createOrder(db, cart, {
 		email: input.body.email,

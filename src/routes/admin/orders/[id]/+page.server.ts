@@ -61,7 +61,9 @@ export const load: PageServerLoad = async ({ params, locals, platform, cookies }
 			items: order.items.map((i) => ({
 				id: i.id,
 				name: i.name,
-				options: Object.entries(i.options ?? {}).map(([k, v]) => `${k}: ${v}`).join(', '),
+				options: Object.entries(i.options ?? {})
+					.map(([k, v]) => `${k}: ${v}`)
+					.join(', '),
 				quantity: i.quantity,
 				unit: money(i.unitPriceCents),
 				total: money(i.lineTotalCents)

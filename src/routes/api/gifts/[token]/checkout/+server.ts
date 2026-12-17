@@ -9,7 +9,6 @@ import { failure } from '$lib/server/wishlist-api';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { RequestHandler } from './$types';
 
-
 /**
  * POST /api/gifts/:token/checkout — public: buy from a shared list.
  *

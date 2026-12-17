@@ -254,7 +254,10 @@ export interface GiftShippedDetails {
  * no item names: the owner's list is the place to see what was bought, and only when they turned
  * surprise mode off.
  */
-export function giftShipped(details: GiftShippedDetails, context: EmailContext = {}): RenderedEmail {
+export function giftShipped(
+	details: GiftShippedDetails,
+	context: EmailContext = {}
+): RenderedEmail {
 	const ctx = resolve(context);
 	const subject = `A gift from your ${ctx.siteName} wishlist is on its way`;
 	const intro = details.fromName

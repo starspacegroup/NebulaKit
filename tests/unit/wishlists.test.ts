@@ -67,7 +67,10 @@ async function order(qty = 1, status: OrderStatus = 'pending') {
 		paymentProvider: 'manual'
 	});
 	if (status !== 'pending') {
-		await db.prepare('UPDATE commerce_orders SET status = ? WHERE id = ?').bind(status, made.id).run();
+		await db
+			.prepare('UPDATE commerce_orders SET status = ? WHERE id = ?')
+			.bind(status, made.id)
+			.run();
 	}
 	return made.id;
 }
@@ -117,13 +120,17 @@ describe('wishlists: lists and items', () => {
 
 	it('caps lists per user', async () => {
 		for (let i = 0; i < 25; i++) await createWishlist(db, ALICE, { title: `L${i}` });
-		await expect(createWishlist(db, ALICE, { title: 'one more' })).rejects.toBeInstanceOf(WishlistError);
+		await expect(createWishlist(db, ALICE, { title: 'one more' })).rejects.toBeInstanceOf(
+			WishlistError
+		);
 		expect((await listWishlists(db, ALICE)).length).toBe(25);
 	});
 
 	it('updates settings, items and removes them', async () => {
 		const { id, itemId } = await listWithTee();
-		expect(await updateWishlist(db, ALICE, id, { title: 'New', showCountry: true, surprise: false })).toBe(true);
+		expect(
+			await updateWishlist(db, ALICE, id, { title: 'New', showCountry: true, surprise: false })
+		).toBe(true);
 		expect(await updateWishlist(db, ALICE, id, {})).toBe(true);
 		expect(
 			await updateItem(db, ALICE, id, itemId, {
@@ -136,7 +143,12 @@ describe('wishlists: lists and items', () => {
 		expect(await updateItem(db, ALICE, id, itemId, {})).toBe(false);
 		const list = await getOwnerWishlist(db, ALICE, id);
 		expect(list).toMatchObject({ title: 'New', showCountry: true, surprise: false });
-		expect(list?.items[0]).toMatchObject({ wanted: 3, options: { Size: 'XL' }, note: 'blue please', priority: 1 });
+		expect(list?.items[0]).toMatchObject({
+			wanted: 3,
+			options: { Size: 'XL' },
+			note: 'blue please',
+			priority: 1
+		});
 		expect(await removeItem(db, ALICE, id, itemId)).toBe(true);
 		expect((await getOwnerWishlist(db, ALICE, id))?.items).toEqual([]);
 		expect(await deleteWishlist(db, ALICE, id)).toBe(true);
@@ -145,14 +157,19 @@ describe('wishlists: lists and items', () => {
 
 	it('refuses an unknown product', async () => {
 		const id = await createWishlist(db, ALICE, { title: 'X' });
-		await expect(addItem(db, ALICE, id, { productId: 'nope' })).rejects.toMatchObject({ status: 404 });
+		await expect(addItem(db, ALICE, id, { productId: 'nope' })).rejects.toMatchObject({
+			status: 404
+		});
 	});
 
 	it('orders most wanted first', async () => {
 		const id = await createWishlist(db, ALICE, { title: 'X' });
 		await addItem(db, ALICE, id, { productId: tee });
 		await addItem(db, ALICE, id, { productId: mug, priority: 1 });
-		expect((await getOwnerWishlist(db, ALICE, id))?.items.map((i) => i.product.name)).toEqual(['Mug', 'Tee']);
+		expect((await getOwnerWishlist(db, ALICE, id))?.items.map((i) => i.product.name)).toEqual([
+			'Mug',
+			'Tee'
+		]);
 	});
 });
 
@@ -174,9 +191,13 @@ describe('wishlists: only the owner can touch a list or an address', () => {
 	it("cannot point a list at somebody else's address, and cannot read, change or delete it", async () => {
 		const { id } = await listWithTee();
 		await saveAddress(db, BOB, 'bob-addr', { label: 'Bob', sealed: 'v1.bob', country: 'CA' });
-		await expect(setWishlistAddress(db, ALICE, id, 'bob-addr')).rejects.toMatchObject({ status: 404 });
+		await expect(setWishlistAddress(db, ALICE, id, 'bob-addr')).rejects.toMatchObject({
+			status: 404
+		});
 		expect(await ownerSealedAddress(db, ALICE, 'bob-addr')).toBeNull();
-		expect(await replaceAddress(db, ALICE, 'bob-addr', { label: 'x', sealed: 'v1.x', country: 'US' })).toBe(false);
+		expect(
+			await replaceAddress(db, ALICE, 'bob-addr', { label: 'x', sealed: 'v1.x', country: 'US' })
+		).toBe(false);
 		expect(await deleteAddress(db, ALICE, 'bob-addr')).toBe(false);
 		expect(await listAddresses(db, ALICE)).toEqual([]);
 		expect(await ownerSealedAddress(db, BOB, 'bob-addr')).toBe('v1.bob');
@@ -186,10 +207,14 @@ describe('wishlists: only the owner can touch a list or an address', () => {
 		for (let i = 0; i < 10; i++) {
 			await saveAddress(db, ALICE, `a${i}`, { label: `L${i}`, sealed: 'v1.s', country: 'US' });
 		}
-		await expect(saveAddress(db, ALICE, 'a10', { label: '', sealed: 'v1.s', country: 'US' })).rejects.toMatchObject({ status: 409 });
+		await expect(
+			saveAddress(db, ALICE, 'a10', { label: '', sealed: 'v1.s', country: 'US' })
+		).rejects.toMatchObject({ status: 409 });
 		const listed = await listAddresses(db, ALICE);
 		expect(Object.keys(listed[0]).sort()).toEqual(['country', 'id', 'label']);
-		expect(await replaceAddress(db, ALICE, 'a0', { label: 'Home', sealed: 'v1.t', country: 'CA' })).toBe(true);
+		expect(
+			await replaceAddress(db, ALICE, 'a0', { label: 'Home', sealed: 'v1.t', country: 'CA' })
+		).toBe(true);
 		expect(await deleteAddress(db, ALICE, 'a0')).toBe(true);
 	});
 
@@ -198,7 +223,9 @@ describe('wishlists: only the owner can touch a list or an address', () => {
 		await withAddress(id);
 		await deleteAddress(db, ALICE, 'addr-1');
 		expect((await getOwnerWishlist(db, ALICE, id))?.addressId).toBeNull();
-		expect((await getPublicWishlist(db, (await getOwnerWishlist(db, ALICE, id))!.shareToken))?.canReceive).toBe(false);
+		expect(
+			(await getPublicWishlist(db, (await getOwnerWishlist(db, ALICE, id))!.shareToken))?.canReceive
+		).toBe(false);
 	});
 });
 
@@ -210,10 +237,24 @@ describe('wishlists: what the link shows', () => {
 		await updateWishlist(db, ALICE, id, { displayName: 'Ali' });
 		const token = (await getOwnerWishlist(db, ALICE, id))!.shareToken;
 		const view = await getPublicWishlist(db, token);
-		expect(view).toMatchObject({ title: 'Birthday', ownerName: 'Ali', country: null, canReceive: true });
+		expect(view).toMatchObject({
+			title: 'Birthday',
+			ownerName: 'Ali',
+			country: null,
+			canReceive: true
+		});
 		expect(view?.items[0]).toMatchObject({ options: { Size: 'M' }, wanted: 2, remaining: 2 });
 		const text = JSON.stringify(view);
-		for (const secret of [ALICE, 'addr-1', 'v1.sealed', 'sealed', 'ownerId', 'owner_id', 'addressId']) expect(text).not.toContain(secret);
+		for (const secret of [
+			ALICE,
+			'addr-1',
+			'v1.sealed',
+			'sealed',
+			'ownerId',
+			'owner_id',
+			'addressId'
+		])
+			expect(text).not.toContain(secret);
 	});
 
 	it('shows the country only when the owner opts in, and no name when none was given', async () => {
@@ -241,7 +282,15 @@ describe('wishlists: what the link shows', () => {
 		const token = (await getOwnerWishlist(db, ALICE, id))!.shareToken;
 		const orderId = await order(1, 'paid');
 		const target = (await giftTarget(db, token))!;
-		expect(await claimForOrder(db, { orderId, wishlistId: id, claims: [{ itemId, quantity: 1 }], fromName: 'Sam', message: 'Enjoy' })).toBe(true);
+		expect(
+			await claimForOrder(db, {
+				orderId,
+				wishlistId: id,
+				claims: [{ itemId, quantity: 1 }],
+				fromName: 'Sam',
+				message: 'Enjoy'
+			})
+		).toBe(true);
 		expect(target.items.get(itemId)?.remaining).toBe(2);
 
 		const surprise = (await getOwnerWishlist(db, ALICE, id))!;
@@ -267,11 +316,23 @@ describe('wishlists: claiming units', () => {
 		const first = await order(1);
 		const second = await order(1);
 		const claim = (orderId: string) =>
-			claimForOrder(db, { orderId, wishlistId: id, claims: [{ itemId, quantity: 1 }], fromName: null, message: '' });
+			claimForOrder(db, {
+				orderId,
+				wishlistId: id,
+				claims: [{ itemId, quantity: 1 }],
+				fromName: null,
+				message: ''
+			});
 		const results = await Promise.all([claim(first), claim(second)]);
 		expect(results.filter(Boolean)).toHaveLength(1);
 		const statuses = await Promise.all(
-			[first, second].map(async (o) => (await db.prepare('SELECT status FROM commerce_orders WHERE id = ?').bind(o).first<{ status: string }>())!.status)
+			[first, second].map(
+				async (o) =>
+					(await db
+						.prepare('SELECT status FROM commerce_orders WHERE id = ?')
+						.bind(o)
+						.first<{ status: string }>())!.status
+			)
 		);
 		expect(statuses.sort()).toEqual(['cancelled', 'pending']);
 	});
@@ -283,15 +344,25 @@ describe('wishlists: claiming units', () => {
 		const ok = await claimForOrder(db, {
 			orderId,
 			wishlistId: id,
-			claims: [{ itemId, quantity: 1 }, { itemId: other, quantity: 5 }],
+			claims: [
+				{ itemId, quantity: 1 },
+				{ itemId: other, quantity: 5 }
+			],
 			fromName: null,
 			message: ''
 		});
 		expect(ok).toBe(false);
-		const o = await db.prepare('SELECT status FROM commerce_orders WHERE id = ?').bind(orderId).first<{ status: string }>();
+		const o = await db
+			.prepare('SELECT status FROM commerce_orders WHERE id = ?')
+			.bind(orderId)
+			.first<{ status: string }>();
 		expect(o?.status).toBe('cancelled');
 		// the cancelled order holds nothing, so the unit it had claimed is free again
-		expect((await getPublicWishlist(db, (await getOwnerWishlist(db, ALICE, id))!.shareToken))?.items.every((i) => i.remaining === i.wanted)).toBe(true);
+		expect(
+			(
+				await getPublicWishlist(db, (await getOwnerWishlist(db, ALICE, id))!.shareToken)
+			)?.items.every((i) => i.remaining === i.wanted)
+		).toBe(true);
 	});
 
 	it('refuses an item from another list', async () => {
@@ -299,21 +370,49 @@ describe('wishlists: claiming units', () => {
 		const otherList = await createWishlist(db, BOB, { title: 'Bob' });
 		const bobItem = (await addItem(db, BOB, otherList, { productId: tee })) as string;
 		const orderId = await order(1);
-		expect(await claimForOrder(db, { orderId, wishlistId: id, claims: [{ itemId: bobItem, quantity: 1 }], fromName: null, message: '' })).toBe(false);
+		expect(
+			await claimForOrder(db, {
+				orderId,
+				wishlistId: id,
+				claims: [{ itemId: bobItem, quantity: 1 }],
+				fromName: null,
+				message: ''
+			})
+		).toBe(false);
 	});
 
 	it('releases a pending hold after the hold time, and a paid order never lapses', async () => {
 		const { id, itemId } = await listWithTee(1);
 		const pending = await order(1);
-		await claimForOrder(db, { orderId: pending, wishlistId: id, claims: [{ itemId, quantity: 1 }], fromName: null, message: '' });
+		await claimForOrder(db, {
+			orderId: pending,
+			wishlistId: id,
+			claims: [{ itemId, quantity: 1 }],
+			fromName: null,
+			message: ''
+		});
 		const token = (await getOwnerWishlist(db, ALICE, id))!.shareToken;
 		expect((await getPublicWishlist(db, token))?.items[0].remaining).toBe(0);
-		await db.prepare(`UPDATE commerce_orders SET created_at = datetime('now', '-${HOLD_MINUTES + 1} minutes') WHERE id = ?`).bind(pending).run();
+		await db
+			.prepare(
+				`UPDATE commerce_orders SET created_at = datetime('now', '-${HOLD_MINUTES + 1} minutes') WHERE id = ?`
+			)
+			.bind(pending)
+			.run();
 		expect((await getPublicWishlist(db, token))?.items[0].remaining).toBe(1);
 
 		const paid = await order(1, 'paid');
-		await claimForOrder(db, { orderId: paid, wishlistId: id, claims: [{ itemId, quantity: 1 }], fromName: null, message: '' });
-		await db.prepare(`UPDATE commerce_orders SET created_at = datetime('now', '-3 days') WHERE id = ?`).bind(paid).run();
+		await claimForOrder(db, {
+			orderId: paid,
+			wishlistId: id,
+			claims: [{ itemId, quantity: 1 }],
+			fromName: null,
+			message: ''
+		});
+		await db
+			.prepare(`UPDATE commerce_orders SET created_at = datetime('now', '-3 days') WHERE id = ?`)
+			.bind(paid)
+			.run();
 		expect((await getPublicWishlist(db, token))?.items[0].remaining).toBe(0);
 	});
 
@@ -329,8 +428,14 @@ describe('wishlists: claiming units', () => {
 					n++;
 					await db.prepare('DELETE FROM wishlist_claims').run();
 					const orderId = await order(1, status);
-					await db.prepare(`UPDATE commerce_orders SET created_at = datetime('now', ?) WHERE id = ?`).bind(`-${age} minutes`, orderId).run();
-					await db.prepare('INSERT INTO wishlist_claims (order_id, item_id, quantity) VALUES (?, ?, ?)').bind(orderId, itemId, qty).run();
+					await db
+						.prepare(`UPDATE commerce_orders SET created_at = datetime('now', ?) WHERE id = ?`)
+						.bind(`-${age} minutes`, orderId)
+						.run();
+					await db
+						.prepare('INSERT INTO wishlist_claims (order_id, item_id, quantity) VALUES (?, ?, ?)')
+						.bind(orderId, itemId, qty)
+						.run();
 					const row = await db
 						.prepare(`SELECT ${TAKEN_SQL} AS taken FROM wishlist_items i WHERE i.id = ?`)
 						.bind(itemId)
@@ -347,12 +452,16 @@ describe('wishlists: claiming units', () => {
 describe('gift core (proved in dafny/GiftCore.dfy)', () => {
 	it('never oversells and never goes negative', () => {
 		fc.assert(
-			fc.property(fc.integer({ min: 0, max: 99 }), fc.array(fc.integer({ min: -3, max: 120 }), { maxLength: 30 }), (wanted, claims) => {
-				let taken = 0;
-				for (const want of claims) if (canClaim(wanted, taken, want)) taken += want;
-				expect(taken).toBeLessThanOrEqual(wanted);
-				expect(remainingUnits(wanted, taken)).toBe(wanted - taken);
-			})
+			fc.property(
+				fc.integer({ min: 0, max: 99 }),
+				fc.array(fc.integer({ min: -3, max: 120 }), { maxLength: 30 }),
+				(wanted, claims) => {
+					let taken = 0;
+					for (const want of claims) if (canClaim(wanted, taken, want)) taken += want;
+					expect(taken).toBeLessThanOrEqual(wanted);
+					expect(remainingUnits(wanted, taken)).toBe(wanted - taken);
+				}
+			)
 		);
 		expect(remainingUnits(2, 5)).toBe(0);
 	});
@@ -375,7 +484,19 @@ describe('wishlists: input validation', () => {
 		expect(validateWishlistInput({ visibility: 'public' }, true).ok).toBe(false);
 		expect(validateWishlistInput({ surprise: 'yes' }, true).ok).toBe(false);
 		expect(validateWishlistInput({ note: 5 }, true).ok).toBe(false);
-		expect(validateWishlistInput({ title: 'T', note: 'n', displayName: 'd', visibility: 'private', showCountry: true, surprise: false }, false)).toMatchObject({ ok: true });
+		expect(
+			validateWishlistInput(
+				{
+					title: 'T',
+					note: 'n',
+					displayName: 'd',
+					visibility: 'private',
+					showCountry: true,
+					surprise: false
+				},
+				false
+			)
+		).toMatchObject({ ok: true });
 	});
 
 	it('checks item input', () => {
@@ -387,14 +508,31 @@ describe('wishlists: input validation', () => {
 		expect(validateItemInput({ productId: 'p', quantity: 100 }, false).ok).toBe(false);
 		expect(validateItemInput({ productId: 'p', priority: 2 }, false).ok).toBe(false);
 		expect(validateItemInput({ productId: 'p', note: 'x'.repeat(301) }, false).ok).toBe(false);
-		const ok = validateItemInput({ productId: 'p', quantity: 2, options: { a: 'b', c: 3, '': 'x' }, note: 'n', priority: 1 }, false);
-		expect(ok).toMatchObject({ ok: true, value: { quantity: 2, options: { a: 'b' }, priority: 1 } });
+		const ok = validateItemInput(
+			{ productId: 'p', quantity: 2, options: { a: 'b', c: 3, '': 'x' }, note: 'n', priority: 1 },
+			false
+		);
+		expect(ok).toMatchObject({
+			ok: true,
+			value: { quantity: 2, options: { a: 'b' }, priority: 1 }
+		});
 	});
 
 	it('checks a gift checkout body', () => {
-		const good = { email: 'A@B.co', items: [{ itemId: 'i', quantity: 2 }], fromName: 'Sam', message: 'hi' };
-		expect(validateGiftCheckout(good)).toMatchObject({ ok: true, value: { email: 'a@b.co', fromName: 'Sam' } });
-		expect(validateGiftCheckout({ ...good, fromName: null })).toMatchObject({ ok: true, value: { fromName: null } });
+		const good = {
+			email: 'A@B.co',
+			items: [{ itemId: 'i', quantity: 2 }],
+			fromName: 'Sam',
+			message: 'hi'
+		};
+		expect(validateGiftCheckout(good)).toMatchObject({
+			ok: true,
+			value: { email: 'a@b.co', fromName: 'Sam' }
+		});
+		expect(validateGiftCheckout({ ...good, fromName: null })).toMatchObject({
+			ok: true,
+			value: { fromName: null }
+		});
 		expect(validateGiftCheckout(null).ok).toBe(false);
 		expect(validateGiftCheckout({ ...good, email: 'nope' }).ok).toBe(false);
 		expect(validateGiftCheckout({ ...good, items: [] }).ok).toBe(false);
@@ -407,7 +545,9 @@ describe('wishlists: input validation', () => {
 
 	it('reads cart lines leniently', () => {
 		expect(parseCartLines('nope')).toEqual([]);
-		expect(parseCartLines([{ productId: 'p', quantity: 'many' }])).toEqual([{ productId: 'p', quantity: 1, options: {} }]);
+		expect(parseCartLines([{ productId: 'p', quantity: 'many' }])).toEqual([
+			{ productId: 'p', quantity: 1, options: {} }
+		]);
 		expect(parseCartLines([{ productId: 'p', quantity: 1000 }])[0].quantity).toBe(99);
 	});
 });
@@ -416,14 +556,29 @@ describe('productSlugFromLink', () => {
 	const slug = fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,40}$/);
 	it('finds the slug in any shop link shape', () => {
 		fc.assert(
-			fc.property(slug, fc.constantFrom('https://a.test', 'http://b.example:8080', ''), (s, origin) => {
-				expect(productSlugFromLink(`${origin}/shop/${s}`)).toBe(s);
-				expect(productSlugFromLink(`${origin}/shop/${s}?x=1#top`)).toBe(s);
-			})
+			fc.property(
+				slug,
+				fc.constantFrom('https://a.test', 'http://b.example:8080', ''),
+				(s, origin) => {
+					expect(productSlugFromLink(`${origin}/shop/${s}`)).toBe(s);
+					expect(productSlugFromLink(`${origin}/shop/${s}?x=1#top`)).toBe(s);
+				}
+			)
 		);
 	});
 	it('refuses everything that is not one product page', () => {
-		for (const bad of ['', '  ', 'https://a.test/', 'https://a.test/shop', 'https://a.test/shop/a/b', '/cart', '/shop/%E0%A4%A', '/shop/a b', 5, null]) {
+		for (const bad of [
+			'',
+			'  ',
+			'https://a.test/',
+			'https://a.test/shop',
+			'https://a.test/shop/a/b',
+			'/cart',
+			'/shop/%E0%A4%A',
+			'/shop/a b',
+			5,
+			null
+		]) {
 			expect(productSlugFromLink(bad)).toBeNull();
 		}
 		expect(productSlugFromLink('x'.repeat(501))).toBeNull();

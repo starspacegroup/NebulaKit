@@ -24,36 +24,36 @@
 		</div>
 
 		<div class="contact-main">
-		{#if form?.success}
-			<div class="banner banner-success" role="status">{form.message}</div>
-		{:else if form?.error}
-			<div class="banner banner-error" role="alert">{form.error}</div>
-		{/if}
+			{#if form?.success}
+				<div class="banner banner-success" role="status">{form.message}</div>
+			{:else if form?.error}
+				<div class="banner banner-error" role="alert">{form.error}</div>
+			{/if}
 
-		{#if !form?.success}
-			<form method="POST" class="contact-form">
-				<label class="field">
-					<span>Name</span>
-					<input type="text" name="name" autocomplete="name" required />
-				</label>
+			{#if !form?.success}
+				<form method="POST" class="contact-form">
+					<label class="field">
+						<span>Name</span>
+						<input type="text" name="name" autocomplete="name" required />
+					</label>
 
-				<label class="field">
-					<span>Email</span>
-					<input type="email" name="email" autocomplete="email" required />
-				</label>
+					<label class="field">
+						<span>Email</span>
+						<input type="email" name="email" autocomplete="email" required />
+					</label>
 
-				<label class="field">
-					<span>Message</span>
-					<textarea name="message" rows="6" required></textarea>
-				</label>
+					<label class="field">
+						<span>Message</span>
+						<textarea name="message" rows="6" required></textarea>
+					</label>
 
-				{#if data.turnstileSiteKey}
-					<div class="cf-turnstile" data-sitekey={data.turnstileSiteKey}></div>
-				{/if}
+					{#if data.turnstileSiteKey}
+						<div class="cf-turnstile" data-sitekey={data.turnstileSiteKey}></div>
+					{/if}
 
-				<button type="submit" class="submit-btn">Send Message</button>
-			</form>
-		{/if}
+					<button type="submit" class="submit-btn">Send Message</button>
+				</form>
+			{/if}
 		</div>
 	</div>
 </div>

@@ -57,10 +57,21 @@ function event(
 
 const json = async (r: Response) => ({ status: r.status, body: await r.json() });
 
-const ADDRESS = { name: 'Ali Q', line1: '1 Main St', city: 'Town', postalCode: '04240', country: 'US' };
+const ADDRESS = {
+	name: 'Ali Q',
+	line1: '1 Main St',
+	city: 'Town',
+	postalCode: '04240',
+	country: 'US'
+};
 
 async function aliceList() {
-	const made = await json(await event(lists.POST, ALICE, 'POST', { title: 'Mine', lines: [{ productId: tee, quantity: 2 }] }));
+	const made = await json(
+		await event(lists.POST, ALICE, 'POST', {
+			title: 'Mine',
+			lines: [{ productId: tee, quantity: 2 }]
+		})
+	);
 	expect(made.status).toBe(201);
 	return made.body.id as string;
 }
@@ -69,9 +80,20 @@ describe('wishlist routes: who may call', () => {
 	it('needs a signed-in user and, for writes, JSON', async () => {
 		expect((await event(lists.GET, null, 'GET')).status).toBe(401);
 		expect((await event(lists.POST, null, 'POST', { title: 'x' })).status).toBe(401);
-		const formPost = await event(lists.POST, ALICE, 'POST', { title: 'x' }, {}, { 'content-type': 'text/plain' });
+		const formPost = await event(
+			lists.POST,
+			ALICE,
+			'POST',
+			{ title: 'x' },
+			{},
+			{ 'content-type': 'text/plain' }
+		);
 		expect(formPost.status).toBe(415);
-		const noDb = await (lists.GET as (e: unknown) => Promise<Response>)({ platform: { env: {} }, locals: { user: ALICE }, request: new Request('https://x.test') });
+		const noDb = await (lists.GET as (e: unknown) => Promise<Response>)({
+			platform: { env: {} },
+			locals: { user: ALICE },
+			request: new Request('https://x.test')
+		});
 		expect(noDb.status).toBe(503);
 	});
 
@@ -80,7 +102,11 @@ describe('wishlist routes: who may call', () => {
 		expect(r.status).toBe(422);
 		expect(r.body.details.length).toBeGreaterThan(0);
 		const notJson = await (lists.POST as (e: unknown) => Promise<Response>)({
-			request: new Request('https://x.test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{nope' }),
+			request: new Request('https://x.test', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: '{nope'
+			}),
 			platform,
 			locals: { user: ALICE }
 		});
@@ -96,16 +122,28 @@ describe('wishlist routes: an owner manages a list', () => {
 		expect(view.items[0]).toMatchObject({ wanted: 2 });
 
 		expect((await event(one.PATCH, ALICE, 'PATCH', { title: 'Renamed' }, { id })).status).toBe(200);
-		expect((await event(one.PATCH, ALICE, 'PATCH', { visibility: 'bad' }, { id })).status).toBe(422);
+		expect((await event(one.PATCH, ALICE, 'PATCH', { visibility: 'bad' }, { id })).status).toBe(
+			422
+		);
 
-		const added = await json(await event(items.POST, ALICE, 'POST', { productId: tee, options: { Size: 'L' } }, { id }));
+		const added = await json(
+			await event(items.POST, ALICE, 'POST', { productId: tee, options: { Size: 'L' } }, { id })
+		);
 		expect(added.status).toBe(201);
 		expect((await event(items.POST, ALICE, 'POST', {}, { id })).status).toBe(422);
-		expect((await event(items.POST, ALICE, 'POST', { productId: 'nope' }, { id })).status).toBe(404);
+		expect((await event(items.POST, ALICE, 'POST', { productId: 'nope' }, { id })).status).toBe(
+			404
+		);
 		const itemId = added.body.id;
-		expect((await event(item.PATCH, ALICE, 'PATCH', { quantity: 4 }, { id, itemId })).status).toBe(200);
-		expect((await event(item.PATCH, ALICE, 'PATCH', { quantity: 0 }, { id, itemId })).status).toBe(422);
-		expect((await event(item.PATCH, ALICE, 'PATCH', { quantity: 4 }, { id, itemId: 'zzz' })).status).toBe(404);
+		expect((await event(item.PATCH, ALICE, 'PATCH', { quantity: 4 }, { id, itemId })).status).toBe(
+			200
+		);
+		expect((await event(item.PATCH, ALICE, 'PATCH', { quantity: 0 }, { id, itemId })).status).toBe(
+			422
+		);
+		expect(
+			(await event(item.PATCH, ALICE, 'PATCH', { quantity: 4 }, { id, itemId: 'zzz' })).status
+		).toBe(404);
 		expect((await event(item.DELETE, ALICE, 'DELETE', undefined, { id, itemId })).status).toBe(200);
 		expect((await event(item.DELETE, ALICE, 'DELETE', undefined, { id, itemId })).status).toBe(404);
 
@@ -117,7 +155,8 @@ describe('wishlist routes: an owner manages a list', () => {
 
 	it("shows another user's list as missing on every route", async () => {
 		const id = await aliceList();
-		const itemId = (await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist.items[0].id;
+		const itemId = (await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist
+			.items[0].id;
 		const addr = await json(await event(addresses.POST, BOB, 'POST', { address: ADDRESS }));
 		const attempts = [
 			event(one.GET, BOB, 'GET', undefined, { id }),
@@ -129,15 +168,21 @@ describe('wishlist routes: an owner manages a list', () => {
 			event(listAddress.PUT, BOB, 'PUT', { addressId: addr.body.id }, { id })
 		];
 		for (const r of await Promise.all(attempts)) expect(r.status).toBe(404);
-		expect((await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist.title).toBe('Mine');
+		expect(
+			(await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist.title
+		).toBe('Mine');
 	});
 });
 
 describe('wishlist routes: addresses', () => {
 	it('stores an address sealed, lists only label and country, and opens it for its owner only', async () => {
-		const made = await json(await event(addresses.POST, ALICE, 'POST', { label: 'Home', address: ADDRESS }));
+		const made = await json(
+			await event(addresses.POST, ALICE, 'POST', { label: 'Home', address: ADDRESS })
+		);
 		expect(made.status).toBe(201);
-		const stored = await db.prepare('SELECT sealed, country FROM wishlist_addresses').first<{ sealed: string; country: string }>();
+		const stored = await db
+			.prepare('SELECT sealed, country FROM wishlist_addresses')
+			.first<{ sealed: string; country: string }>();
 		expect(stored?.sealed).not.toContain('Main St');
 		expect(stored?.country).toBe('US');
 		const listed = await json(await event(addresses.GET, ALICE, 'GET'));
@@ -145,32 +190,60 @@ describe('wishlist routes: addresses', () => {
 		expect(listed.body.addresses[0]).toMatchObject({ label: 'Home', country: 'US' });
 
 		const id = made.body.id;
-		expect((await json(await event(address.GET, ALICE, 'GET', undefined, { id }))).body.address).toMatchObject(ADDRESS);
+		expect(
+			(await json(await event(address.GET, ALICE, 'GET', undefined, { id }))).body.address
+		).toMatchObject(ADDRESS);
 		expect((await event(address.GET, BOB, 'GET', undefined, { id })).status).toBe(404);
 		expect((await event(address.PUT, BOB, 'PUT', { address: ADDRESS }, { id })).status).toBe(404);
 		expect((await event(address.DELETE, BOB, 'DELETE', undefined, { id })).status).toBe(404);
-		expect((await event(address.PUT, ALICE, 'PUT', { label: 'Work', address: { ...ADDRESS, city: 'Elsewhere' } }, { id })).status).toBe(200);
-		expect((await json(await event(address.GET, ALICE, 'GET', undefined, { id }))).body.address.city).toBe('Elsewhere');
-		expect((await event(address.PUT, ALICE, 'PUT', { address: { name: '' } }, { id })).status).toBe(422);
-		expect((await event(addresses.POST, ALICE, 'POST', { address: { name: '' } })).status).toBe(422);
+		expect(
+			(
+				await event(
+					address.PUT,
+					ALICE,
+					'PUT',
+					{ label: 'Work', address: { ...ADDRESS, city: 'Elsewhere' } },
+					{ id }
+				)
+			).status
+		).toBe(200);
+		expect(
+			(await json(await event(address.GET, ALICE, 'GET', undefined, { id }))).body.address.city
+		).toBe('Elsewhere');
+		expect((await event(address.PUT, ALICE, 'PUT', { address: { name: '' } }, { id })).status).toBe(
+			422
+		);
+		expect((await event(addresses.POST, ALICE, 'POST', { address: { name: '' } })).status).toBe(
+			422
+		);
 		expect((await event(address.DELETE, ALICE, 'DELETE', undefined, { id })).status).toBe(200);
 	});
 
 	it('attaches to a list, can be cleared, and rejects a non-id', async () => {
 		const id = await aliceList();
-		const addr = (await json(await event(addresses.POST, ALICE, 'POST', { address: ADDRESS }))).body.id;
-		expect((await event(listAddress.PUT, ALICE, 'PUT', { addressId: addr }, { id })).status).toBe(200);
-		expect((await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist.addressId).toBe(addr);
-		expect((await event(listAddress.PUT, ALICE, 'PUT', { addressId: null }, { id })).status).toBe(200);
+		const addr = (await json(await event(addresses.POST, ALICE, 'POST', { address: ADDRESS }))).body
+			.id;
+		expect((await event(listAddress.PUT, ALICE, 'PUT', { addressId: addr }, { id })).status).toBe(
+			200
+		);
+		expect(
+			(await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist.addressId
+		).toBe(addr);
+		expect((await event(listAddress.PUT, ALICE, 'PUT', { addressId: null }, { id })).status).toBe(
+			200
+		);
 		expect((await event(listAddress.PUT, ALICE, 'PUT', { addressId: 5 }, { id })).status).toBe(422);
-		expect((await event(listAddress.PUT, ALICE, 'PUT', { addressId: 'missing' }, { id })).status).toBe(404);
+		expect(
+			(await event(listAddress.PUT, ALICE, 'PUT', { addressId: 'missing' }, { id })).status
+		).toBe(404);
 	});
 });
 
 describe('gift routes: anyone with the link', () => {
 	async function shared() {
 		const id = await aliceList();
-		const addr = (await json(await event(addresses.POST, ALICE, 'POST', { address: ADDRESS }))).body.id;
+		const addr = (await json(await event(addresses.POST, ALICE, 'POST', { address: ADDRESS }))).body
+			.id;
 		await event(listAddress.PUT, ALICE, 'PUT', { addressId: addr }, { id });
 		const view = (await json(await event(one.GET, ALICE, 'GET', undefined, { id }))).body.wishlist;
 		return { id, token: view.shareToken as string, itemId: view.items[0].id as string };
@@ -181,15 +254,26 @@ describe('gift routes: anyone with the link', () => {
 		const view = await json(await event(gift.GET, null, 'GET', undefined, { token }));
 		expect(view.status).toBe(200);
 		expect(JSON.stringify(view.body)).not.toMatch(/Main St|Ali Q|04240|alice|sealed/);
-		expect((await event(gift.GET, null, 'GET', undefined, { token: 'x'.repeat(24) })).status).toBe(404);
-		const noDb = await (gift.GET as (e: unknown) => Promise<Response>)({ params: { token }, platform: { env: {} } });
+		expect((await event(gift.GET, null, 'GET', undefined, { token: 'x'.repeat(24) })).status).toBe(
+			404
+		);
+		const noDb = await (gift.GET as (e: unknown) => Promise<Response>)({
+			params: { token },
+			platform: { env: {} }
+		});
 		expect(noDb.status).toBe(503);
 	});
 
 	it('takes a purchase with no sign-in and returns no address', async () => {
 		const { token, itemId } = await shared();
 		const bought = await json(
-			await event(giftCheckoutRoute.POST, null, 'POST', { email: 'buyer@example.com', items: [{ itemId, quantity: 1 }], fromName: 'Sam' }, { token })
+			await event(
+				giftCheckoutRoute.POST,
+				null,
+				'POST',
+				{ email: 'buyer@example.com', items: [{ itemId, quantity: 1 }], fromName: 'Sam' },
+				{ token }
+			)
 		);
 		expect(bought.status).toBe(201);
 		expect(JSON.stringify(bought.body)).not.toMatch(/Main St|Ali Q|04240/);
@@ -197,10 +281,22 @@ describe('gift routes: anyone with the link', () => {
 		const after = await json(await event(gift.GET, null, 'GET', undefined, { token }));
 		expect(after.body.wishlist.items[0].remaining).toBe(1);
 		// the buyer cannot take more than is wanted
-		const tooMany = await event(giftCheckoutRoute.POST, null, 'POST', { email: 'buyer@example.com', items: [{ itemId, quantity: 2 }] }, { token });
+		const tooMany = await event(
+			giftCheckoutRoute.POST,
+			null,
+			'POST',
+			{ email: 'buyer@example.com', items: [{ itemId, quantity: 2 }] },
+			{ token }
+		);
 		expect(tooMany.status).toBe(409);
-		expect((await event(giftCheckoutRoute.POST, null, 'POST', { email: 'bad' }, { token })).status).toBe(422);
-		const noDb = await (giftCheckoutRoute.POST as (e: unknown) => Promise<Response>)({ params: { token }, platform: { env: {} }, request: new Request('https://x.test', { method: 'POST' }) });
+		expect(
+			(await event(giftCheckoutRoute.POST, null, 'POST', { email: 'bad' }, { token })).status
+		).toBe(422);
+		const noDb = await (giftCheckoutRoute.POST as (e: unknown) => Promise<Response>)({
+			params: { token },
+			platform: { env: {} },
+			request: new Request('https://x.test', { method: 'POST' })
+		});
 		expect(noDb.status).toBe(503);
 	});
 
@@ -208,7 +304,13 @@ describe('gift routes: anyone with the link', () => {
 		const { token, itemId } = await shared();
 		let last = 0;
 		for (let i = 0; i < 11; i++) {
-			const r = await event(giftCheckoutRoute.POST, null, 'POST', { email: 'buyer@example.com', items: [{ itemId, quantity: 1 }] }, { token });
+			const r = await event(
+				giftCheckoutRoute.POST,
+				null,
+				'POST',
+				{ email: 'buyer@example.com', items: [{ itemId, quantity: 1 }] },
+				{ token }
+			);
 			last = r.status;
 		}
 		expect(last).toBe(429);
@@ -225,6 +327,10 @@ describe('wishlist routes: adding by product link', () => {
 		expect(bad.status).toBe(422);
 		expect((await add({ productLink: 'https://shop.test/about' })).status).toBe(422);
 		const listed = await json(await event(one.GET, ALICE, 'GET', undefined, { id }));
-		expect(listed.body.wishlist.items.filter((i: { product: { slug: string } }) => i.product.slug === 'tee').length).toBeGreaterThanOrEqual(2);
+		expect(
+			listed.body.wishlist.items.filter(
+				(i: { product: { slug: string } }) => i.product.slug === 'tee'
+			).length
+		).toBeGreaterThanOrEqual(2);
 	});
 });

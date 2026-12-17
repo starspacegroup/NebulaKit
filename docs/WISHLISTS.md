@@ -8,14 +8,14 @@ this file says what is built.
 
 ## What a user does
 
-| Where                      | What                                                                                            |
-| -------------------------- | ----------------------------------------------------------------------------------------------- |
-| `/wishlists`               | Their lists; make a new one.                                                                    |
-| `/wishlists/[id]`          | Share link (copy, stop sharing), address, name and country shown to buyers, surprise mode, items. |
-| `/cart`                    | "Save this cart as a wishlist".                                                                 |
-| `/wishlists`               | "Make a wishlist from this order" for each of their recent paid orders (verified email only).   |
-| `/shop/[slug]`             | "Add to a wishlist", with size and colour.                                                      |
-| `/w/[token]` (anyone)      | The shared list; pick items and quantities, enter an email, a name (or anonymous) and a message. |
+| Where                 | What                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| `/wishlists`          | Their lists; make a new one.                                                                      |
+| `/wishlists/[id]`     | Share link (copy, stop sharing), address, name and country shown to buyers, surprise mode, items. |
+| `/cart`               | "Save this cart as a wishlist".                                                                   |
+| `/wishlists`          | "Make a wishlist from this order" for each of their recent paid orders (verified email only).     |
+| `/shop/[slug]`        | "Add to a wishlist", with size and colour.                                                        |
+| `/w/[token]` (anyone) | The shared list; pick items and quantities, enter an email, a name (or anonymous) and a message.  |
 
 In the list manager an item can be added from a menu or by pasting a link to a product page of this
 shop (`/shop/blue-tee`, with or without the site name in front); the server looks the slug up in its

@@ -723,7 +723,9 @@ function toItemView(row: Row): PublicWishlistItem & { taken: number } {
 
 /** True when the list has items and every one is a digital product that can still be bought. */
 function allDigital(items: Array<{ product: { type: string; available: boolean } }>): boolean {
-	return items.length > 0 && items.every((i) => i.product.type === 'digital' && i.product.available);
+	return (
+		items.length > 0 && items.every((i) => i.product.type === 'digital' && i.product.available)
+	);
 }
 
 /** What the link shows a buyer. Null for an unknown token and for a private list. */

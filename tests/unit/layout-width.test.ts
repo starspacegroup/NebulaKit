@@ -45,7 +45,9 @@ describe('layout widths', () => {
 	it('ships the page layout utilities pages opt into', () => {
 		expect(appCss).toMatch(/\.page-fill\s*\{[\s\S]*?max-width:\s*var\(--layout-page-max-width\);/);
 		expect(appCss).toMatch(/\.page-fill\s*\{[\s\S]*?padding-inline:\s*var\(--layout-gutter\);/);
-		expect(appCss).toMatch(/\.fit-grid\s*\{[\s\S]*?repeat\(auto-fit,\s*minmax\(min\(100%,\s*var\(--fit-min,/);
+		expect(appCss).toMatch(
+			/\.fit-grid\s*\{[\s\S]*?repeat\(auto-fit,\s*minmax\(min\(100%,\s*var\(--fit-min,/
+		);
 		expect(appCss).toMatch(/\.split\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\);/);
 		expect(appCss).toMatch(/--layout-gutter:\s*clamp\(/);
 	});
@@ -123,7 +125,7 @@ describe('layout widths', () => {
 		'+page.svelte': 'Centred hero copy. Full-width headline and subtitle would be unreadable.',
 		'auth/login/+page.svelte': 'A single sign-in card; a 2K-wide login form is not a login form.',
 		'auth/signup/+page.svelte': 'Same card as the sign-in page.',
-		'documentation/+page.svelte': 'The quickstart card alone; .docs-container fills the shell.',
+		'documentation/+page.svelte': 'The quickstart card alone; .docs-container fills the shell.'
 	};
 
 	/**

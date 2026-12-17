@@ -315,7 +315,10 @@ button {
 }
 @media (min-width: 1024px) {
 	.split {
-		grid-template-columns: minmax(0, 1fr) minmax(var(--split-aside-min, 20rem), var(--split-aside-max, 32rem));
+		grid-template-columns: minmax(0, 1fr) minmax(
+				var(--split-aside-min, 20rem),
+				var(--split-aside-max, 32rem)
+			);
 	}
 }
 

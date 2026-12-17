@@ -44,7 +44,9 @@ beforeEach(async () => {
 		'0034_commerce_checkout_attempts.sql',
 		'0038_wishlists.sql'
 	]);
-	platform = { env: { DB: db, ENCRYPTION_KEY: generateEncryptionKey() } } as unknown as App.Platform;
+	platform = {
+		env: { DB: db, ENCRYPTION_KEY: generateEncryptionKey() }
+	} as unknown as App.Platform;
 	tee = (await createProduct(db, { slug: 'tee', name: 'Tee', priceCents: 2500 })).id;
 });
 
@@ -64,8 +66,16 @@ const addressArb: fc.Arbitrary<ShippingAddress> = fc.record({
 });
 
 async function setup(address: ShippingAddress, surprise = true) {
-	const listId = await createWishlist(db, OWNER, { title: 'Birthday', displayName: 'Ali', surprise });
-	const itemId = (await addItem(db, OWNER, listId, { productId: tee, quantity: 3, options: { Size: 'M' } })) as string;
+	const listId = await createWishlist(db, OWNER, {
+		title: 'Birthday',
+		displayName: 'Ali',
+		surprise
+	});
+	const itemId = (await addItem(db, OWNER, listId, {
+		productId: tee,
+		quantity: 3,
+		options: { Size: 'M' }
+	})) as string;
 	const addressId = crypto.randomUUID();
 	await saveAddress(db, OWNER, addressId, {
 		label: 'Home',
@@ -83,7 +93,9 @@ const parts = (a: ShippingAddress) =>
 function expectNone(haystack: string, a: ShippingAddress, where: string) {
 	for (const part of parts(a)) {
 		expect(haystack.includes(part), `${where} contains "${part}"`).toBe(false);
-		expect(haystack.includes(encodeURIComponent(part)), `${where} contains encoded "${part}"`).toBe(false);
+		expect(haystack.includes(encodeURIComponent(part)), `${where} contains encoded "${part}"`).toBe(
+			false
+		);
 	}
 }
 
@@ -96,7 +108,10 @@ describe('a gift purchase never shows the buyer the address', () => {
 				const stripeBodies: string[] = [];
 				const fetchImpl = (async (_url: string, init?: RequestInit) => {
 					stripeBodies.push(String(init?.body ?? ''));
-					return new Response(JSON.stringify({ id: 'cs_test_1', url: 'https://checkout.stripe.test/x' }), { status: 200 });
+					return new Response(
+						JSON.stringify({ id: 'cs_test_1', url: 'https://checkout.stripe.test/x' }),
+						{ status: 200 }
+					);
 				}) as unknown as typeof fetch;
 
 				const receipt = await giftCheckout(
@@ -105,7 +120,12 @@ describe('a gift purchase never shows the buyer the address', () => {
 					{ STRIPE_SECRET_KEY: 'sk_test_x', CHECKOUT_MODE: 'hosted' } as never,
 					{
 						token,
-						body: { email: 'buyer@example.com', items: [{ itemId, quantity: 2 }], fromName: 'Sam', message: 'Happy birthday' },
+						body: {
+							email: 'buyer@example.com',
+							items: [{ itemId, quantity: 2 }],
+							fromName: 'Sam',
+							message: 'Happy birthday'
+						},
 						origin: 'https://shop.test',
 						requestCountry: 'US',
 						fetchImpl
@@ -115,7 +135,15 @@ describe('a gift purchase never shows the buyer the address', () => {
 				const responseText = JSON.stringify(receipt);
 				expectNone(responseText, address, 'checkout response');
 				expect(Object.keys(receipt).sort()).toEqual(['order', 'payment']);
-				expect(Object.keys(receipt.order).sort()).toEqual(['currency', 'id', 'shippingCents', 'status', 'subtotalCents', 'taxCents', 'totalCents']);
+				expect(Object.keys(receipt.order).sort()).toEqual([
+					'currency',
+					'id',
+					'shippingCents',
+					'status',
+					'subtotalCents',
+					'taxCents',
+					'totalCents'
+				]);
 
 				expect(stripeBodies).toHaveLength(1);
 				expectNone(stripeBodies[0], address, 'Stripe request');
@@ -128,7 +156,11 @@ describe('a gift purchase never shows the buyer the address', () => {
 				expect(order.items[0]).toMatchObject({ quantity: 2, options: { Size: 'M' } });
 
 				expectNone(JSON.stringify(await getPublicWishlist(db, token)), address, 'public wishlist');
-				expectNone(JSON.stringify({ status: await getOrderStatus(db, order.id) }), address, 'status poll');
+				expectNone(
+					JSON.stringify({ status: await getOrderStatus(db, order.id) }),
+					address,
+					'status poll'
+				);
 				for (const mail of [
 					orderReceipt(order),
 					orderShipped(order, { reference: null }),
@@ -142,9 +174,18 @@ describe('a gift purchase never shows the buyer the address', () => {
 	});
 
 	it('sends the buyer a shipped notice without the tracking reference, and the owner the reference', async () => {
-		const address = { name: 'Zq1Qz', line1: 'Zq2Qz', city: 'Zq3Qz', postalCode: 'Zq4Qz', country: 'US' };
+		const address = {
+			name: 'Zq1Qz',
+			line1: 'Zq2Qz',
+			city: 'Zq3Qz',
+			postalCode: 'Zq4Qz',
+			country: 'US'
+		};
 		const { itemId, token } = await setup(address);
-		await db.prepare('INSERT INTO users (id, email) VALUES (?, ?)').bind(OWNER, 'owner@example.com').run();
+		await db
+			.prepare('INSERT INTO users (id, email) VALUES (?, ?)')
+			.bind(OWNER, 'owner@example.com')
+			.run();
 		const sent: Array<{ to: string; body: string }> = [];
 		const sendingPlatform = {
 			env: { ...platform.env, RESEND_API_KEY: 're_x', EMAIL_FROM: 'Shop <shop@example.com>' },
@@ -159,11 +200,19 @@ describe('a gift purchase never shows the buyer the address', () => {
 		try {
 			const receipt = await giftCheckout(db, platform, {} as never, {
 				token,
-				body: { email: 'buyer@example.com', items: [{ itemId, quantity: 1 }], fromName: null, message: '' },
+				body: {
+					email: 'buyer@example.com',
+					items: [{ itemId, quantity: 1 }],
+					fromName: null,
+					message: ''
+				},
 				origin: 'https://shop.test',
 				requestCountry: null
 			});
-			await db.prepare("UPDATE commerce_orders SET fulfillment_reference = 'TRACK-9' WHERE id = ?").bind(receipt.order.id).run();
+			await db
+				.prepare("UPDATE commerce_orders SET fulfillment_reference = 'TRACK-9' WHERE id = ?")
+				.bind(receipt.order.id)
+				.run();
 			const order = (await getOrder(db, receipt.order.id))!;
 			await sendOrderShipped(sendingPlatform, order);
 			await new Promise((r) => setTimeout(r, 20));
@@ -184,7 +233,12 @@ describe('a gift purchase never shows the buyer the address', () => {
 		const call = (t: string) =>
 			giftCheckout(db, platform, {} as never, {
 				token: t,
-				body: { email: 'b@example.com', items: [{ itemId, quantity: 1 }], fromName: null, message: '' },
+				body: {
+					email: 'b@example.com',
+					items: [{ itemId, quantity: 1 }],
+					fromName: null,
+					message: ''
+				},
 				origin: 'https://shop.test',
 				requestCountry: null
 			}).then(
@@ -211,7 +265,9 @@ describe('a gift purchase never shows the buyer the address', () => {
 				origin: 'https://shop.test',
 				requestCountry: null
 			});
-		await expect(buy([{ itemId: 'not-there', quantity: 1 }])).rejects.toMatchObject({ status: 422 });
+		await expect(buy([{ itemId: 'not-there', quantity: 1 }])).rejects.toMatchObject({
+			status: 422
+		});
 		await expect(buy([{ itemId, quantity: 4 }])).rejects.toMatchObject({ status: 409 });
 		await buy([{ itemId, quantity: 3 }]);
 		await expect(buy([{ itemId, quantity: 1 }])).rejects.toMatchObject({ status: 409 });
@@ -231,13 +287,20 @@ describe('digital gifts need no address', () => {
 	const checkout = (token: string, itemId: string) =>
 		giftCheckout(db, platform, {} as never, {
 			token,
-			body: { email: 'b@example.com', items: [{ itemId, quantity: 1 }], fromName: null, message: '' },
+			body: {
+				email: 'b@example.com',
+				items: [{ itemId, quantity: 1 }],
+				fromName: null,
+				message: ''
+			},
 			origin: 'https://shop.test',
 			requestCountry: 'US'
 		});
 
 	it('sells a list of only digital items with no address, and shows it can receive', async () => {
-		const ebook = (await createProduct(db, { slug: 'ebook', name: 'Ebook', priceCents: 900, type: 'digital' })).id;
+		const ebook = (
+			await createProduct(db, { slug: 'ebook', name: 'Ebook', priceCents: 900, type: 'digital' })
+		).id;
 		const listId = await createWishlist(db, OWNER, { title: 'Reading' });
 		const itemId = (await addItem(db, OWNER, listId, { productId: ebook, quantity: 1 })) as string;
 		const token = (await getOwnerWishlist(db, OWNER, listId))!.shareToken;
@@ -250,7 +313,9 @@ describe('digital gifts need no address', () => {
 	});
 
 	it('still refuses a list with any physical item and no address', async () => {
-		const ebook = (await createProduct(db, { slug: 'ebook', name: 'Ebook', priceCents: 900, type: 'digital' })).id;
+		const ebook = (
+			await createProduct(db, { slug: 'ebook', name: 'Ebook', priceCents: 900, type: 'digital' })
+		).id;
 		const listId = await createWishlist(db, OWNER, { title: 'Mixed' });
 		await addItem(db, OWNER, listId, { productId: ebook });
 		const itemId = (await addItem(db, OWNER, listId, { productId: tee })) as string;

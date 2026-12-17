@@ -39,7 +39,11 @@ async function settledOrderIds(db: D1Database, email: string, limit: number): Pr
 	return results.map((r) => r.id);
 }
 
-export async function pastOrdersFor(db: D1Database, userId: string, limit = 10): Promise<PastOrder[]> {
+export async function pastOrdersFor(
+	db: D1Database,
+	userId: string,
+	limit = 10
+): Promise<PastOrder[]> {
 	const email = await verifiedEmail(db, userId);
 	if (!email) return [];
 	const out: PastOrder[] = [];
