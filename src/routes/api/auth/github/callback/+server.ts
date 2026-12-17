@@ -1,3 +1,4 @@
+import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
@@ -108,6 +109,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 				const isOwner = await resolveOwnerStatus(platform, {
 					id,
 					github_login: githubUser.login
+				});
+				await redirectUnlessSignupAllowed(platform, {
+					email: githubUser.email || `${githubUser.login}@github.local`,
+					isOwner
 				});
 				await db
 					.prepare(

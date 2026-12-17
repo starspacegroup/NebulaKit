@@ -1,3 +1,4 @@
+import { assertSignupAllowed } from '$lib/server/access-gate';
 import { clientAddress } from '$lib/server/login-throttle';
 import { hitLimits, SIGNUP_LIMITS } from '$lib/server/request-limit';
 import { readJsonObject } from '$lib/server/request-body';
@@ -39,6 +40,8 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	if (passwordValidationError) {
 		throw error(400, passwordValidationError);
 	}
+
+	await assertSignupAllowed(platform, { email, isOwner: false });
 
 	// A brake on bulk sign-ups, before the costly hash (src/lib/server/request-limit.ts).
 	const limit = await hitLimits(platform.env.DB, SIGNUP_LIMITS, clientAddress(request));

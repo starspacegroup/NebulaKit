@@ -1,3 +1,4 @@
+import { assertSignInAllowed } from '$lib/server/access-gate';
 import {
 	clearFailures,
 	clientAddress,
@@ -85,6 +86,17 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	await clearFailures(kv, ip, email);
 
 	const isOwner = await resolveOwnerStatus(platform, user);
+	try {
+		await assertSignInAllowed(platform, { email: user.email, isOwner });
+	} catch (e) {
+		await trackSignIn(platform, request, {
+			method: 'password',
+			success: false,
+			userId: user.id,
+			reason: 'not on the allowlist'
+		});
+		throw e;
+	}
 	const sessionUser = createSessionUser({
 		...user,
 		isOwner,

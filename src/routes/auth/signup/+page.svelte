@@ -30,6 +30,8 @@
 		token_exchange_failed: 'Failed to exchange authorization code. Please try again.',
 		no_access_token: 'Failed to obtain access token.',
 		user_fetch_failed: 'Failed to fetch user information.',
+		signups_closed: 'New accounts are not being created right now.',
+		login_restricted: 'Sign-in is limited to approved accounts.',
 		unauthorized: 'You must be logged in to access that page.'
 	};
 

@@ -467,6 +467,12 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		summary: 'Changed the admin time zone',
 		body: ['timeZone']
 	},
+	'PUT /api/admin/settings/access': {
+		action: 'settings.access_gate',
+		targetType: 'setting',
+		summary: 'Changed who may sign up or sign in',
+		body: ['allowSignups']
+	},
 	'PUT /api/profile/timezone': {
 		action: 'user.timezone',
 		targetType: 'user',

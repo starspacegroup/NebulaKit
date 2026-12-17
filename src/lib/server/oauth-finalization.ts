@@ -4,6 +4,7 @@ import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session'
 import { publicOrigin } from '$lib/utils/public-origin';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
+import { redirectUnlessSignInAllowed } from '$lib/server/access-gate';
 import { trackSignIn } from '$lib/server/sign-ins';
 
 interface FinalizeOAuthLoginOptions {
@@ -54,6 +55,8 @@ export async function finalizeOAuthLogin({
 	}
 
 	const isOwner = await resolveOwnerStatus(platform, user);
+	// Linking a provider to a live session opens no new session, so it is not gated.
+	if (!linkedProvider) await redirectUnlessSignInAllowed(platform, { email: user.email, isOwner });
 	const sessionUser = createSessionUser({
 		...user,
 		isOwner,

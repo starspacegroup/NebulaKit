@@ -1,3 +1,4 @@
+import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { applyDiscordProfile } from '$lib/server/discord-profile';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
@@ -106,6 +107,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
 			createUser: async (id) => {
 				// Discord cannot bootstrap ownership; privilege comes from a canonical linked account.
+				await redirectUnlessSignupAllowed(platform, {
+					email: emailPolicy.newAccountEmail,
+					isOwner: false
+				});
 				await db
 					.prepare(
 						`INSERT INTO users (id, email, name, created_at)

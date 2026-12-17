@@ -3,6 +3,7 @@
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import SetupSummary from '$lib/components/admin/SetupSummary.svelte';
 	import { TIME_ZONE_SOURCE_LABELS } from '$lib/utils/timezone';
+	import AccessGateSetting from '$lib/components/admin/AccessGateSetting.svelte';
 	import TimeZoneSetting from '$lib/components/admin/TimeZoneSetting.svelte';
 	import { fieldName } from '$lib/utils/form-fields';
 	import type { PageData } from './$types';
@@ -188,6 +189,13 @@
 		setting={data.timeZoneSetting}
 		label={data.timeZoneLabel}
 		sourceText={TIME_ZONE_SOURCE_LABELS[data.timeZoneSource]}
+		canEdit={!!(data.user?.isOwner || data.user?.isSuperAdmin)}
+	/>
+
+	<AccessGateSetting
+		allowSignups={data.access.allowSignups}
+		loginAllowlist={data.access.loginAllowlist.join('\n')}
+		pinned={data.access.pinnedByEnvironment}
 		canEdit={!!(data.user?.isOwner || data.user?.isSuperAdmin)}
 	/>
 

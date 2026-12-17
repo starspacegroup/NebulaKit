@@ -51,6 +51,10 @@ declare global {
 				GITHUB_OWNER_ID?: string;
 				DISCORD_CLIENT_ID?: string;
 				DISCORD_CLIENT_SECRET?: string;
+				/** "false" closes account creation. Unset = open. Overrides the admin setting. */
+				ALLOW_SIGNUPS?: string;
+				/** Comma separated emails allowed to sign in (plus the owner). Unset = everyone. */
+				LOGIN_ALLOWLIST?: string;
 				SESSION_SECRET?: string;
 				SETUP_SECRET?: string;
 				/** Base64 of 32 random bytes (`bun run generate:encryption-key`). Encrypts
