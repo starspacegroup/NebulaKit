@@ -59,7 +59,14 @@ export const site = {
 	 * admins sign in: the links go, sign-up is refused, and admins sign in at
 	 * the unlinked `/auth/login`. See docs/PUBLIC_SIGN_IN.md.
 	 */
-	publicSignIn: true
+	publicSignIn: true,
+	/**
+	 * Work offline: register `src/service-worker.ts`, which precaches the build and serves pages
+	 * network-first with `/offline.html` as the fallback. Off by default. Turning it back off
+	 * unregisters the worker and deletes its caches on the next visit. Never caches `/admin`,
+	 * `/api`, `/auth`, `/setup`, `/cart`, or any private response. See docs/OFFLINE.md.
+	 */
+	offline: false as boolean
 } as const;
 
 /**

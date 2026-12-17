@@ -16,6 +16,8 @@
 	import { resolvedTheme, themePreference } from '$lib/stores/theme';
 	import { registerWebMcpTools } from '$lib/webmcp';
 	import { onMount } from 'svelte';
+	import { syncServiceWorker } from '$lib/utils/offline';
+	import { site } from '$lib/site.config';
 	import '../app.css';
 	import type { PageData } from './$types';
 
@@ -74,6 +76,9 @@
 	}
 
 	onMount(() => {
+		// Offline support is opt-in (docs/OFFLINE.md); with it off this removes any old worker.
+		void syncServiceWorker(site.offline, navigator, window.caches, site.slug);
+
 		requestAnimationFrame(() => {
 			document.documentElement.classList.remove('theme-preload');
 		});

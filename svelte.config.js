@@ -22,6 +22,9 @@ const config = {
 				'frame-src': ['self', 'https://js.stripe.com', 'https://hooks.stripe.com']
 			}
 		},
+		// `src/service-worker.ts` is registered by hand (src/routes/+layout.svelte), and only when
+		// `site.offline` is on, so the default install never runs a worker. docs/OFFLINE.md.
+		serviceWorker: { register: false },
 		alias: {
 			'@nebulakit/commerce': 'packages/commerce/src',
 			'@nebulakit/builder': 'packages/builder/src',
