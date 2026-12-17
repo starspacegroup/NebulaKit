@@ -283,7 +283,7 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		targetType: 'content',
 		summary: 'Updated content',
 		param: 'id',
-		body: ['status']
+		body: ['status', 'allowContentLoss']
 	},
 	'DELETE /api/cms/[type]/[id]': {
 		action: 'cms.delete',

@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { dateHasArrived, fromLocalInputValue, toLocalInputValue } from '$lib/cms/schedule';
+	import { confirmDialog } from '$lib/ui';
 	import ImageField from '$lib/components/ImageField.svelte';
 	import RichTextEditor from '$lib/components/RichTextEditor.svelte';
 	import TaskListField from '$lib/components/TaskListField.svelte';
@@ -81,7 +82,7 @@
 			: [...formTagIds, tagId];
 	}
 
-	async function handleSave() {
+	async function handleSave(allowContentLoss = false) {
 		errors = {};
 		if (!formTitle.trim()) {
 			errors.title = 'Title is required';
@@ -111,6 +112,8 @@
 				body.tagIds = formTagIds;
 			}
 
+			if (allowContentLoss) body.allowContentLoss = true;
+
 			const url = isEdit
 				? `/api/cms/${contentType.slug}/${item.id}`
 				: `/api/cms/${contentType.slug}`;
@@ -122,6 +125,18 @@
 
 			if (!res.ok) {
 				const errData = await res.json().catch(() => ({}));
+				// 409 is the content-loss guard: nothing was written. Saving anyway is a choice.
+				if (res.status === 409 && isEdit && !allowContentLoss) {
+					isLoading = false;
+					const proceed = await confirmDialog({
+						title: 'This save would remove content',
+						description: errData.message,
+						confirmLabel: 'Save anyway',
+						tone: 'danger'
+					});
+					if (proceed) await handleSave(true);
+					return;
+				}
 				errors.general = errData.message || `Failed to ${isEdit ? 'save' : 'create'} item`;
 				return;
 			}
@@ -158,7 +173,7 @@
 		</div>
 		<div class="page-header-actions">
 			<a href={listUrl} class="btn btn-secondary">Cancel</a>
-			<button class="btn btn-primary" on:click={handleSave} disabled={isLoading}>
+			<button class="btn btn-primary" on:click={() => handleSave()} disabled={isLoading}>
 				{isLoading ? 'Saving…' : isEdit ? 'Save Changes' : 'Create'}
 			</button>
 		</div>

@@ -50,6 +50,7 @@
 				{ id: 'access-gate', label: 'Sign-up and sign-in access' },
 				{ id: 'early-access', label: 'Early-access waitlist' },
 				{ id: 'contact-messages', label: 'Contact messages' },
+				{ id: 'cms-content-loss', label: 'CMS content-loss guard' },
 				{ id: 'secrets-at-rest', label: 'Secrets at rest' },
 				{ id: 'admin-analytics', label: 'Admin analytics' },
 				{ id: 'admin-time-zone', label: 'Time zone' },
@@ -1127,6 +1128,18 @@ bun run deploy`;
 				mark a message as spam: it is resolved, hidden from the inbox, listed under <em>Spam</em>,
 				and can be restored. Both actions are in the audit log. Details:
 				<code>docs/CONTACT_MESSAGES.md</code>.
+			</p>
+		</section>
+
+		<section id="cms-content-loss" class="docs-section">
+			<h2>CMS Content-loss Guard</h2>
+			<p>
+				The rich-text editor cannot model an inline SVG, a figure or a table; left alone it would
+				flatten them into prose on save and report success. They are now kept verbatim as preserved
+				blocks (edit them in the HTML view), and the update API refuses a save that lowers their
+				count with a <code>409</code> that names what would be lost. The editor asks you to confirm;
+				a confirmed save sends <code>allowContentLoss</code> and is audited. Details:
+				<code>docs/CMS_CONTENT_LOSS.md</code>.
 			</p>
 		</section>
 

@@ -5,6 +5,7 @@
  * PUT    /api/cms/[type]/[id] - Update an item
  * DELETE /api/cms/[type]/[id] - Delete an item
  */
+import { describeContentLoss, detectContentLoss } from '$lib/cms/content-loss';
 import { sanitizeRichtextFields } from '$lib/cms/sanitize';
 import { startGoLiveProof } from '$lib/cms/go-live';
 import { dateHasArrived, isLiveItem } from '$lib/cms/schedule';
@@ -92,6 +93,13 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 		const fields = body.fields
 			? sanitizeRichtextFields(body.fields, contentType.fields)
 			: undefined;
+
+		// The editor can flatten an svg, figure or table into prose and still report
+		// success. Refuse a save that loses one unless the caller confirms it.
+		if (fields && body.allowContentLoss !== true) {
+			const losses = detectContentLoss(existing.fields, fields, contentType.fields);
+			if (losses.length > 0) throw error(409, describeContentLoss(losses));
+		}
 
 		const item = await updateContentItem(
 			db,
