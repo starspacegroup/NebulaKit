@@ -23,6 +23,7 @@ import { checkOrigin, crossSiteResponse, originInputFor } from '$lib/server/orig
 import { resolveImpersonation } from '$lib/server/impersonation';
 import { gatedResponse, isReachableWhileGated, readSiteMode } from '$lib/server/site-mode';
 import { withSecurityHeaders } from '$lib/server/security-headers';
+import { cacheHeadersFor, parsePublicCacheSetting } from '$lib/server/public-cache';
 import { trackSessionSeen } from '$lib/server/sign-ins';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
 import { getAuthSession } from '$lib/utils/db';
@@ -359,6 +360,44 @@ export const securityHeadersHandler: Handle = async ({ event, resolve }) =>
 	withSecurityHeaders(await resolve(event));
 
 /**
+ * Edge-cache headers for anonymous public pages (public-cache.ts, docs/PUBLIC_PAGE_CACHE.md). Off
+ * unless `PUBLIC_PAGE_CACHE` names a route class. Sits just inside the security headers so it sees the
+ * final response, including `Set-Cookie` and the `no-store` the markdown variant carries.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const publicCacheHandler: Handle = async ({ event, resolve }) => {
+	const setting = (event.platform?.env as Record<string, string | undefined> | undefined)
+		?.PUBLIC_PAGE_CACHE;
+	const response = await resolve(event);
+	if (!setting) return response;
+	const headers = cacheHeadersFor(
+		parsePublicCacheSetting(setting),
+		{
+			method: event.request.method,
+			routeId: event.route.id,
+			signedIn: Boolean(event.locals.user),
+			hasAuthorization: event.request.headers.has('authorization')
+		},
+		{
+			status: response.status,
+			contentType: response.headers.get('content-type'),
+			hasSetCookie: response.headers.has('set-cookie'),
+			hasCacheControl: response.headers.has('cache-control')
+		}
+	);
+	if (!headers) return response;
+	try {
+		for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+		return response;
+	} catch {
+		const copy = new Response(response.body, response);
+		for (const [name, value] of Object.entries(headers)) copy.headers.set(name, value);
+		return copy;
+	}
+};
+
+/**
  * `X-Robots-Tag: noindex` on every /auth and /api/auth response
  * (public-sign-in.ts). Decorates only; a fetch passthrough's immutable
  * headers get a copy.
@@ -490,6 +529,7 @@ export const originGuardHandler: Handle = async ({ event, resolve }) => {
 // Combine all hooks
 export const handle = sequence(
 	securityHeadersHandler,
+	publicCacheHandler,
 	authRobotsHandler,
 	usageHandler,
 	databaseIdentityHandler,
