@@ -39,3 +39,25 @@ download instead. `safeDownloadName(name)` cleans a name for a download link.
 
 `ImageField` (the CMS image upload) has a "Strip location data from photos" checkbox, on by
 default, that runs `stripMetadata` before the upload. The server still sniffs the bytes.
+
+## Form guards and drafts (`src/lib/utils/form-guard.ts`, `form-draft.ts`)
+
+`use:enhance={guardedEnhance(options)}` makes an admin form safe to press:
+
+- one submit at a time; submit buttons are disabled while it runs and come back after;
+- a failed request (a dropped connection or a crash) shows a plain notice at the top of the form
+  and leaves what was typed in place;
+- `confirm` asks first, with `confirmDialog` (never `window.confirm`). It is a string, a
+  `ConfirmOptions` object, or a function of `{ submitter }` that returns either (or nothing) so
+  one form can ask only for its Delete button;
+- on success it fires a `form:saved` event on the form.
+
+`use:guardNative` does the same for a form that posts with a full page load.
+
+`use:draft={{ key }}` saves what is typed into the persisted store and puts it back after a
+reload or crash, with a short notice. Passwords, files, hidden fields, checkboxes and any field
+named like a secret are never kept; `data-no-draft` opts a field out. The draft is dropped on
+`form:saved` or `reset`, and after 7 days. Use a key that is unique per form.
+
+Examples: `/admin/redirects` (guard, draft, and a confirm on Delete) and
+`/admin/settings/pricing` (guard).

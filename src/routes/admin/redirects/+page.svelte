@@ -1,6 +1,21 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { ActionData, PageData } from './$types';
+	import { guardedEnhance } from '$lib/utils/form-guard';
+	import { draft } from '$lib/utils/form-draft';
+
+	// Delete asks first; saving does not.
+	const guardRow = guardedEnhance({
+		confirm: ({ submitter }) =>
+			submitter?.getAttribute('formaction') === '?/delete'
+				? {
+						title: 'Delete this redirect?',
+						description: 'The old address will show "not found" again.',
+						confirmLabel: 'Delete',
+						tone: 'danger'
+					}
+				: undefined
+	});
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const statuses = [
@@ -21,7 +36,14 @@
 		https address on an allowed host.
 	</p>
 
-	<form method="POST" action="?/create" use:enhance class="create" aria-labelledby="add-heading">
+	<form
+		method="POST"
+		action="?/create"
+		use:enhance={guardedEnhance()}
+		use:draft={{ key: 'admin-redirect-new' }}
+		class="create"
+		aria-labelledby="add-heading"
+	>
 		<h2 id="add-heading">Add a redirect</h2>
 		<label>
 			Old address
@@ -65,7 +87,7 @@
 		<ul class="list" aria-label="Redirects">
 			{#each data.redirects as redirect (redirect.id)}
 				<li>
-					<form method="POST" action="?/update" use:enhance class="row">
+					<form method="POST" action="?/update" use:enhance={guardRow} class="row">
 						<input type="hidden" name="id" value={redirect.id} />
 						<label>
 							Old address

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { guardedEnhance } from '$lib/utils/form-guard';
 	import {
 		formatMoney,
 		overrideLines,
@@ -75,7 +76,7 @@
 		</ul>
 	{/if}
 
-	<form method="POST" action="?/save" use:enhance>
+	<form method="POST" action="?/save" use:enhance={guardedEnhance()}>
 		<label class="check">
 			<input type="checkbox" name="enabled" bind:checked={enabled} />
 			Turn regional pricing on
