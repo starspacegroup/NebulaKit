@@ -1522,6 +1522,13 @@ bun run db:migrate:list`}
 							<code>check:queries</code> catch binding, migration and SQL mistakes early.
 						</li>
 						<li><code>bun run check:watch</code> keeps svelte-check running.</li>
+						<li>
+							<code>bun run format:check</code> runs <code>prettier --check</code> over the
+							repository (CI runs it). <code>bun run audit:deps</code> prints a
+							<code>bun audit</code>
+							report and exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>. Dependabot opens
+							weekly grouped updates for bun and GitHub Actions.
+						</li>
 						<li><code>bun run build:dafny</code> compiles the Dafny proof cores to JavaScript.</li>
 						<li><code>bun run setup:cf</code> creates the Cloudflare resources for you.</li>
 						<li><code>bun run dev:tunnel</code> starts the dev server behind a public tunnel.</li>
