@@ -65,6 +65,9 @@ declare global {
 				ENCRYPTION_KEY_PREVIOUS?: string;
 				/** Where a new contact message is emailed. Unset = no email. */
 				CONTACT_NOTIFY_EMAIL?: string;
+				/** Opt-in. A stable id for this app; a D1 that belongs to another id is refused.
+				 *  See docs/DATABASE_IDENTITY.md. */
+				DATABASE_APP_ID?: string;
 				DEV_AUTH_BYPASS?: string;
 				/** Shared bearer secret for /api/cron/* scheduler endpoints. */
 				CRON_SECRET?: string;

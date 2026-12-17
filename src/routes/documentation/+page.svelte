@@ -1493,6 +1493,15 @@ bunx wrangler secret put CRON_SECRET   # same value as on the Pages project`}
 				Set app secrets in Cloudflare dashboard or Wrangler secrets for production. Avoid committing
 				raw secrets to source control.
 			</p>
+			<h3 id="database-identity">Database identity check</h3>
+			<p>
+				Set <code>DATABASE_APP_ID</code> to a stable id for the site and the first request claims
+				the bound D1 for it; a database that belongs to another id is refused with a 503 (<code
+					>/api/health</code
+				>
+				still answers). Unset, nothing is checked and one loud line is logged per isolate. See
+				<code>docs/DATABASE_IDENTITY.md</code>.
+			</p>
 		</section>
 
 		<section id="database-migrations" class="docs-section">
