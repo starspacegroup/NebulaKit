@@ -27,3 +27,15 @@ not moved onto it, so existing browsers keep their data.
 No admin delete action shows a toast today (they confirm first, and the delete is final on the
 server), so no Undo button is wired. A page that soft-deletes can pass
 `toast.success('Deleted', { action: { label: 'Undo', onClick } })`.
+
+## Image prep (`src/lib/utils/image-prep.ts`)
+
+`stripMetadata(file)` re-draws a JPEG, PNG or WebP on a canvas and re-encodes it in the same type,
+which drops GPS position and camera details (the browser applies the EXIF rotation first). GIF,
+SVG and anything over 40 MB come back untouched, and so does the original if encoding fails.
+`makeThumbnail(file)` makes a 320 px JPEG. `inlineKind(mime)` is the allowlist of types shown
+inside the app (png, jpeg, gif, webp, avif, mp4/webm/quicktime, common audio); SVG, HTML and PDF
+download instead. `safeDownloadName(name)` cleans a name for a download link.
+
+`ImageField` (the CMS image upload) has a "Strip location data from photos" checkbox, on by
+default, that runs `stripMetadata` before the upload. The server still sniffs the bytes.
