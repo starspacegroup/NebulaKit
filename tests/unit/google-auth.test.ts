@@ -123,7 +123,7 @@ describe('GET /api/auth/google', () => {
 		expect(to.searchParams.get('client_id')).toBe('cid');
 		expect(to.searchParams.get('scope')).toBe('openid email profile');
 		expect(to.searchParams.get('redirect_uri')).toBe('https://x.example/api/auth/google/callback');
-		expect(cookies.get('oauth_state_google')).toBeTruthy();
+		expect(cookies.get('__Host-oauth_state_google')).toBeTruthy();
 		const row = await db.prepare('SELECT provider, intent FROM oauth_transactions').first<any>();
 		expect(row).toEqual({ provider: 'google', intent: 'login' });
 	});
@@ -159,7 +159,7 @@ describe('GET /api/auth/google/callback', () => {
 			undefined,
 			SECRET
 		);
-		cookies.set('oauth_state_google', cookie);
+		cookies.set('__Host-oauth_state_google', cookie);
 		return { state, cookies };
 	}
 	function google(profile: object, tokenOk = true) {
@@ -212,7 +212,10 @@ describe('GET /api/auth/google/callback', () => {
 			'google'
 		);
 		await expect(
-			run(state, jar({ oauth_state_google: cookies.get('oauth_state_google') ?? 'x' }))
+			run(
+				state,
+				jar({ '__Host-oauth_state_google': cookies.get('__Host-oauth_state_google') ?? 'x' })
+			)
 		).rejects.toMatchObject({
 			location: '/auth/login?error=invalid_state'
 		});
@@ -347,7 +350,7 @@ describe('GET /api/auth/google/callback', () => {
 			session.token,
 			SECRET
 		);
-		cookies.set('oauth_state_google', cookie);
+		cookies.set('__Host-oauth_state_google', cookie);
 		const callWith = (user: object | undefined) =>
 			callback({
 				url: new URL(`https://x.example/api/auth/google/callback?code=c&state=${state}`),
@@ -363,7 +366,7 @@ describe('GET /api/auth/google/callback', () => {
 			location: '/auth/login?error=invalid_state'
 		});
 		// The right user links the Google identity to their own account.
-		const ok: any = await callWith({ id: 'u1' }).catch((e) => e);
+		const ok: any = await Promise.resolve(callWith({ id: 'u1' })).catch((e: unknown) => e);
 		expect(ok.status).toBe(302);
 		const linked = await db
 			.prepare("SELECT user_id FROM oauth_accounts WHERE provider = 'google'")

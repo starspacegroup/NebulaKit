@@ -106,12 +106,45 @@ function createOpaqueState(): string {
 	return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export function oauthStateCookieName(provider: OAuthProvider): string {
-	return `oauth_state_${provider}`;
+/**
+ * Cookie tossing: a signed state cookie alone does not stop a sibling subdomain
+ * from planting a VALID cookie it obtained by starting its own real sign-in.
+ * On https the cookie is therefore `__Host-oauth_state_<provider>` — browsers
+ * refuse that name unless it is Secure, Path=/ and has no Domain, so no other
+ * host can set or overwrite it — and callbacks read ONLY that name on https.
+ * Plain http (local dev) cannot use the prefix and keeps the unprefixed name.
+ */
+export function isSecureOrigin(url: URL): boolean {
+	return url.protocol === 'https:';
 }
 
-export function oauthStateCookiePath(provider: OAuthProvider): string {
-	return `/api/auth/${provider}/callback`;
+export function oauthStateCookieName(provider: OAuthProvider, url: URL): string {
+	return isSecureOrigin(url) ? `__Host-oauth_state_${provider}` : `oauth_state_${provider}`;
+}
+
+export function oauthStateCookiePath(provider: OAuthProvider, url: URL): string {
+	return isSecureOrigin(url) ? '/' : `/api/auth/${provider}/callback`;
+}
+
+/** Read the state cookie under the one name valid for this origin. */
+export function readOAuthStateCookie(
+	provider: OAuthProvider,
+	cookies: { get(name: string): string | undefined },
+	url: URL
+): string | undefined {
+	return cookies.get(oauthStateCookieName(provider, url));
+}
+
+/** Clear the state cookie with the same name/path/secure it was set with. */
+export function clearOAuthStateCookie(
+	provider: OAuthProvider,
+	cookies: { delete(name: string, options: { path: string; secure?: boolean }): void },
+	url: URL
+): void {
+	cookies.delete(oauthStateCookieName(provider, url), {
+		path: oauthStateCookiePath(provider, url),
+		secure: isSecureOrigin(url)
+	});
 }
 
 export async function createOAuthState(
@@ -157,15 +190,12 @@ export async function verifyOAuthState(
 export async function consumeOAuthState(
 	provider: OAuthProvider,
 	state: string | undefined | null,
-	cookies: {
-		get(name: string): string | undefined;
-		delete(name: string, options: { path: string }): void;
-	},
+	cookies: OAuthStateCookies,
+	url: URL,
 	secret?: string | null
 ): Promise<OAuthStatePayload | null> {
-	const cookieName = oauthStateCookieName(provider);
-	const cookie = cookies.get(cookieName);
-	cookies.delete(cookieName, { path: oauthStateCookiePath(provider) });
+	const cookie = readOAuthStateCookie(provider, cookies, url);
+	clearOAuthStateCookie(provider, cookies, url);
 	return verifyOAuthState(provider, state, cookie, secret);
 }
 
@@ -177,7 +207,7 @@ interface StoredOAuthTransaction {
 
 interface OAuthStateCookies {
 	get(name: string): string | undefined;
-	delete(name: string, options: { path: string }): void;
+	delete(name: string, options: { path: string; secure?: boolean }): void;
 }
 
 /**
@@ -270,13 +300,14 @@ export async function verifyOAuthTransaction(
 	provider: OAuthProvider,
 	state: string | undefined | null,
 	cookies: OAuthStateCookies,
+	url: URL,
 	secret?: string | null,
 	boundSessionToken?: string
 ): Promise<OAuthStatePayload | null> {
 	const payload = await verifyOAuthState(
 		provider,
 		state,
-		cookies.get(oauthStateCookieName(provider)),
+		readOAuthStateCookie(provider, cookies, url),
 		secret
 	);
 	if (!payload) return null;
@@ -306,11 +337,16 @@ export async function consumeOAuthTransaction(
 	provider: OAuthProvider,
 	state: string | undefined | null,
 	cookies: OAuthStateCookies,
+	url: URL,
 	secret?: string | null,
 	boundSessionToken?: string
 ): Promise<OAuthStatePayload | null> {
-	const cookieName = oauthStateCookieName(provider);
-	const payload = await verifyOAuthState(provider, state, cookies.get(cookieName), secret);
+	const payload = await verifyOAuthState(
+		provider,
+		state,
+		readOAuthStateCookie(provider, cookies, url),
+		secret
+	);
 	if (!payload) return null;
 
 	const stateId = await hashSessionToken(payload.state);
@@ -326,15 +362,15 @@ export async function consumeOAuthTransaction(
 		)
 		.bind(stateId, provider)
 		.first<StoredOAuthTransaction>();
-	cookies.delete(cookieName, { path: oauthStateCookiePath(provider) });
+	clearOAuthStateCookie(provider, cookies, url);
 
 	return validateTransactionBinding(payload, stored, boundSessionToken);
 }
 
 export const oauthStateCookieOptions = (provider: OAuthProvider, url: URL) => ({
-	path: oauthStateCookiePath(provider),
+	path: oauthStateCookiePath(provider, url),
 	httpOnly: true,
 	sameSite: 'lax' as const,
-	secure: url.protocol === 'https:',
+	secure: isSecureOrigin(url),
 	maxAge: OAUTH_STATE_MAX_AGE_SECONDS
 });

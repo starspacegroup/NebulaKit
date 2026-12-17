@@ -5,6 +5,7 @@ import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { getAuthProviderCredentials } from '$lib/utils/auth-provider-config';
 import {
 	consumeOAuthTransaction,
+	readOAuthStateCookie,
 	verifyOAuthState,
 	verifyOAuthTransaction
 } from '$lib/utils/oauth-state';
@@ -36,7 +37,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const browserState = await verifyOAuthState(
 			'google',
 			state,
-			cookies.get('oauth_state_google'),
+			readOAuthStateCookie('google', cookies, url),
 			platform?.env?.SESSION_SECRET
 		);
 		throw redirect(
@@ -53,6 +54,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		'google',
 		state,
 		cookies,
+		url,
 		platform.env.SESSION_SECRET,
 		currentSessionToken || undefined
 	);
@@ -87,6 +89,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			'google',
 			state,
 			cookies,
+			url,
 			platform.env.SESSION_SECRET,
 			currentSessionToken || undefined
 		);

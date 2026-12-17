@@ -55,7 +55,7 @@ export const GET: RequestHandler = async ({ platform, url, cookies, locals, requ
 		boundSessionToken || undefined,
 		platform?.env?.SESSION_SECRET
 	);
-	cookies.set(oauthStateCookieName('discord'), cookie, oauthStateCookieOptions('discord', url));
+	cookies.set(oauthStateCookieName('discord', url), cookie, oauthStateCookieOptions('discord', url));
 
 	const params = new URLSearchParams({
 		client_id: clientId,

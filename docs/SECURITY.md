@@ -41,7 +41,10 @@ encryption key. Set them with `bunx wrangler pages secret put NAME`; locally put
   `tests/unit/no-forgeable-cookie.test.ts`, `auth-session-server.test.ts`, `logout-security.test.ts`.
 - **OAuth** attempts are one-time rows in `oauth_transactions`; the raw state lives in a signed
   cookie, D1 holds its digest, and the row is consumed after the provider answers. Account linking
-  is bound to the signed-in session. Pinned by `oauth-state-security.test.ts`, `oauth-account.test.ts`,
+  is bound to the signed-in session. On https the cookie is `__Host-oauth_state_<provider>`
+  (Secure, `Path=/`, no Domain) and callbacks read only that name, so a sibling subdomain cannot
+  toss in a valid cookie from its own sign-in; plain http (local dev) keeps `oauth_state_<provider>`.
+  Pinned by `oauth-state-security.test.ts`, `oauth-state-host-prefix.test.ts`, `oauth-account.test.ts`,
   `oauth-finalization.test.ts`.
 - **Owner** is decided by `GITHUB_OWNER_ID` (a number), never by a username that someone else could
   claim later. Pinned by `tests/unit/auth-hook-security.test.ts`.

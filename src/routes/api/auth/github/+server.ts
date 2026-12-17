@@ -55,7 +55,7 @@ export const GET: RequestHandler = async ({ platform, url, cookies, locals, requ
 		boundSessionToken || undefined,
 		platform?.env?.SESSION_SECRET
 	);
-	cookies.set(oauthStateCookieName('github'), cookie, oauthStateCookieOptions('github', url));
+	cookies.set(oauthStateCookieName('github', url), cookie, oauthStateCookieOptions('github', url));
 
 	const params = new URLSearchParams({
 		client_id: clientId,

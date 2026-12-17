@@ -6,6 +6,7 @@ import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { getAuthProviderCredentials } from '$lib/utils/auth-provider-config';
 import {
 	consumeOAuthTransaction,
+	readOAuthStateCookie,
 	verifyOAuthState,
 	verifyOAuthTransaction
 } from '$lib/utils/oauth-state';
@@ -26,7 +27,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const browserState = await verifyOAuthState(
 			'discord',
 			state,
-			cookies.get('oauth_state_discord'),
+			readOAuthStateCookie('discord', cookies, url),
 			platform?.env?.SESSION_SECRET
 		);
 		throw redirect(
@@ -46,6 +47,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		'discord',
 		state,
 		cookies,
+		url,
 		platform.env.SESSION_SECRET,
 		currentSessionToken || undefined
 	);
@@ -83,6 +85,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			'discord',
 			state,
 			cookies,
+			url,
 			platform.env.SESSION_SECRET,
 			currentSessionToken || undefined
 		);

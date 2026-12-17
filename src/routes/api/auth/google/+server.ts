@@ -36,7 +36,7 @@ export const GET: RequestHandler = async ({ platform, url, cookies, locals, requ
 		boundSessionToken || undefined,
 		platform?.env?.SESSION_SECRET
 	);
-	cookies.set(oauthStateCookieName('google'), cookie, oauthStateCookieOptions('google', url));
+	cookies.set(oauthStateCookieName('google', url), cookie, oauthStateCookieOptions('google', url));
 
 	const params = new URLSearchParams({
 		client_id: clientId,
