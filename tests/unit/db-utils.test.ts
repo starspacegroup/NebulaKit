@@ -319,7 +319,7 @@ describe('Database Utilities', () => {
 
 	describe('cleanupExpiredSessions', () => {
 		it('should delete all expired sessions', async () => {
-			const mockRun = vi.fn().mockResolvedValue(undefined);
+			const mockRun = vi.fn().mockResolvedValue({ meta: { changes: 3 } });
 
 			const mockDb = {
 				prepare: vi.fn().mockReturnValue({
@@ -328,7 +328,9 @@ describe('Database Utilities', () => {
 			};
 
 			const { cleanupExpiredSessions } = await import('../../src/lib/utils/db');
-			await cleanupExpiredSessions(mockDb as any);
+			expect(await cleanupExpiredSessions(mockDb as any)).toBe(3);
+			mockRun.mockResolvedValueOnce(undefined);
+			expect(await cleanupExpiredSessions(mockDb as any)).toBe(0);
 
 			expect(mockDb.prepare).toHaveBeenCalledWith(
 				"DELETE FROM sessions WHERE datetime(expires_at) < datetime('now')"

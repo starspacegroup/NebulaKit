@@ -490,7 +490,29 @@ describe('cron and page', () => {
 		const res = await call({ DB: db, CRON_SECRET: 's' }, 'Bearer s');
 		const body = await res.json();
 		expect(body.outcome).toBe('succeeded');
-		expect(body.detail).toEqual({ retentionDays: 365, pruned: 1, prunedSignIns: 0 });
+		expect(body.detail).toEqual({
+			retentionDays: 365,
+			pruned: 1,
+			prunedSignIns: 0,
+			prunedSessions: 0
+		});
+	});
+
+	it('also deletes expired sessions and keeps live ones', async () => {
+		await db.prepare("INSERT INTO users (id, email, name) VALUES ('u1', 'u1@x.test', 'u1')").run();
+		for (const [id, expires] of [
+			['old', '2000-01-01 00:00:00'],
+			['live', '2999-01-01 00:00:00']
+		]) {
+			await db
+				.prepare('INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)')
+				.bind(id, 'u1', expires)
+				.run();
+		}
+		const body = await (await call({ DB: db, CRON_SECRET: 's' }, 'Bearer s')).json();
+		expect(body.detail.prunedSessions).toBe(1);
+		const left = await db.prepare('SELECT id FROM sessions').all<{ id: string }>();
+		expect(left.results.map((r) => r.id)).toEqual(['live']);
 	});
 
 	it('serves the page to owners and superadmins only', async () => {
