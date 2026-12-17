@@ -75,3 +75,15 @@ Typing in a `string` field replaces the history entry; any other change pushes o
 `history: 'push' | 'replace'` on a field).
 
 Example: `/admin/orders`. The status links are `view.href(...)` and the search box writes `q`.
+
+## Polling (`src/lib/utils/polling.ts`)
+
+`usePolling(fetcher, { intervalMs, onChange })` returns `start()`, `stop()`, `refresh()` and
+`state()`. It pauses while the tab is hidden, fetches at once when the tab comes back and the data
+is older than one interval, doubles the wait after each failure (up to `maxIntervalMs`, default
+8 x the interval), keeps the last good data flagged `stale` while it is failing, runs one request
+at a time, and aborts the request in flight on `stop()`. Call `stop()` when the component goes
+away.
+
+Nothing in the template polls forever today. The cart's wait for a paid order
+(`src/lib/shop/order-status.ts`) is a bounded wait of 20 seconds and keeps its own loop.
