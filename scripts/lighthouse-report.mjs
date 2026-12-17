@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-nocheck: plain Node script, imported by tests only for its pure functions
 // Run Lighthouse on the live site's public pages and send the scores to /admin/lighthouse.
 //
 // Why: the page can ask Google's PageSpeed Insights API, whose keyless quota is shared by the whole

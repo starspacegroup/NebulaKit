@@ -1,3 +1,4 @@
+// @ts-nocheck: plain Node script, imported by tests only for its pure functions
 /**
  * The pure parts of the staging scripts (deploy-staging.mjs, env-diff.mjs): reading the two wrangler
  * configs, checking that staging cannot reach production's data, and comparing KV key sets. Nothing

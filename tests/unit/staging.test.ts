@@ -61,7 +61,7 @@ describe('parseWrangler', () => {
 			}
 		]);
 		expect(cfg.kv[0]).toMatchObject({ binding: 'KV', id: 'a'.repeat(32) });
-		expect(cfg.r2[0].bucket_name).toBe('shop-files');
+		expect((cfg.r2[0] as Record<string, string>).bucket_name).toBe('shop-files');
 	});
 	it('copes with an empty file', () => {
 		expect(parseWrangler('')).toEqual({ name: null, outDir: null, d1: [], kv: [], r2: [] });
