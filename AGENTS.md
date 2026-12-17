@@ -127,6 +127,10 @@ the architecture.
   route, a component, or a renderer. The price on the page, in the JSON-LD, in the feed, and in the cart
   must be one number: take it from `priceNow`. `tests/unit/google-markup.test.ts` fails if they
   disagree. See `docs/GOOGLE_LISTINGS.md`.
+- Staging is a second Pages project with its own D1 and KV (`docs/STAGING.md`). Never deploy it with
+  `wrangler pages deploy --config`: Pages ignores it and reads the live `wrangler.toml`. Use
+  `bun run deploy:staging`; `scripts/lib/staging.mjs` refuses any staging config that shares an id with
+  production. `wrangler.staging.toml` holds real ids and stays out of git.
 - Add a dependency only when its security, runtime, bundle, and maintenance costs are justified.
 
 ## Verification

@@ -756,6 +756,21 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Staging</h3>
+					<p>
+						Optional and separate from production: copy <code>wrangler.staging.example.toml</code>
+						to
+						<code>wrangler.staging.toml</code> with staging's own Pages project, D1 database and KV
+						namespace, then <code>bun run db:migrate:staging</code>,
+						<code>bun run db:migrate:staging:list</code> to see what is pending,
+						<code>bun run deploy:staging</code>
+						and <code>bun run env:diff</code>. The scripts refuse to run if staging shares any id
+						with production, deploy from a scratch directory so the live config is never read, and
+						read every name and id from the two config files. See
+						<code>docs/STAGING.md</code>.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Subscribers</h3>
 					<p>
 						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you
