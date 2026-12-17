@@ -33,6 +33,17 @@ export const CANCEL_LIMITS: RequestLimit[] = [
 	{ scope: 'checkout-cancel:10m', max: 20, windowSeconds: 600 }
 ];
 
+/**
+ * Creating an account: 5 in ten minutes and 20 in a day from one address. Each one runs 100,000
+ * rounds of PBKDF2 and writes a user row, so an unmetered form is a free way to spend CPU and fill
+ * the database. Counted before the hash is computed; fails open when D1 cannot count. (Sign-in has
+ * its own failure throttle in login-throttle.ts.)
+ */
+export const SIGNUP_LIMITS: RequestLimit[] = [
+	{ scope: 'signup:10m', max: 5, windowSeconds: 600 },
+	{ scope: 'signup:day', max: 20, windowSeconds: 86_400 }
+];
+
 /** The start (unix seconds) of the fixed window that `nowMs` falls in. */
 export function windowStart(nowMs: number, windowSeconds: number): number {
 	const seconds = Math.floor(nowMs / 1000);

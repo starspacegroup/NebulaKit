@@ -935,7 +935,10 @@ bun run deploy`;
 			<p>
 				You can sign in with email and password, or with GitHub and Discord once those providers are
 				configured. The main routes are <code>/setup</code>, <code>/auth/login</code>,
-				<code>/auth/signup</code>, and <code>/reset</code>.
+				<code>/auth/signup</code>, and <code>/reset</code>. Password sign-in counts failures per
+				address and per email (KV). Sign-up is limited to 5 accounts in ten minutes and 20 a day per
+				address, counted in D1 before the password is hashed, so a script cannot spend your CPU for
+				free.
 			</p>
 			<div class="callout-grid">
 				<div class="callout-card">

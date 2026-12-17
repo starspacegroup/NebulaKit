@@ -148,4 +148,4 @@ stubs Stripe.js.
   `webhooks/stripe/+server.ts`, `src/routes/cart/`.
 - Browser: `src/lib/shop/stripe-js.ts` (lazy loader, appearance), `src/lib/components/CardField.svelte`.
 - Admin: `src/routes/admin/orders/` (read-only list and detail; PII masked by default).
-- Request limits: `src/lib/server/request-limit.ts` (migration 0036).
+- Request limits: `src/lib/server/request-limit.ts` (migration 0036). Also used by `POST /api/auth/signup` (`SIGNUP_LIMITS`, counted before the password hash).
