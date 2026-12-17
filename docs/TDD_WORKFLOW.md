@@ -487,6 +487,29 @@ bun run test:coverage
 bun run test:e2e
 ```
 
+## Proof tiers
+
+How much proof a feature gets depends on what a failure costs. Measured 2026-11-05 on real bugs
+(a blind property-test run found all four bugs Lean had found, at about a quarter of the cost, and
+Dafny proved the shipped TypeScript at about a third of Lean's cost).
+
+1. **Every feature with a rule gets property tests** in the same change: `fast-check` here
+   (`proptest` in Rust, `StreamData` in Elixir). Write the rule as "for all inputs, X holds" and let
+   the library look for the input that breaks it.
+2. **High-stakes cores get a Dafny proof**: auth and permissions, rate limits and lockouts, money,
+   cross-user isolation. Keep the rule in a pure module, write it in `dafny/*.dfy`, compile it to
+   JavaScript with `bun run build:dafny`, and call the compiled code from the TypeScript. The
+   pattern is `dafny/LoginThrottle.dfy` (used by `src/lib/server/login-throttle.ts`), with
+   `dafny/PaymentCore.dfy` for money. Say in the plan that the feature is a proof tier 2 feature.
+3. **Lean is for designs and maths that are not shipped code** (music laws, protocol models). It is
+   rare. Existing Lean proofs stay.
+
+A property test must target the property. A random run over many emails and addresses did not find
+a lockout bug: one address could lock any email out, but only by sending failures for one chosen
+email again and again. The test that found it hammered a single email from many addresses. When a
+rule says "an attacker cannot do X to a victim", generate the attacker and fix the victim; do not
+draw both at random.
+
 ## 📊 Coverage Reports
 
 After running `bun run test:coverage`, open `coverage/index.html` in your browser to see detailed coverage reports.
