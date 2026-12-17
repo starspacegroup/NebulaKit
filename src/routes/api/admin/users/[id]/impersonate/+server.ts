@@ -1,6 +1,6 @@
 import { actorRole, loadTarget, rankOf } from '$lib/server/admin-target';
 import { canImpersonate } from '$lib/access/impersonation';
-import { requireUser } from '$lib/server/auth-guards';
+import { requireAdmin } from '$lib/server/auth-guards';
 import { recordAudit } from '$lib/server/audit';
 import { openImpersonationSession } from '$lib/server/impersonation';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
@@ -16,7 +16,7 @@ import type { RequestHandler } from './$types';
  * is written here, with the real actor, whether or not it is allowed.
  */
 export const POST: RequestHandler = async ({ locals, params, platform, request, cookies, url }) => {
-	const actor = requireUser(locals);
+	const actor = requireAdmin(locals);
 	if (!(request.headers.get('content-type') ?? '').includes('application/json')) {
 		throw error(415, 'Send application/json');
 	}

@@ -7,7 +7,7 @@ import {
 	type AccessGateConfig,
 	type GatedIdentity
 } from '$lib/access/access-gate';
-import { readSiteSetting, writeSiteSetting } from '$lib/server/site-settings';
+import { writeSiteSetting } from '$lib/server/site-settings';
 
 export const ALLOW_SIGNUPS_KEY = 'access_allow_signups';
 export const LOGIN_ALLOWLIST_KEY = 'access_login_allowlist';
@@ -23,14 +23,21 @@ export async function loadAccessConfig(
 	platform: App.Platform | undefined
 ): Promise<AccessGateConfig> {
 	const env = platform?.env;
-	const db = env?.DB;
-	const [storedSignups, storedList] = await Promise.all([
-		env?.ALLOW_SIGNUPS === undefined ? readSiteSetting(db, ALLOW_SIGNUPS_KEY) : null,
-		env?.LOGIN_ALLOWLIST === undefined ? readSiteSetting(db, LOGIN_ALLOWLIST_KEY) : null
-	]);
+	const stored = new Map<string, string>();
+	// One read for both keys, and none at all when the environment pins both.
+	if (env?.DB && (env.ALLOW_SIGNUPS === undefined || env.LOGIN_ALLOWLIST === undefined)) {
+		try {
+			const rows = await env.DB.prepare('SELECT key, value FROM site_settings WHERE key IN (?, ?)')
+				.bind(ALLOW_SIGNUPS_KEY, LOGIN_ALLOWLIST_KEY)
+				.all<{ key: string; value: string }>();
+			for (const row of rows.results ?? []) stored.set(row.key, row.value);
+		} catch {
+			// An unreadable table reads as open.
+		}
+	}
 	return {
-		allowSignups: parseAllowSignups(env?.ALLOW_SIGNUPS ?? storedSignups),
-		loginAllowlist: parseAllowlist(env?.LOGIN_ALLOWLIST ?? storedList)
+		allowSignups: parseAllowSignups(env?.ALLOW_SIGNUPS ?? stored.get(ALLOW_SIGNUPS_KEY)),
+		loginAllowlist: parseAllowlist(env?.LOGIN_ALLOWLIST ?? stored.get(LOGIN_ALLOWLIST_KEY))
 	};
 }
 
@@ -49,6 +56,8 @@ export async function assertSignupAllowed(
 	platform: App.Platform | undefined,
 	identity: GatedIdentity
 ): Promise<void> {
+	// The owner passes both gates, so spare the read.
+	if (identity.isOwner) return;
 	const config = await loadAccessConfig(platform);
 	if (!canSignUp(config, identity)) throw error(403, 'Account creation is closed.');
 }
@@ -58,6 +67,8 @@ export async function assertSignInAllowed(
 	platform: App.Platform | undefined,
 	identity: GatedIdentity
 ): Promise<void> {
+	// The owner passes both gates, so spare the read.
+	if (identity.isOwner) return;
 	const config = await loadAccessConfig(platform);
 	if (!canSignIn(config, identity)) throw error(403, 'Sign-in is restricted to approved accounts.');
 }
@@ -67,6 +78,8 @@ export async function redirectUnlessSignupAllowed(
 	platform: App.Platform | undefined,
 	identity: GatedIdentity
 ): Promise<void> {
+	// The owner passes both gates, so spare the read.
+	if (identity.isOwner) return;
 	const config = await loadAccessConfig(platform);
 	if (!canSignUp(config, identity)) throw redirect(302, '/auth/login?error=signups_closed');
 }
@@ -75,6 +88,8 @@ export async function redirectUnlessSignInAllowed(
 	platform: App.Platform | undefined,
 	identity: GatedIdentity
 ): Promise<void> {
+	// The owner passes both gates, so spare the read.
+	if (identity.isOwner) return;
 	const config = await loadAccessConfig(platform);
 	if (!canSignIn(config, identity)) throw redirect(302, '/auth/login?error=login_restricted');
 }

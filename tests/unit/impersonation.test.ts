@@ -223,7 +223,7 @@ describe('start and stop', () => {
 		await expect(call(start, { user: null, id: 'bob' })).rejects.toMatchObject({ status: 401 });
 		await expect(call(start, { user: adm, id: 'nobody' })).rejects.toMatchObject({ status: 404 });
 		const rows = await audits();
-		expect(rows.length).toBeGreaterThanOrEqual(6);
+		expect(rows.length).toBeGreaterThanOrEqual(5);
 		expect(rows.every((r: any) => r.action === 'user.impersonate_denied')).toBe(true);
 		const a = await call(start, { user: sa, id: 'adm' });
 		expect(a.status).toBe(200);
