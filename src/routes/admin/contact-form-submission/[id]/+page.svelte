@@ -49,6 +49,15 @@
 			<button type="submit" class="resolve-btn">Mark as Resolved</button>
 		</form>
 	{/if}
+	{#if data.submission.isSpam}
+		<form method="POST" action="?/notspam">
+			<button type="submit" class="resolve-btn">Not spam</button>
+		</form>
+	{:else}
+		<form method="POST" action="?/spam">
+			<button type="submit" class="resolve-btn">Mark as spam</button>
+		</form>
+	{/if}
 </div>
 
 <style>

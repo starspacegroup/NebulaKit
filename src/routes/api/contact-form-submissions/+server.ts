@@ -7,6 +7,7 @@ import {
 	countContactFormSubmissions
 } from '$lib/services/contact';
 import { validateContactInput } from '$lib/utils/contact-validation';
+import { sendContactNotice } from '$lib/server/contact-emails';
 import { getTurnstileConfig, verifyTurnstile } from '$lib/server/turnstile';
 import { isPiiRevealed, maskName, maskEmail, PII_REVEAL_COOKIE } from '$lib/server/pii-mask';
 
@@ -71,5 +72,6 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	}
 
 	const submission = await createContactFormSubmission(db, result.value);
+	void sendContactNotice(platform, submission);
 	return json({ submission }, { status: 201 });
 };

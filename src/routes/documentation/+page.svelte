@@ -49,6 +49,7 @@
 				{ id: 'roles-permissions', label: 'Roles and permissions' },
 				{ id: 'access-gate', label: 'Sign-up and sign-in access' },
 				{ id: 'early-access', label: 'Early-access waitlist' },
+				{ id: 'contact-messages', label: 'Contact messages' },
 				{ id: 'secrets-at-rest', label: 'Secrets at rest' },
 				{ id: 'admin-analytics', label: 'Admin analytics' },
 				{ id: 'admin-time-zone', label: 'Time zone' },
@@ -1100,6 +1101,18 @@ bun run deploy`;
 					>/api/early-access?format=csv</code
 				>) is only served to someone who may reveal PII and has reveal switched on. Details:
 				<code>docs/EARLY_ACCESS.md</code>.
+			</p>
+		</section>
+
+		<section id="contact-messages" class="docs-section">
+			<h2>Contact Messages</h2>
+			<p>
+				Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that
+				address (once only, through the email log; the visitor is in Reply-To). Without it nothing
+				is sent. On <code>/admin/contact-form-submissions</code> an admin with the contact area can
+				mark a message as spam: it is resolved, hidden from the inbox, listed under <em>Spam</em>,
+				and can be restored. Both actions are in the audit log. Details:
+				<code>docs/CONTACT_MESSAGES.md</code>.
 			</p>
 		</section>
 

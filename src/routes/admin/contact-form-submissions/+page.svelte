@@ -25,6 +25,14 @@
 	>
 		{data.unresolvedOnly ? '← Show all' : 'Unresolved only'}
 	</a>
+	<a
+		class="filter-link"
+		href={data.spamOnly
+			? '/admin/contact-form-submissions'
+			: '/admin/contact-form-submissions?spam=1'}
+	>
+		{data.spamOnly ? '← Inbox' : 'Spam'}
+	</a>
 </div>
 
 <p class="count">{data.total} submission{data.total === 1 ? '' : 's'}</p>

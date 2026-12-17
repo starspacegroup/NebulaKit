@@ -63,6 +63,8 @@ declare global {
 				ENCRYPTION_KEY?: string;
 				/** Retired key(s), comma separated, still accepted for decryption during rotation. */
 				ENCRYPTION_KEY_PREVIOUS?: string;
+				/** Where a new contact message is emailed. Unset = no email. */
+				CONTACT_NOTIFY_EMAIL?: string;
 				DEV_AUTH_BYPASS?: string;
 				/** Shared bearer secret for /api/cron/* scheduler endpoints. */
 				CRON_SECRET?: string;

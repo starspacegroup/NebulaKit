@@ -396,6 +396,18 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		targetType: 'page',
 		summary: 'Created a page'
 	},
+	'ACTION /admin/contact-form-submission/[id]?/spam': {
+		action: 'contact.spam',
+		targetType: 'contact_submission',
+		summary: 'Marked a contact message as spam',
+		param: 'id'
+	},
+	'ACTION /admin/contact-form-submission/[id]?/notspam': {
+		action: 'contact.not_spam',
+		targetType: 'contact_submission',
+		summary: 'Marked a contact message as not spam',
+		param: 'id'
+	},
 	'ACTION /admin/contact-form-submission/[id]?/resolve': {
 		action: 'contact.resolve',
 		targetType: 'contact_submission',

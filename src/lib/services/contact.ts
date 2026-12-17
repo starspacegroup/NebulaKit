@@ -19,6 +19,7 @@ interface ContactFormSubmissionRow {
 	email: string;
 	message: string;
 	is_resolved: number;
+	is_spam?: number;
 	created_at: string;
 }
 
@@ -35,6 +36,7 @@ function rowToSubmission(row: ContactFormSubmissionRow): ContactFormSubmission {
 		email: row.email,
 		message: row.message,
 		isResolved: row.is_resolved === 1,
+		isSpam: row.is_spam === 1,
 		createdAt: row.created_at
 	};
 }
@@ -86,6 +88,14 @@ export interface ListSubmissionsOptions {
 	limit?: number;
 	offset?: number;
 	unresolvedOnly?: boolean;
+	/** Only spam. By default spam is hidden. */
+	spamOnly?: boolean;
+}
+
+function whereClause(options: { unresolvedOnly?: boolean; spamOnly?: boolean }): string {
+	const parts = [options.spamOnly ? 'is_spam = 1' : 'is_spam = 0'];
+	if (options.unresolvedOnly) parts.push('is_resolved = 0');
+	return `WHERE ${parts.join(' AND ')}`;
 }
 
 /** List submissions newest-first, optionally only the unresolved ones. */
@@ -93,8 +103,8 @@ export async function listContactFormSubmissions(
 	db: D1Database,
 	options: ListSubmissionsOptions = {}
 ): Promise<ContactFormSubmission[]> {
-	const { limit = 50, offset = 0, unresolvedOnly = false } = options;
-	const where = unresolvedOnly ? 'WHERE is_resolved = 0' : '';
+	const { limit = 50, offset = 0 } = options;
+	const where = whereClause(options);
 	const result = await db
 		.prepare(
 			`SELECT * FROM contact_form_submissions ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`
@@ -107,9 +117,9 @@ export async function listContactFormSubmissions(
 /** Count submissions, optionally only the unresolved ones. */
 export async function countContactFormSubmissions(
 	db: D1Database,
-	options: { unresolvedOnly?: boolean } = {}
+	options: { unresolvedOnly?: boolean; spamOnly?: boolean } = {}
 ): Promise<number> {
-	const where = options.unresolvedOnly ? 'WHERE is_resolved = 0' : '';
+	const where = whereClause(options);
 	const row = await db
 		.prepare(`SELECT COUNT(*) as count FROM contact_form_submissions ${where}`)
 		.first<{ count: number }>();
@@ -132,6 +142,22 @@ export async function getContactFormSubmission(
 export async function resolveContactFormSubmission(db: D1Database, id: string): Promise<void> {
 	await db
 		.prepare('UPDATE contact_form_submissions SET is_resolved = 1 WHERE id = ?')
+		.bind(id)
+		.run();
+}
+
+/** Mark a submission as spam (also resolves it), or take the mark back. */
+export async function setContactFormSubmissionSpam(
+	db: D1Database,
+	id: string,
+	spam: boolean
+): Promise<void> {
+	await db
+		.prepare(
+			spam
+				? 'UPDATE contact_form_submissions SET is_spam = 1, is_resolved = 1 WHERE id = ?'
+				: 'UPDATE contact_form_submissions SET is_spam = 0 WHERE id = ?'
+		)
 		.bind(id)
 		.run();
 }
