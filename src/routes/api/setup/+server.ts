@@ -1,4 +1,5 @@
 import { requireOwner } from '$lib/server/auth-guards';
+import { timingSafeEqualStrings } from '$lib/server/timing-safe';
 import { authConfigSpec, sealRecordSecret } from '$lib/server/secret-store';
 import { error, isHttpError, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -53,7 +54,9 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 		const setupSecret = platform.env.SETUP_SECRET;
 		if (!setupSecret) throw error(503, 'SETUP_SECRET is not configured');
-		if (request.headers.get('authorization') !== `Bearer ${setupSecret}`) {
+		if (
+			!timingSafeEqualStrings(request.headers.get('authorization') ?? '', `Bearer ${setupSecret}`)
+		) {
 			throw error(401, 'Invalid setup credentials');
 		}
 

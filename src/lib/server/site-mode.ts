@@ -21,7 +21,10 @@ export type SiteMode = 'off' | 'coming-soon';
  *
  * - sign-in and setup, so an owner cannot lock themselves out;
  * - webhooks and cron, which are machine callers that must never see a page;
- * - health, robots, favicons and the build assets the sign-in page needs.
+ * - health, robots, favicons and the build assets the sign-in page needs;
+ * - the legal pages: OAuth providers review an app by fetching
+ *   its privacy and terms URLs anonymously, and a holding page there fails it.
+ *   The sitemap stays gated: it would list every page the gate is hiding.
  */
 export const GATE_ALLOWLIST: readonly string[] = [
 	'/setup',
@@ -36,7 +39,9 @@ export const GATE_ALLOWLIST: readonly string[] = [
 	'/favicon.svg',
 	'/favicon-light.svg',
 	'/favicon-dark.svg',
-	'/site.webmanifest'
+	'/site.webmanifest',
+	'/privacy',
+	'/terms'
 ];
 
 export function isReachableWhileGated(pathname: string): boolean {

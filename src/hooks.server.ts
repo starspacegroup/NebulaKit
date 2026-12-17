@@ -306,7 +306,9 @@ export const agentDiscoveryHandler: Handle = async ({ event, resolve }) => {
 
 	if (!isConvertibleHtml(response)) return response;
 
-	response.headers.set('Link', buildLinkHeader());
+	// append, never set: SvelteKit already sends its own `Link` modulepreload
+	// hints, and replacing them costs every page its early asset loading.
+	response.headers.append('Link', buildLinkHeader());
 	response.headers.set('Vary', 'Accept');
 
 	if (!prefersMarkdown(event.request.headers.get('accept'))) return response;
