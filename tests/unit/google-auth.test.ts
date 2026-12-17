@@ -14,6 +14,7 @@ import {
 	isAuthProvider
 } from '../../src/lib/utils/auth-provider-config';
 import { createOAuthTransaction } from '../../src/lib/utils/oauth-state';
+import { createSession } from '../../src/lib/utils/db';
 import { GET as begin } from '../../src/routes/api/auth/google/+server';
 import { GET as callback } from '../../src/routes/api/auth/google/callback/+server';
 
@@ -298,5 +299,75 @@ describe('GET /api/auth/google/callback', () => {
 		await expect(run(s.state, s.cookies)).rejects.toMatchObject({
 			location: '/auth/login?error=oauth_failed'
 		});
+	});
+
+	it('says oauth_failed, not invalid_state, when the database is gone but the browser state is real', async () => {
+		const { state, cookies } = await start();
+		await expect(run(state, cookies, { env: { SESSION_SECRET: SECRET } })).rejects.toMatchObject({
+			location: '/auth/login?error=oauth_failed'
+		});
+	});
+
+	it('refuses a token answer with no access token, and a failed profile fetch', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(JSON.stringify({})))
+		);
+		let s = await start();
+		await expect(run(s.state, s.cookies)).rejects.toMatchObject({
+			location: '/auth/login?error=no_access_token'
+		});
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (input: unknown) =>
+				String(input).includes('oauth2.googleapis.com')
+					? new Response(JSON.stringify({ access_token: 'at' }))
+					: new Response('no', { status: 500 })
+			)
+		);
+		s = await start();
+		await expect(run(s.state, s.cookies)).rejects.toMatchObject({
+			location: '/auth/login?error=user_fetch_failed'
+		});
+		expect(await users()).toEqual([]);
+	});
+
+	it('refuses a link callback unless the signed-in user is the one who started it', async () => {
+		google(PROFILE);
+		await db
+			.prepare("INSERT INTO users (id, email, name) VALUES ('u1', 'u1@example.com', 'U1')")
+			.run();
+		const session = await createSession(db, 'u1');
+		const cookies = jar({ session: session.token });
+		const { state, cookie } = await createOAuthTransaction(
+			db,
+			'google',
+			'link',
+			'u1',
+			session.token,
+			SECRET
+		);
+		cookies.set('oauth_state_google', cookie);
+		const callWith = (user: object | undefined) =>
+			callback({
+				url: new URL(`https://x.example/api/auth/google/callback?code=c&state=${state}`),
+				cookies,
+				platform: env(),
+				locals: { user },
+				request: new Request('https://x.example/')
+			} as never);
+		await expect(callWith({ id: 'someone-else' })).rejects.toMatchObject({
+			location: '/auth/login?error=invalid_state'
+		});
+		await expect(callWith(undefined)).rejects.toMatchObject({
+			location: '/auth/login?error=invalid_state'
+		});
+		// The right user links the Google identity to their own account.
+		const ok: any = await callWith({ id: 'u1' }).catch((e) => e);
+		expect(ok.status).toBe(302);
+		const linked = await db
+			.prepare("SELECT user_id FROM oauth_accounts WHERE provider = 'google'")
+			.first<any>();
+		expect(linked?.user_id).toBe('u1');
 	});
 });
