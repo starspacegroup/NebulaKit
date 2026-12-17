@@ -242,8 +242,13 @@ export async function getProduct(db: D1Database, idOrSlug: string): Promise<Prod
 	return row ? toProduct(row) : null;
 }
 
-export async function createProduct(db: D1Database, input: ProductInput): Promise<Product> {
-	const id = crypto.randomUUID();
+export async function createProduct(
+	db: D1Database,
+	input: ProductInput,
+	/** Only a restore passes one: it puts a deleted product back under its old id. */
+	existingId?: string
+): Promise<Product> {
+	const id = existingId ?? crypto.randomUUID();
 	const columns: [string, unknown][] = [
 		['id', id],
 		['slug', input.slug],

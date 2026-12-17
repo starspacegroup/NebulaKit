@@ -19,6 +19,12 @@ import {
 	updateContentItem
 } from '$lib/services/cms';
 import { requirePermission } from '$lib/server/auth-guards';
+import {
+	contentSnapshot,
+	deleteContentItemWithHistory,
+	recordContentUpdate
+} from '$lib/server/content-history';
+import { revisionsEnabled } from '$lib/server/revisions';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -80,6 +86,8 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 		if (existing.contentTypeId !== contentType.id) {
 			throw error(404, 'Content item not found');
 		}
+		const history = await revisionsEnabled(db);
+		const before = history ? await contentSnapshot(db, existing) : null;
 		const body = await request.json();
 		const fields = body.fields
 			? sanitizeRichtextFields(body.fields, contentType.fields)
@@ -107,6 +115,7 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 		if (!item) {
 			throw error(404, 'Content item not found');
 		}
+		if (before) await recordContentUpdate(db, before, existing, item, user.id);
 
 		// First time live: it had no date, or its date was still ahead before this save.
 		const wasLive = Boolean(existing.publishedAt) && dateHasArrived(existing.publishedAt);
@@ -126,7 +135,7 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request, u
 };
 
 export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
-	requirePermission(locals, 'cms');
+	const user = requirePermission(locals, 'cms');
 
 	const db = platform?.env?.DB;
 	if (!db) {
@@ -142,7 +151,16 @@ export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
 		if (!existing || existing.contentTypeId !== contentType.id) {
 			throw error(404, 'Content item not found');
 		}
-		const deleted = await deleteContentItem(db, params.id);
+		const deleted = (await revisionsEnabled(db))
+			? (
+					await deleteContentItemWithHistory(
+						db,
+						existing,
+						() => deleteContentItem(db, params.id),
+						user.id
+					)
+				).deleted
+			: await deleteContentItem(db, params.id);
 		if (!deleted) {
 			throw error(404, 'Content item not found');
 		}

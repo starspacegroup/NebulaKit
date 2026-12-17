@@ -692,6 +692,21 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>History and Recently deleted</h3>
+					<p>
+						Off by default. The owner turns it on at <code>/admin/trash</code> (site setting
+						<code>revisions_enabled</code>, table from <code>0060_revisions.sql</code>). From then
+						on every save of a product, CMS item or redirect delete keeps a snapshot, a deleted
+						record can be put back from <code>/admin/trash</code> under its old id, and the content
+						editor shows a History list with Put back at
+						<code>/api/cms/[type]/[id]/revisions</code>. Restore needs the same permission as the
+						edit (<code>shop</code>, <code>cms</code> or <code>pages</code>), re-sanitizes rich
+						text, and keeps the publish locks. At most 100 versions are kept per record, and the
+						daily
+						<code>prune-audit</code> job drops anything older than 90 days.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Redirects</h3>
 					<p>
 						Admins manage old-to-new addresses at <code>/admin/redirects</code> (migration
