@@ -720,6 +720,17 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Fetching a user-supplied URL</h3>
+					<p>
+						Never call a bare <code>fetch(url)</code> on an address a person wrote. Use
+						<code>safeFetch</code> from <code>src/lib/server/ssrf.ts</code>: it refuses private,
+						loopback, link-local and metadata addresses (including decimal, hex, octal and
+						IPv4-mapped spellings), re-checks every redirect, and always has a timeout. Pass
+						<code>resolve: dohResolve()</code> to also refuse a public name that points at a private
+						address. See <code>docs/SSRF.md</code>.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Security contact</h3>
 					<p>
 						<code>/.well-known/security.txt</code> (RFC 9116) tells researchers where to send a
