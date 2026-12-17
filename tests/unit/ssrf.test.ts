@@ -225,7 +225,7 @@ describe('safeFetch', () => {
 		new Response(null, { status, headers: { location: to } });
 
 	it('returns a normal response and never lets fetch follow redirects itself', async () => {
-		const f = vi.fn(async () => new Response('hi'));
+		const f = vi.fn(async (_u: unknown, _i?: RequestInit) => new Response('hi'));
 		const res = await safeFetch('https://example.com/', {}, { fetchImpl: f as never });
 		expect(await res.text()).toBe('hi');
 		const init = f.mock.calls[0][1] as RequestInit;

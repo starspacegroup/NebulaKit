@@ -20,7 +20,7 @@ function db() {
 }
 
 async function redirectUri(
-	start: typeof githubStart,
+	start: (e: never) => unknown,
 	provider: 'github' | 'discord',
 	proto?: string
 ) {
