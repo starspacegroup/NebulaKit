@@ -37,7 +37,8 @@
 				{ id: 'shop-pages-api', label: 'Shop, pages and API' },
 				{ id: 'google-listings', label: 'Google Listings' },
 				{ id: 'auctions', label: 'Auctions' },
-				{ id: 'ai-workflow', label: 'Working with AI' }
+				{ id: 'ai-workflow', label: 'Working with AI' },
+				{ id: 'client-helpers', label: 'Client helpers and offline' }
 			]
 		},
 		{
@@ -997,6 +998,48 @@ bun run deploy`;
 			<p>
 				If you are using an AI coding agent, keep requests concrete: mention the page or failing
 				test, state the desired behavior, and ask for the smallest validating change that solves it.
+			</p>
+		</section>
+
+		<section id="client-helpers" class="docs-section">
+			<h2>Client Helpers and Offline</h2>
+			<p>
+				Small tested helpers for browser state, in <code>src/lib/utils/</code>. None changes a page
+				until the page uses it. Details are in <code>docs/CLIENT_HELPERS.md</code>.
+			</p>
+			<ul>
+				<li>
+					<code>persisted.ts</code>: a versioned localStorage store with debounced save, flush on
+					page hide, per-field validation, migrations, and a safe fallback for a corrupt store.
+				</li>
+				<li><code>history.ts</code>: undo and redo with batched checkpoints.</li>
+				<li>
+					<code>form-guard.ts</code> and <code>form-draft.ts</code>: one submit at a time, a plain
+					failure notice that keeps what was typed, a dialog before a destructive action, and draft
+					autosave. Used on <code>/admin/redirects</code> and <code>/admin/settings/pricing</code>.
+				</li>
+				<li>
+					<code>url-state.ts</code>: the address as the one source of truth for filters and page, so
+					Back works. Used on <code>/admin/orders</code>.
+				</li>
+				<li>
+					<code>polling.ts</code>: polling that pauses in a hidden tab, backs off on errors, and
+					keeps stale data while failing.
+				</li>
+				<li>
+					<code>image-prep.ts</code>: strips GPS and camera data from photos before upload (the CMS
+					image field has a checkbox, on by default), makes thumbnails, and lists the file types
+					that open inline.
+				</li>
+			</ul>
+			<h3 id="offline-mode">Offline mode (off by default)</h3>
+			<p>
+				Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the service
+				worker in <code>src/service-worker.ts</code>. It precaches the build, serves pages network
+				first, and shows <code>/offline.html</code> when there is no network. It never caches
+				<code>/admin</code>, <code>/api</code>, <code>/auth</code>, <code>/setup</code>,
+				<code>/cart</code>, or private responses. Setting the flag back to false removes the worker
+				and its caches on the next visit. See <code>docs/OFFLINE.md</code>.
 			</p>
 		</section>
 
