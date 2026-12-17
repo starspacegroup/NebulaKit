@@ -15,6 +15,8 @@
 		Popover,
 		Select,
 		Sheet,
+		ShortcutHelp,
+		createShortcuts,
 		TextInput,
 		Tooltip,
 		toast
@@ -31,6 +33,22 @@
 	let sheetOpen = false;
 	let drawerOpen = false;
 	let sheetSide: 'left' | 'right' | 'top' | 'bottom' = 'right';
+
+	// ShortcutHelp
+	let helpOpen = false;
+	const demoKeys = createShortcuts();
+	demoKeys.set([
+		{
+			id: 'palette',
+			keys: 'Mod+K',
+			label: 'Open the command palette',
+			group: 'General',
+			run: () => {}
+		},
+		{ id: 'help', keys: '?', label: 'Show keyboard shortcuts', group: 'General', run: () => {} },
+		{ id: 'home', keys: 'g h', label: 'Go to Home', group: 'Go to', run: () => {} },
+		{ id: 'docs', keys: 'g d', label: 'Go to Documentation', group: 'Go to', run: () => {} }
+	]);
 
 	// AlertDialog
 	let alertOpen = false;
@@ -155,6 +173,11 @@
 		on:confirm={() => toast.danger('Project deleted (not really)')}
 		on:cancel={() => toast.info('Kept')}
 	/>
+</CatalogItem>
+
+<CatalogItem id="shortcut-help">
+	<Button variant="secondary" on:click={() => (helpOpen = true)}>Show shortcuts</Button>
+	<ShortcutHelp bind:open={helpOpen} groups={demoKeys.list()} />
 </CatalogItem>
 
 <CatalogItem id="dialog-host">

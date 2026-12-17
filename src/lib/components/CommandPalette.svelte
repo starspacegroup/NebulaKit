@@ -13,6 +13,7 @@
 		type ThemePreference
 	} from '$lib/stores/theme';
 	import { onDestroy, tick } from 'svelte';
+	import { pushLayer, closeTopLayer } from '$lib/ui/shortcuts';
 
 	interface CMSCommand {
 		id: string;
@@ -21,12 +22,24 @@
 		href: string;
 	}
 
+	/** A command a page or app adds: a `href` to go to, or an `action` to run. */
+	interface CustomCommand {
+		id: string;
+		label: string;
+		description?: string;
+		icon?: string;
+		href?: string;
+		action?: () => void;
+		badge?: string;
+	}
+
 	interface $$Props {
 		show?: boolean;
 		hasAIProviders?: boolean;
 		isAuthenticated?: boolean;
 		canAccessAdmin?: boolean;
 		cmsCommands?: CMSCommand[];
+		customCommands?: CustomCommand[];
 	}
 
 	export let show = false;
@@ -34,6 +47,8 @@
 	export let isAuthenticated = false;
 	export let canAccessAdmin = false;
 	export let cmsCommands: CMSCommand[] = [];
+	/** Extra commands from the host page or app, listed after the built-in ones. */
+	export let customCommands: CustomCommand[] = [];
 
 	let searchInput: HTMLInputElement;
 	let commandsContainer: HTMLDivElement;
@@ -51,7 +66,22 @@
 	systemTheme.subscribe((value) => (currentSystemTheme = value));
 	resolvedTheme.subscribe((value) => (currentResolvedTheme = value));
 
+	// While open, the palette is a layer Escape can close (see $lib/ui/shortcuts.ts).
+	let removeLayer: (() => void) | null = null;
+	$: if (browser) {
+		if (show && !removeLayer) {
+			removeLayer = pushLayer(() => {
+				endPreview();
+				closeCommandPalette();
+			});
+		} else if (!show && removeLayer) {
+			removeLayer();
+			removeLayer = null;
+		}
+	}
+
 	onDestroy(() => {
+		removeLayer?.();
 		if (browser) {
 			document.body.style.overflow = '';
 		}
@@ -137,6 +167,15 @@
 			description: command.description,
 			action: () => goto(command.href),
 			icon: '📝'
+		})),
+		...customCommands.map((command) => ({
+			id: command.id,
+			label: command.label,
+			description: command.description ?? '',
+			action: () =>
+				command.action ? command.action() : command.href ? goto(command.href) : undefined,
+			icon: command.icon ?? '⚡',
+			badge: command.badge
 		})),
 		...(isAuthenticated
 			? [
@@ -297,8 +336,12 @@
 				sendToAIChat();
 			}
 		} else if (e.key === 'Escape') {
+			// A native modal dialog on top owns this Escape.
+			if (document.querySelector('dialog[open]') !== null) return;
 			e.preventDefault();
-			closeCommandPalette();
+			endPreview();
+			// One layer per press: the newest open layer (this palette, normally).
+			if (!closeTopLayer()) closeCommandPalette();
 		}
 	}
 

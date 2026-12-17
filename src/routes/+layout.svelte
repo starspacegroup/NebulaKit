@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { DialogHost, Toaster } from '$lib/ui';
+	import { DialogHost, ShortcutHelp, Toaster } from '$lib/ui';
+	import { createShortcuts, type ShortcutRow } from '$lib/ui/shortcuts';
+	import { appShortcuts } from '$lib/app-shortcuts';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
@@ -28,7 +30,7 @@
 	$: commandPaletteProps = {
 		hasAIProviders: data.hasAIProviders,
 		isAuthenticated: Boolean(data.user),
-		canAccessAdmin: Boolean(data.user?.isAdmin || data.user?.isOwner || data.user?.isSuperAdmin),
+		canAccessAdmin,
 		cmsCommands: data.cmsPaletteItems
 	} as Record<string, unknown>;
 
@@ -45,6 +47,30 @@
 			document.documentElement.setAttribute('data-theme', theme);
 			syncThemeColor();
 		});
+	}
+
+	let shortcuts: ReturnType<typeof createShortcuts> | null = null;
+	let helpOpen = false;
+	let helpGroups: { group: string; items: ShortcutRow[] }[] = [];
+
+	function syncShortcuts() {
+		if (!shortcuts) return;
+		shortcuts.set(
+			appShortcuts({
+				togglePalette: toggleCommandPalette,
+				openHelp: () => (helpOpen = true),
+				go: (path) => goto(path),
+				canAccessAdmin,
+				dialogOpen: () => document.querySelector('dialog[open]') !== null
+			})
+		);
+		helpGroups = shortcuts.list();
+	}
+
+	$: canAccessAdmin = Boolean(data.user?.isAdmin || data.user?.isOwner || data.user?.isSuperAdmin);
+	$: if (shortcuts) {
+		canAccessAdmin;
+		syncShortcuts();
 	}
 
 	onMount(() => {
@@ -73,16 +99,11 @@
 			setTheme: (theme) => themePreference.set(theme)
 		});
 
-		// Listen for keyboard shortcuts (Cmd/Ctrl + K, Cmd/Ctrl + Shift + P)
+		// One shortcut table (src/lib/app-shortcuts.ts): Ctrl/Cmd+K, ?, g-chords, Escape layers.
+		shortcuts = createShortcuts();
+		syncShortcuts();
 		const handleKeydown = (e: KeyboardEvent) => {
-			const isModifierPressed = e.metaKey || e.ctrlKey;
-			const key = e.key.toLowerCase();
-			const isPaletteShortcut = isModifierPressed && (key === 'k' || (e.shiftKey && key === 'p'));
-
-			if (isPaletteShortcut) {
-				e.preventDefault();
-				toggleCommandPalette();
-			}
+			shortcuts?.handle(e);
 		};
 
 		window.addEventListener('keydown', handleKeydown);
@@ -133,6 +154,9 @@
 
 	<!-- confirmDialog() / promptDialog() / alertDialog() from $lib/ui render here. -->
 	<DialogHost />
+
+	<!-- The "?" dialog: lists the table in src/lib/app-shortcuts.ts. -->
+	<ShortcutHelp bind:open={helpOpen} groups={helpGroups} />
 
 	<!-- Optional GA4 tag; renders nothing unless an owner connected one. -->
 	<GoogleAnalytics measurementId={data.gaMeasurementId ?? null} />

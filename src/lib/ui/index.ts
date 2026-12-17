@@ -56,6 +56,7 @@ export { default as ScrollArea } from './ScrollArea.svelte';
 export { default as Select } from './Select.svelte';
 export { default as Separator } from './Separator.svelte';
 export { default as Sheet } from './Sheet.svelte';
+export { default as ShortcutHelp } from './ShortcutHelp.svelte';
 export { default as Sidebar } from './Sidebar.svelte';
 export { default as Skeleton } from './Skeleton.svelte';
 export { default as Slider } from './Slider.svelte';
@@ -88,3 +89,11 @@ export * from './overlay-logic';
 export * from './form-logic';
 export * from './layout-logic';
 export * from './data-logic';
+export {
+	closeTopLayer,
+	createShortcuts,
+	detectMac,
+	formatKeys,
+	pushLayer,
+	type Shortcut
+} from './shortcuts';

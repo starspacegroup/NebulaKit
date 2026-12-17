@@ -410,6 +410,13 @@ bun run deploy`;
 					phone, tap the search icon in the navbar or choose "Search &amp; commands" in the menu.
 				</li>
 				<li>
+					Press <kbd>?</kbd> for the list of keyboard shortcuts. <kbd>g</kbd> then <kbd>h</kbd>,
+					<kbd>d</kbd>, <kbd>c</kbd> or <kbd>m</kbd> jumps to Home, Documentation, Components or
+					Modules (<kbd>a</kbd> for Admin); <kbd>Esc</kbd> closes one open layer at a time. Every
+					shortcut lives in one table, <code>src/lib/app-shortcuts.ts</code>. The first Tab on any
+					page reveals a "Skip to main content" link.
+				</li>
+				<li>
 					Use <code>/chat</code> for AI interactions, <code>/profile</code> for account settings,
 					and <code>/admin</code> for operator tasks.
 				</li>

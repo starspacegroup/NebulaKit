@@ -462,6 +462,27 @@ toast.success('Deleted', { action: { label: 'Undo', onClick: restore } });`
 />`
 	},
 	{
+		id: 'shortcut-help',
+		name: 'ShortcutHelp',
+		group: 'Overlays',
+		summary:
+			'The "?" dialog: every keyboard shortcut in your table, grouped and written for the platform (⌘ on a Mac, Ctrl elsewhere). Feeds from createShortcuts().',
+		code:
+			ui('ShortcutHelp, createShortcuts, pushLayer, closeTopLayer') +
+			`const keys = createShortcuts();            // Mod = ⌘ on a Mac, Ctrl elsewhere
+keys.set([
+  { id: 'palette', keys: 'Mod+K', label: 'Open the palette', allowInInput: true, run: openPalette },
+  { id: 'help', keys: '?', label: 'Show shortcuts', run: () => (helpOpen = true) },
+  { id: 'home', keys: 'g h', label: 'Go home', group: 'Go to', run: () => goto('/') } // chord
+]);
+window.addEventListener('keydown', (e) => keys.handle(e)); // matches event.code; ignores typing and IME
+
+<ShortcutHelp bind:open={helpOpen} groups={keys.list()} />
+
+// Escape closes one layer at a time:
+const release = pushLayer(() => (menuOpen = false)); // call release() when it closes`
+	},
+	{
 		id: 'dialog-host',
 		name: 'DialogHost',
 		group: 'Overlays',
