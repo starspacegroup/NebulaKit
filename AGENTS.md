@@ -147,3 +147,17 @@ verify the behavior and fix the tested contract. A fix in shared history (Guides
 sortalizer) needs a separate audit.
 
 _Add a rule only for a verified failure mode that is not obvious._
+
+## Routing And Downstream Rules
+
+- A link to a server route (a `+server.ts` redirect, an OAuth start, a file download) carries
+  `data-sveltekit-reload`. After hydration the client router matches a plain link against the
+  `[contentType]/[slug]` catch-all, fetches its `__data.json`, gets a 404, and shows Not Found while
+  the server route never runs. A `<form>` post and `window.location.assign()` are not affected. A
+  link under `/api/` does not reach the catch-all, but add the attribute to any other path.
+  Found in Arizona (commit `b44d5b0`, the "Continue with Discord" link).
+- A downstream app keeps its own code in named folders (for example `src/lib/server/<app>/` and
+  `src/routes/admin/<app>/`) and numbers its migrations from `1000`. Template migrations count up
+  from `0001`, so a template release can never take a number the app already used. Do not edit the
+  template's other files for the app; change them in the template and merge. AmmouraKit does this:
+  see its `AGENTS.md` and `docs/KIT_BUGS.md`.
