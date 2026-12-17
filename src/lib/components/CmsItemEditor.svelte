@@ -446,7 +446,7 @@
 
 			<div class="save-actions">
 				<a href={listUrl} class="btn btn-secondary btn-full">Cancel</a>
-				<button class="btn btn-primary btn-full" on:click={handleSave} disabled={isLoading}>
+				<button class="btn btn-primary btn-full" on:click={() => handleSave()} disabled={isLoading}>
 					{isLoading ? 'Saving…' : isEdit ? 'Save Changes' : 'Create'}
 				</button>
 			</div>
