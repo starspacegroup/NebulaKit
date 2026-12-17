@@ -73,11 +73,11 @@
 		}
 	}
 
-	function isSimulatedProvider(provider: 'github' | 'discord') {
-		return Boolean(data.simulatedProviders?.[provider]);
+	function isSimulatedProvider(provider: 'github' | 'discord' | 'google') {
+		return Boolean((data.simulatedProviders as Record<string, boolean> | undefined)?.[provider]);
 	}
 
-	function buildProviderAuthPath(provider: 'github' | 'discord') {
+	function buildProviderAuthPath(provider: 'github' | 'discord' | 'google') {
 		if (!isSimulatedProvider(provider)) {
 			return `/api/auth/${provider}`;
 		}
@@ -86,7 +86,7 @@
 		return `/api/auth/${provider}?${params.toString()}`;
 	}
 
-	function handleSSOLogin(provider: 'github' | 'discord') {
+	function handleSSOLogin(provider: 'github' | 'discord' | 'google') {
 		window.location.assign(buildProviderAuthPath(provider));
 	}
 </script>

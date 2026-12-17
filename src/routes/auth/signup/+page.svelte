@@ -79,7 +79,7 @@
 		}
 	}
 
-	function handleSSOSignup(provider: 'github' | 'discord') {
+	function handleSSOSignup(provider: 'github' | 'discord' | 'google') {
 		isLoading = true;
 
 		if (provider === 'github') {

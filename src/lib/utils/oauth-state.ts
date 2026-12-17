@@ -86,7 +86,7 @@ export async function verifySignedValue<T>(
 	}
 }
 
-export type OAuthProvider = 'github' | 'discord';
+export type OAuthProvider = 'github' | 'discord' | 'google';
 export type OAuthIntent = 'login' | 'link';
 
 export interface OAuthStatePayload {

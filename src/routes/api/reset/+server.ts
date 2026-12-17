@@ -29,6 +29,7 @@ export const POST: RequestHandler = async ({ platform, cookies, locals }) => {
 		const keysToDelete = [
 			'auth_config:github',
 			'auth_config:discord',
+			'auth_config:google',
 			'github_owner_id',
 			'github_owner_username',
 			'admin_first_login_completed'

@@ -135,7 +135,10 @@ beforeEach(async () => {
 	await addUser('bob', 'user');
 });
 
-function call(fn: typeof start, opts: { user: any; id?: string; token?: string; json?: boolean }) {
+function call(
+	fn: (event: never) => Response | Promise<Response>,
+	opts: { user: any; id?: string; token?: string; json?: boolean }
+) {
 	const cookies = { get: () => opts.token, delete: vi.fn(), set: vi.fn() };
 	const request = new Request('http://x/', {
 		method: 'POST',

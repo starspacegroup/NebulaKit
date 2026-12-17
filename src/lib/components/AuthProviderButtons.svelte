@@ -1,22 +1,27 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 
-	export let configuredProviders: { github?: boolean; discord?: boolean } = {};
-	export let simulatedProviders: { github?: boolean; discord?: boolean } = {};
+	export let configuredProviders: { github?: boolean; discord?: boolean; google?: boolean } = {};
+	export let simulatedProviders: { github?: boolean; discord?: boolean; google?: boolean } = {};
 	export let disabled = false;
 	export let actionLabel = 'Continue';
 
-	const dispatch = createEventDispatcher<{ select: { provider: 'github' | 'discord' } }>();
+	const dispatch = createEventDispatcher<{
+		select: { provider: 'github' | 'discord' | 'google' };
+	}>();
 
 	$: githubConfigured = configuredProviders.github ?? false;
 	$: discordConfigured = configuredProviders.discord ?? false;
+	$: googleConfigured = configuredProviders.google ?? false;
 	$: githubSimulated = simulatedProviders.github ?? false;
 	$: discordSimulated = simulatedProviders.discord ?? false;
+	$: googleSimulated = simulatedProviders.google ?? false;
 	$: githubAvailable = githubConfigured || githubSimulated;
 	$: discordAvailable = discordConfigured || discordSimulated;
-	$: hasAnyProvider = githubAvailable || discordAvailable;
+	$: googleAvailable = googleConfigured || googleSimulated;
+	$: hasAnyProvider = githubAvailable || discordAvailable || googleAvailable;
 
-	function selectProvider(provider: 'github' | 'discord') {
+	function selectProvider(provider: 'github' | 'discord' | 'google') {
 		dispatch('select', { provider });
 	}
 </script>
@@ -54,6 +59,24 @@
 			</svg>
 			{actionLabel} with Discord
 			{#if discordSimulated}
+				<span class="pretend-pill overlay">PRETEND</span>
+			{/if}
+		</button>
+	{/if}
+	{#if googleAvailable}
+		<button
+			class="sso-button"
+			class:simulated={googleSimulated}
+			on:click={() => selectProvider('google')}
+			{disabled}
+		>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<path
+					d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.08 1.08-2.77 2.25-5.71 2.25-4.53 0-8.07-3.65-8.07-8.18s3.54-8.18 8.07-8.18c2.44 0 4.29.96 5.6 2.2l2.31-2.31C18.78 1.17 16.1 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.26-1.17 8.36-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05z"
+				/>
+			</svg>
+			{actionLabel} with Google
+			{#if googleSimulated}
 				<span class="pretend-pill overlay">PRETEND</span>
 			{/if}
 		</button>

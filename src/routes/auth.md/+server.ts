@@ -71,7 +71,7 @@ Sign-in routes:
 
 - \`POST ${origin}/api/auth/login\` — \`{ "email", "password" }\`. Returns \`200\`
   with a \`Set-Cookie\`, \`400\` if fields are missing, \`401\` on bad credentials.${signupLine}
-- \`GET ${origin}/api/auth/github\`, \`GET ${origin}/api/auth/discord\` — begin an
+- \`GET ${origin}/api/auth/github\`, \`/api/auth/discord\`, \`/api/auth/google\` — begin an
   OAuth sign-in **with that provider as the identity source**. These are not
   endpoints this site issues tokens from.
 - \`POST ${origin}/api/auth/logout\` — clear the session.

@@ -14,7 +14,7 @@ interface FinalizeOAuthLoginOptions {
 	/** The callback request, for opt-in sign-in tracking only. */
 	request?: Request;
 	/** Which provider signed the person in, for opt-in sign-in tracking only. */
-	method?: 'github' | 'discord';
+	method?: 'github' | 'discord' | 'google';
 	userId: string;
 	currentSessionToken?: string;
 	linkedProvider?: OAuthProvider;

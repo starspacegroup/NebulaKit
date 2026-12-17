@@ -54,6 +54,9 @@ declare global {
 				GITHUB_OWNER_ID?: string;
 				DISCORD_CLIENT_ID?: string;
 				DISCORD_CLIENT_SECRET?: string;
+				/** Optional Google sign-in. Or set it in the Auth Keys admin (sealed in KV). */
+				GOOGLE_CLIENT_ID?: string;
+				GOOGLE_CLIENT_SECRET?: string;
 				/** "false" closes account creation. Unset = open. Overrides the admin setting. */
 				ALLOW_SIGNUPS?: string;
 				/** Comma separated emails allowed to sign in (plus the owner). Unset = everyone. */
