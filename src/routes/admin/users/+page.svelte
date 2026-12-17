@@ -796,7 +796,7 @@
 
 	.empty-state {
 		text-align: center;
-		padding: var(--spacing-xxl) var(--spacing-lg);
+		padding: var(--spacing-2xl) var(--spacing-lg);
 		color: var(--color-text-secondary);
 	}
 

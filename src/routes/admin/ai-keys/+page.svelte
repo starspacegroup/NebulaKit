@@ -932,7 +932,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: var(--spacing-4xl);
+		padding: var(--spacing-2xl);
 		text-align: center;
 		color: var(--color-text-secondary);
 	}
