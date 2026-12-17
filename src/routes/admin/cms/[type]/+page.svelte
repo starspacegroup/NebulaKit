@@ -10,6 +10,8 @@
 	import { formatDate as formatZonedDate, NO_DATE } from '$lib/utils/timezone';
 	import { isScheduledItem } from '$lib/cms/schedule';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
+	import { draggable, dropzone, type DropDetail } from '$lib/actions/draggable';
+	import { moveId } from '$lib/cms/order';
 	import { browser } from '$app/environment';
 	import { replaceState } from '$app/navigation';
 	import type { PageData } from './$types';
@@ -31,6 +33,33 @@
 	// yet, or a filter excluded everything. Saying "no items yet" for the second
 	// case tells the user their content is gone, which it isn't.
 	$: isFiltered = Boolean(searchQuery.trim() || statusFilter);
+
+	// Manual order: a type opts in with settings.defaultSort = 'sort_order'. Rows are then draggable
+	// (and movable from the keyboard) and the new order is saved as soon as one is dropped.
+	$: manualOrder = contentType.settings?.defaultSort === 'sort_order';
+	let orderError = '';
+
+	async function handleDrop(detail: DropDetail) {
+		const before = items;
+		const ids = moveId(
+			items.map((i) => i.id),
+			detail.id,
+			detail.toIndex
+		);
+		items = ids.map((id) => before.find((i) => i.id === id));
+		orderError = '';
+		try {
+			const res = await fetch(`/api/cms/${contentType.slug}/reorder`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ itemIds: ids })
+			});
+			if (!res.ok) throw new Error(String(res.status));
+		} catch {
+			items = before;
+			orderError = 'The new order could not be saved. It was put back.';
+		}
+	}
 
 	// Delete confirmation
 	let showDeleteConfirm = false;
@@ -261,6 +290,8 @@
 		<span class="items-count">{totalItems} item{totalItems !== 1 ? 's' : ''}</span>
 	</div>
 
+	{#if orderError}<p class="order-error" role="alert">{orderError}</p>{/if}
+
 	<!-- Items Table -->
 	{#if items.length === 0}
 		<div class="empty-state">
@@ -299,6 +330,7 @@
 			<table class="items-table">
 				<thead>
 					<tr>
+						{#if manualOrder}<th class="th-move"><span class="sr-only">Move</span></th>{/if}
 						<th>Title</th>
 						<th>Status</th>
 						<th>Created</th>
@@ -306,9 +338,30 @@
 						<th class="th-actions">Actions</th>
 					</tr>
 				</thead>
-				<tbody>
-					{#each items as item}
-						<tr>
+				<tbody use:dropzone={{ group: 'items', board: `cms-${contentType.slug}` }}>
+					{#each items as item (item.id)}
+						<tr
+							use:draggable={{
+								id: item.id,
+								group: 'items',
+								board: `cms-${contentType.slug}`,
+								label: item.title,
+								disabled: !manualOrder,
+								onDrop: handleDrop
+							}}
+						>
+							{#if manualOrder}
+								<td class="td-move">
+									<button
+										type="button"
+										class="move-handle"
+										data-drag-handle
+										aria-label="Move {item.title}"
+									>
+										⋮⋮
+									</button>
+								</td>
+							{/if}
 							<td class="td-title">
 								<span class="item-title">{item.title}</span>
 								<span class="item-slug">
@@ -639,6 +692,25 @@
 
 	.td-title {
 		max-width: 300px;
+	}
+
+	.th-move,
+	.td-move {
+		width: 1%;
+	}
+
+	.move-handle {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		border: 0;
+		background: transparent;
+		color: var(--color-text-secondary);
+		cursor: grab;
+		touch-action: none;
+	}
+
+	.order-error {
+		color: var(--color-error);
 	}
 
 	.item-title {

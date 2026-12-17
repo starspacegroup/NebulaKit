@@ -502,6 +502,8 @@ describe('CMS API - Content Items', () => {
 				created_at: '2024-01-01',
 				updated_at: '2024-01-01'
 			});
+			// PUT: the revisions setting (off)
+			mockDB.first.mockResolvedValueOnce(null);
 			// updateContentItem: get existing
 			mockDB.first.mockResolvedValueOnce({
 				id: 'ci-1',

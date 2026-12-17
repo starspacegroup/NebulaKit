@@ -709,6 +709,18 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Manual order for CMS items</h3>
+					<p>
+						Give a content type <code>defaultSort: 'sort_order'</code> and
+						<code>defaultSortDirection: 'asc'</code> in its settings (migration
+						<code>0062_content_items_sort_order.sql</code>) and its items are listed in a hand-set
+						order, with drag handles in <code>/admin/cms/&lt;type&gt;</code> (the keyboard works
+						too). The order is saved by <code>POST /api/cms/&lt;type&gt;/reorder</code> with
+						<code>itemIds</code> in the new order; items you did not move keep their places, and new items
+						go to the end. Other types are unchanged.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Subscribers</h3>
 					<p>
 						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you
