@@ -6,6 +6,7 @@
   (onMount) — during SSR the component renders an empty shell.
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { embedManifest, getEmbedDefinition } from '$lib/cms/embeds/manifest';
 	import {
 		buildFormModel,
@@ -426,7 +427,7 @@
 				bind:this={linkInputEl}
 				aria-label="Link URL"
 				on:keydown={(e) => {
-					if (e.key === 'Enter') {
+					if (e.key === 'Enter' && !isImeComposing(e)) {
 						e.preventDefault();
 						applyLink();
 					}

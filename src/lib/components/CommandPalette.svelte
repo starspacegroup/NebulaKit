@@ -1,6 +1,7 @@
 <svelte:options accessors={true} />
 
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { site } from '$lib/site.config';
@@ -288,7 +289,7 @@
 				filteredCommands[selectedIndex].onPreview?.();
 			}
 			scrollSelectedIntoView();
-		} else if (e.key === 'Enter') {
+		} else if (e.key === 'Enter' && !isImeComposing(e)) {
 			e.preventDefault();
 			if (filteredCommands.length > 0) {
 				executeCommand(filteredCommands[selectedIndex]);

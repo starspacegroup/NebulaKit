@@ -6,6 +6,7 @@
   (/admin/cms/[type]/new and /admin/cms/[type]/[id]).
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { formatDate as formatZonedDate, NO_DATE } from '$lib/utils/timezone';
 	import { isScheduledItem } from '$lib/cms/schedule';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
@@ -224,7 +225,7 @@
 					type="text"
 					bind:value={newTagName}
 					placeholder="New tag name..."
-					on:keydown={(e) => e.key === 'Enter' && createTag()}
+					on:keydown={(e) => e.key === 'Enter' && !isImeComposing(e) && createTag()}
 				/>
 				<button class="btn btn-primary btn-sm" on:click={createTag}>Add</button>
 			</div>

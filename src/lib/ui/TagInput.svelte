@@ -7,6 +7,7 @@
 	Bind `tags`.
 -->
 <script lang="ts">
+	import { isImeComposing } from './ime';
 	import { createEventDispatcher } from 'svelte';
 	import Field from './Field.svelte';
 	import { addTags } from './form-logic';
@@ -53,6 +54,7 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
+		if (isImeComposing(event)) return;
 		if (event.key === 'Enter' || event.key === ',') {
 			event.preventDefault();
 			commit();

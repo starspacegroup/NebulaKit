@@ -100,3 +100,9 @@ toast.dismiss(id);
    `catalog.test.ts` fails until the entry exists.
 5. Mention it in `/documentation` and `FEATURES.md` in the same change
    (AGENTS.md §7).
+
+## IME composition and Enter
+
+Any handler that acts on Enter (submit, pick, add a tag) starts with `if (isImeComposing(event)) return;`
+from `$lib/ui/ime`. While an input method is composing, Enter confirms the candidate text and must
+do nothing else. `src/lib/ui/ime.test.ts` fails when a file reads `key === 'Enter'` without the guard.

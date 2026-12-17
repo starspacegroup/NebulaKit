@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { chatHistoryStore, currentMessages, type MessageCost } from '$lib/stores/chatHistory';
 	import { calculateCost, formatCost, getModelDisplayName } from '$lib/utils/cost';
 	import { onDestroy, onMount } from 'svelte';
@@ -221,6 +222,7 @@
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
+		if (isImeComposing(e)) return;
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
 			sendMessage();

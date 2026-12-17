@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	export let value: { text: string; done: boolean }[] = [];
 
 	let newTaskText = '';
@@ -24,6 +25,7 @@
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
+		if (isImeComposing(e)) return;
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			addTask();

@@ -6,6 +6,7 @@
 	limit is close, so typing is not narrated.
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { createEventDispatcher, onMount } from 'svelte';
 	import { uid } from '$lib/ui/logic';
 	import { nearLimit, validateComment } from '../comment-logic';
@@ -47,6 +48,7 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
+		if (isImeComposing(event)) return;
 		if (event.key === 'Escape' && cancelable) {
 			event.preventDefault();
 			dispatch('cancel');
