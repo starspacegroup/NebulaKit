@@ -217,8 +217,8 @@
 		align-items: center;
 		gap: var(--spacing-xs);
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-sm);
 		font-size: 0.8125rem;

@@ -48,7 +48,7 @@
 					<th>Name</th>
 					<th>Email</th>
 					<th>Status</th>
-					<th></th>
+					<th><span class="sr-only">Actions</span></th>
 				</tr>
 			</thead>
 			<tbody>

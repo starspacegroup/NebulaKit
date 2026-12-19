@@ -57,7 +57,7 @@ for (const route of ['/modules', '/components']) {
 			await page.evaluate(() => {
 				document.querySelectorAll('details.disclosure').forEach((d) => d.setAttribute('open', ''));
 			});
-			const regions = page.locator('details.disclosure pre[role="region"]');
+			const regions = page.locator('details.disclosure pre[role="group"]');
 			const count = await regions.count();
 			let scrolling = 0;
 			for (let i = 0; i < count; i++) {

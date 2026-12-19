@@ -713,9 +713,9 @@
 	}
 
 	.window-link.active {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		border-color: var(--color-primary);
-		color: var(--color-background);
+		color: var(--color-on-solid);
 	}
 
 	/* Tiles */

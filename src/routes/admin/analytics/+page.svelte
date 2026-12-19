@@ -516,7 +516,7 @@
 	}
 
 	.toggle-btn.active {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	.toggle-slider {
@@ -647,9 +647,9 @@
 	}
 
 	.btn.primary {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		border-color: var(--color-primary);
-		color: var(--color-background);
+		color: var(--color-on-solid);
 	}
 
 	.btn.danger {

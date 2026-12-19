@@ -239,6 +239,9 @@ function instructions(): HTMLElement {
 	return ensureBodyElement('data-drag-instructions', (el) => {
 		el.id = INSTRUCTIONS_ID;
 		el.className = 'sr-only';
+		// Read through aria-describedby, which still works on a hidden node; hidden also keeps it
+		// out of the page's landmarks (axe `region`).
+		el.hidden = true;
 		el.textContent = dragMessages.instructions;
 	});
 }

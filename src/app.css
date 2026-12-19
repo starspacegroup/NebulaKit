@@ -14,9 +14,9 @@
 	/* Darkened from #dc3545/#28a745 so they clear 4.5:1 as TEXT on --color-surface
 	   (#f8f9fa), not just on white — the old green was 2.97:1. White still clears
 	   4.5:1 on top of them, so badge and button backgrounds are unaffected. */
-	--color-error: #c92a35;
+	--color-error: #b8222d;
 	--color-danger: #dc2626; /* destructive accents (callouts, delete affordances); 4.8:1 on white */
-	--color-success: #1a7f37;
+	--color-success: #176f30;
 	--color-warning: #ffc107;
 	--color-on-warning: #1f2328; /* text on a warning-coloured fill: 10:1 */
 	--color-warning-text: #8a5a00; /* amber as TEXT on a light ground: 5.9:1 on white (the fill colour is 1.6:1) */
@@ -96,8 +96,8 @@
 
 /* Dark theme */
 [data-theme='dark'] {
-	--color-primary: #3b82f6;
-	--color-primary-hover: #2563eb;
+	--color-primary: #6aa9fb;
+	--color-primary-hover: #93c5fd;
 	--color-secondary: #8b5cf6;
 	--color-secondary-hover: #7c3aed;
 	--color-background: #0a0a0a;
@@ -106,7 +106,7 @@
 	--color-text: #f8f9fa;
 	--color-text-secondary: #adb5bd;
 	--color-border: #3a3a3a;
-	--color-error: #ef4444;
+	--color-error: #f87171;
 	--color-danger: #ef4444; /* destructive accents; 5.26:1 on the dark background */
 	--color-success: #10b981;
 	--color-warning: #f59e0b;
@@ -170,6 +170,12 @@ body {
 }
 
 /* Mobile-first responsive typography */
+h1,
+h2,
+h3 {
+	overflow-wrap: anywhere; /* a long word wraps instead of scrolling the page sideways (1.4.10) */
+}
+
 h1 {
 	font-size: 2.75rem;
 	font-weight: 700;
@@ -216,6 +222,23 @@ a:hover {
 	color: var(--color-primary-hover);
 }
 
+/* WCAG 1.4.1: a link inside a block of text is not told apart by colour alone. */
+p a:not(.btn),
+.hint a,
+.foot a,
+.error a,
+.warning a,
+.notice a,
+.info a {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+/* WCAG 2.4.11: a focused control is never hidden under the sticky header. */
+html {
+	scroll-padding-top: var(--scroll-offset, 5rem);
+}
+
 /* Buttons */
 button {
 	font-family: inherit;
@@ -234,7 +257,7 @@ button {
 
 /* Selection */
 ::selection {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	color: white;
 }
 
@@ -400,7 +423,7 @@ input[type='radio'] {
 
 input[type='checkbox']:checked,
 input[type='radio']:checked {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border-color: var(--color-primary);
 }
 
@@ -422,7 +445,7 @@ input[type='range']::-webkit-slider-track {
 input[type='range']::-webkit-slider-thumb {
 	-webkit-appearance: none;
 	appearance: none;
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border: 2px solid var(--color-background);
 	border-radius: 50%;
 	height: 1.25rem;
@@ -438,7 +461,7 @@ input[type='range']::-moz-range-track {
 }
 
 input[type='range']::-moz-range-thumb {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border: 2px solid var(--color-background);
 	border-radius: 50%;
 	height: 1.25rem;
@@ -462,13 +485,13 @@ progress::-webkit-progress-bar {
 }
 
 progress::-webkit-progress-value {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border-radius: var(--radius-md);
 	transition: width var(--transition-base);
 }
 
 progress::-moz-progress-bar {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border-radius: var(--radius-md);
 }
 
@@ -682,7 +705,7 @@ mark {
 	top: -2px;
 	height: 3px;
 	border-radius: var(--radius-sm);
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	box-shadow: 0 0 8px var(--color-primary);
 }
 
@@ -703,5 +726,35 @@ mark {
 @media (prefers-reduced-motion: reduce) {
 	.drag-ghost {
 		transform: none;
+	}
+}
+
+/* WCAG 2.3.3 and the user's own setting: with reduced motion asked for, nothing
+   animates, slides or scrolls smoothly. One global rule, so a new animation is
+   covered without remembering to add its own query. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		animation-delay: 0s !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Windows High Contrast / forced colours: keep a visible edge on controls and the focus ring
+   in a system colour, since background colours are removed. */
+@media (forced-colors: active) {
+	:focus-visible {
+		outline: 2px solid Highlight;
+	}
+	button,
+	input,
+	select,
+	textarea {
+		border: 1px solid ButtonText;
 	}
 }

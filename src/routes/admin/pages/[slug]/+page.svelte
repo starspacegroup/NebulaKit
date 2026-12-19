@@ -82,6 +82,8 @@
 
 <svelte:head><title>Edit {title}</title></svelte:head>
 
+<h1 class="sr-only">Edit page: {title}</h1>
+
 <section class="page-editor">
 	<header>
 		<label>Title <input bind:value={title} maxlength="200" /></label>

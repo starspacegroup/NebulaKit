@@ -52,10 +52,10 @@ describe('CodeBlock highlighting', () => {
 
 	it('names the scrolling region by label, then file name, then language', () => {
 		const a = render(CodeBlock, { props: { code: 'x', label: 'Button code', filename: 'f.ts' } });
-		expect(screen.getByRole('region', { name: 'Button code' }).getAttribute('tabindex')).toBe('0');
+		expect(screen.getByRole('group', { name: 'Button code' }).getAttribute('tabindex')).toBe('0');
 		a.unmount();
 		render(CodeBlock, { props: { code: 'x', language: 'sh' } });
-		expect(screen.getByRole('region', { name: 'sh' })).toBeTruthy();
+		expect(screen.getByRole('group', { name: 'sh' })).toBeTruthy();
 	});
 });
 
@@ -85,7 +85,7 @@ describe('CodeDisclosure', () => {
 		const details = container.querySelector('details')!;
 		expect(details.open).toBe(false);
 		expect(details.querySelector('summary')?.textContent?.trim()).toBe('Code');
-		expect(screen.getByRole('region', { name: 'Thing code' }).textContent).toBe('<Thing />');
+		expect(screen.getByRole('group', { name: 'Thing code' }).textContent).toBe('<Thing />');
 		details.open = true;
 		expect(details.open).toBe(true);
 	});

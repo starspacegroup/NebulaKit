@@ -100,6 +100,52 @@ for (const [themeName, themeColors] of Object.entries(themes)) {
 		);
 	}
 
+	// Colours the pages really put on each other, found by axe (docs/ACCESSIBILITY.md): text and
+	// links on a hovered or active row, the semantic text colours, and white on a solid fill.
+	const raw = Object.fromEntries(
+		[
+			...css
+				.match(
+					themeName === 'light'
+						? /:root\s*\{([\s\S]*?)\n\}/
+						: /\[data-theme=['"]dark['"]\]\s*\{([\s\S]*?)\n\}/
+				)[1]
+				.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)
+		].map((m) => [m[1], m[2]])
+	);
+	const rootVars = Object.fromEntries(
+		[
+			...css
+				.match(/:root\s*\{([\s\S]*?)\n\}/)[1]
+				.matchAll(/--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)
+		].map((m) => [m[1], m[2]])
+	);
+	const tok = (name) => raw[name] ?? rootVars[name];
+	let extraFailures = 0;
+	for (const [fg, bg] of [
+		['color-primary', 'color-surface-hover'],
+		['color-text', 'color-surface-hover'],
+		['color-text-secondary', 'color-surface-hover'],
+		['color-success', 'color-background'],
+		['color-error', 'color-background'],
+		['color-warning-text', 'color-background'],
+		['color-warning-text', 'color-surface'],
+		['color-on-solid', 'color-primary-solid'],
+		['color-on-solid', 'color-primary-solid-hover'],
+		['color-on-solid', 'color-danger-solid'],
+		['color-on-solid', 'color-danger-solid-hover']
+	]) {
+		if (!tok(fg) || !tok(bg)) continue;
+		const ratio = getContrastRatio(tok(fg), tok(bg));
+		const passes = ratio >= 4.5;
+		if (!passes) extraFailures++;
+		const color = passes ? '\x1b[32m' : '\x1b[31m';
+		console.log(
+			`  ${color}${passes ? '✓ PASS' : '✗ FAIL'}\x1b[0m ${(fg.replace('color-', '') + ' on ' + bg.replace('color-', '')).padEnd(34)} ${ratio.toFixed(2)}:1`
+		);
+	}
+	codeFailures += extraFailures;
+
 	if (result.isValid && codeFailures === 0) {
 		console.log(`\n  ✅ ${themeName} theme passes WCAG AA standards`);
 	} else {

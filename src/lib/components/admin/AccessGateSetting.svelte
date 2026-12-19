@@ -129,8 +129,8 @@
 		padding: 0 var(--spacing-md);
 		border: 1px solid transparent;
 		border-radius: var(--radius-md);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		font: inherit;
 		font-weight: 500;
 		cursor: pointer;

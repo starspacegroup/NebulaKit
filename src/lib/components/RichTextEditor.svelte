@@ -16,7 +16,13 @@
 	} from '$lib/cms/embeds/props-schema';
 	import { SvelteEmbed } from '$lib/cms/richtext-embed-extension';
 	import { PreservedBlock } from '$lib/cms/richtext-preserved-block-extension';
-	import { extractImageFiles, uploadImage } from '$lib/cms/richtext-utils';
+	import {
+		altTextProblem,
+		altTextValue,
+		extractImageFiles,
+		uploadImage
+	} from '$lib/cms/richtext-utils';
+	import { promptDialog } from '$lib/ui';
 	import { Editor } from '@tiptap/core';
 	import Image from '@tiptap/extension-image';
 	import Link from '@tiptap/extension-link';
@@ -26,6 +32,8 @@
 
 	export let value = '';
 	export let placeholder = 'Write something…';
+	/** The accessible name of the editing area. */
+	export let label = 'Content';
 	/** Show the Svelte-embed toolbar button (on for CMS content) */
 	export let allowEmbeds = true;
 
@@ -123,7 +131,23 @@
 		for (const file of files) {
 			const result = await uploadImage(file);
 			if (result.ok) {
-				editor.chain().focus().setImage({ src: result.url, alt: file.name }).run();
+				// WCAG 1.1.1: no picture goes in without a description (or a "decorative" mark).
+				const answer = await promptDialog({
+					title: 'Describe this image',
+					description:
+						'Screen readers read this aloud in place of the picture. Type "decorative" if the image adds nothing.',
+					label: 'Alt text',
+					validate: altTextProblem
+				});
+				if (answer === null) {
+					uploadError = 'The image was not added: it needs alt text.';
+					continue;
+				}
+				editor
+					.chain()
+					.focus()
+					.setImage({ src: result.url, alt: altTextValue(answer) })
+					.run();
 			} else {
 				uploadError = result.error;
 			}
@@ -171,6 +195,8 @@
 				SvelteEmbed.configure({ onEditProps: openPropsEditor })
 			],
 			content: value || '',
+			// The editable node needs a name (WCAG 4.1.2) and says it takes several lines.
+			editorProps: { attributes: { 'aria-label': label, 'aria-multiline': 'true' } },
 			onUpdate: ({ editor: e }) => {
 				internalUpdate = true;
 				value = e.getHTML();
@@ -259,7 +285,7 @@
 				class="rte-btn"
 				class:rte-active={active('heading', { level: 2 })}
 				title="Heading 2"
-				aria-label="Heading 2"
+				aria-label="H2, heading level 2"
 				disabled={sourceMode}
 				on:click={() => cmd((c) => c.toggleHeading({ level: 2 }))}>H2</button
 			>
@@ -268,7 +294,7 @@
 				class="rte-btn"
 				class:rte-active={active('heading', { level: 3 })}
 				title="Heading 3"
-				aria-label="Heading 3"
+				aria-label="H3, heading level 3"
 				disabled={sourceMode}
 				on:click={() => cmd((c) => c.toggleHeading({ level: 3 }))}>H3</button
 			>
@@ -337,7 +363,7 @@
 				class="rte-btn"
 				class:rte-active={active('orderedList')}
 				title="Numbered list"
-				aria-label="Numbered list"
+				aria-label="1. Numbered list"
 				disabled={sourceMode}
 				on:click={() => cmd((c) => c.toggleOrderedList())}>1.</button
 			>
@@ -620,12 +646,12 @@
 	}
 
 	.rte-active {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		color: var(--color-on-solid);
 	}
 
 	.rte-active:hover:not(:disabled) {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		color: var(--color-on-solid);
 	}
 

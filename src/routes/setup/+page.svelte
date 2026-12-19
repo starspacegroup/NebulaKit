@@ -131,6 +131,8 @@
 	}
 </script>
 
+<svelte:head><title>Set up</title></svelte:head>
+
 <div class="setup-container">
 	<div class="setup-card">
 		<h1>Initial Setup</h1>
@@ -474,6 +476,7 @@
 		border-radius: var(--radius-sm);
 		font-family: monospace;
 		font-size: 0.9em;
+		overflow-wrap: anywhere; /* a long callback URL wraps (WCAG 1.4.10) */
 	}
 
 	.success-message {
@@ -559,8 +562,8 @@
 
 	.save-button {
 		padding: var(--spacing-md) var(--spacing-lg);
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
 		font-size: 1rem;
@@ -570,7 +573,7 @@
 	}
 
 	.save-button:hover:not(:disabled) {
-		background-color: var(--color-primary-hover);
+		background-color: var(--color-primary-solid-hover);
 	}
 
 	.save-button:disabled {

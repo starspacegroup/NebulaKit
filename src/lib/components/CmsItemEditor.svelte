@@ -263,6 +263,7 @@
 								<RichTextEditor
 									bind:value={formFields[field.name]}
 									placeholder={field.placeholder || 'Write your content…'}
+									label={field.label}
 								/>
 							{:else if field.type === 'boolean'}
 								<label class="checkbox-label">
@@ -358,7 +359,7 @@
 				<div class="card">
 					<h2 class="card-title">Status</h2>
 					<div class="form-group">
-						<select id="form-status" bind:value={formStatus}>
+						<select id="form-status" aria-label="Status" bind:value={formStatus}>
 							<option value="draft">Draft</option>
 							<option value="published">Published</option>
 							<option value="archived">Archived</option>
@@ -679,8 +680,8 @@
 	}
 
 	.tag-toggle.selected {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -726,8 +727,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover:not(:disabled) {

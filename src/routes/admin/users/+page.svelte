@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
 	import { alertDialog, confirmDialog } from '$lib/ui';
 	import type { PageData } from './$types';
@@ -296,6 +297,8 @@
 	}
 </script>
 
+<svelte:head><title>Users | Admin</title></svelte:head>
+
 <div class="users-page">
 	<header class="page-header">
 		<h1>User Management</h1>
@@ -557,20 +560,8 @@
 </div>
 
 {#if accessUser}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeAccess}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal"
-			on:click|stopPropagation
-			on:keydown={(e) => e.key === 'Escape' && closeAccess()}
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="access-title"
-			tabindex="-1"
-		>
+	<div class="modal-overlay" use:modal={{ onClose: closeAccess }}>
+		<div class="modal" aria-labelledby="access-title">
 			<div class="modal-header">
 				<h2 id="access-title">Access for {accessUser.name || accessUser.email}</h2>
 				<button aria-label="Close" class="btn-close" on:click={closeAccess}>
@@ -638,12 +629,8 @@
 {/if}
 
 {#if showInviteModal}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeInviteModal}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div class="modal" on:click|stopPropagation role="dialog" aria-modal="true" tabindex="-1">
+	<div class="modal-overlay" use:modal={{ onClose: closeInviteModal }}>
+		<div class="modal">
 			<div class="modal-header">
 				<h2>Invite GitHub User</h2>
 				<button aria-label="Close" class="btn-close" on:click={closeInviteModal}>
@@ -923,8 +910,8 @@
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -955,8 +942,8 @@
 	}
 
 	.badge-admin {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.badge-user {
@@ -1199,8 +1186,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover {

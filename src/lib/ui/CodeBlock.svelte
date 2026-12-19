@@ -45,7 +45,7 @@
 	$: lines = tokenizeLines(code, language);
 	$: heading = filename || language;
 	// Focusable so a keyboard can scroll long lines (axe: scrollable-region-focusable).
-	$: frame = { role: 'region', 'aria-label': label || heading || 'Code', tabindex: 0 };
+	$: frame = { role: 'group', 'aria-label': label || heading || 'Code', tabindex: 0 };
 
 	async function copy() {
 		const ok = await copyText(code);

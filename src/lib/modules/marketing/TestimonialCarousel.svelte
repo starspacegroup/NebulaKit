@@ -257,7 +257,7 @@
 	}
 
 	.dot__mark--on {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	@media (forced-colors: active) {

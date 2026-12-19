@@ -37,6 +37,8 @@
 	}
 
 	h3 a {
+		display: inline-block;
+		min-height: 1.5rem; /* WCAG 2.5.8: a target of at least 24 CSS px */
 		color: var(--color-text);
 		text-decoration: none;
 	}
@@ -64,5 +66,16 @@
 
 	.demo > :global(*) {
 		max-width: 100%;
+	}
+
+	/* 1.4.10 reflow at 320 px: a phone cannot spare two layers of padding. */
+	@media (max-width: 480px) {
+		.item {
+			padding: var(--spacing-sm);
+		}
+
+		.demo {
+			padding: var(--spacing-sm);
+		}
 	}
 </style>

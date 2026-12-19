@@ -2313,7 +2313,7 @@
 	}
 
 	.toast-error {
-		background-color: var(--color-error);
+		background-color: var(--color-danger-solid);
 		color: var(--color-background);
 	}
 

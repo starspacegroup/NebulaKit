@@ -200,7 +200,7 @@
 			{#if data.user.avatarUrl}
 				<img src={data.user.avatarUrl} alt={data.user.name || data.user.login} class="avatar" />
 			{:else}
-				<div class="avatar-placeholder" aria-label="Default avatar">
+				<div class="avatar-placeholder" role="img" aria-label="Default avatar">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						viewBox="0 0 24 24"
@@ -575,8 +575,8 @@
 	}
 
 	.owner-badge {
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -834,13 +834,13 @@
 	}
 
 	.btn-primary {
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
 	.btn-primary:hover {
-		background-color: var(--color-primary-hover);
+		background-color: var(--color-primary-solid-hover);
 	}
 
 	.btn-outline {

@@ -6,6 +6,7 @@
   System content types (from registry) can be edited but not deleted.
 -->
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { invalidateAll } from '$app/navigation';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import type { PageData } from './$types';
@@ -444,10 +445,8 @@
 
 <!-- ─── Content Type Editor Modal ─────────────────────────────────────────── -->
 {#if showEditor}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeEditor}>
-		<div class="modal-content" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeEditor }}>
+		<div class="modal-content">
 			<div class="modal-header">
 				<h2>{editingTypeId ? 'Edit' : 'New'} Content Type</h2>
 				<button class="modal-close" on:click={closeEditor} aria-label="Close content type editor">
@@ -846,8 +845,8 @@
 		align-items: center;
 		gap: var(--spacing-xs);
 		padding: var(--spacing-sm) var(--spacing-lg);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
@@ -908,7 +907,7 @@
 	}
 
 	.btn-danger-outline:hover {
-		background: var(--color-error);
+		background: var(--color-danger-solid);
 		color: var(--color-background);
 	}
 
@@ -916,7 +915,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background: var(--color-error);
+		background: var(--color-danger-solid);
 		color: var(--color-background);
 		border: none;
 		border-radius: var(--radius-md);
@@ -1056,7 +1055,7 @@
 	.editor-error {
 		margin: var(--spacing-md) var(--spacing-lg) 0;
 		padding: var(--spacing-sm) var(--spacing-md);
-		background: var(--color-error);
+		background: var(--color-danger-solid);
 		color: var(--color-background);
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;

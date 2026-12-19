@@ -205,13 +205,21 @@
 
 	/* Listening state - green/primary, energetic */
 	.voice-button.active.listening {
-		background: linear-gradient(135deg, var(--color-success), color-mix(in srgb, var(--color-success) 80%, var(--color-text)));
+		background: linear-gradient(
+			135deg,
+			var(--color-success),
+			color-mix(in srgb, var(--color-success) 80%, var(--color-text))
+		);
 		color: var(--color-on-solid);
 		animation: pulse-ring-green 2s ease-in-out infinite;
 	}
 
 	.voice-button.active.listening:hover {
-		background: linear-gradient(135deg, color-mix(in srgb, var(--color-success) 80%, var(--color-text)), color-mix(in srgb, var(--color-success) 60%, var(--color-text)));
+		background: linear-gradient(
+			135deg,
+			color-mix(in srgb, var(--color-success) 80%, var(--color-text)),
+			color-mix(in srgb, var(--color-success) 60%, var(--color-text))
+		);
 	}
 
 	@keyframes pulse-ring-green {
@@ -226,13 +234,21 @@
 
 	/* Processing state - yellow/warning, slower pulse */
 	.voice-button.active.processing {
-		background: linear-gradient(135deg, var(--color-warning), color-mix(in srgb, var(--color-warning) 80%, var(--color-text)));
+		background: linear-gradient(
+			135deg,
+			var(--color-warning),
+			color-mix(in srgb, var(--color-warning) 80%, var(--color-text))
+		);
 		color: var(--color-on-solid);
 		animation: pulse-ring-yellow 3s ease-in-out infinite;
 	}
 
 	.voice-button.active.processing:hover {
-		background: linear-gradient(135deg, color-mix(in srgb, var(--color-warning) 80%, var(--color-text)), color-mix(in srgb, var(--color-warning) 60%, var(--color-text)));
+		background: linear-gradient(
+			135deg,
+			color-mix(in srgb, var(--color-warning) 80%, var(--color-text)),
+			color-mix(in srgb, var(--color-warning) 60%, var(--color-text))
+		);
 	}
 
 	@keyframes pulse-ring-yellow {
@@ -268,7 +284,7 @@
 
 	/* Default active state (fallback) - red */
 	.voice-button.active:not(.listening):not(.processing):not(.speaking) {
-		background: linear-gradient(135deg, var(--color-error), var(--color-danger-solid-hover));
+		background: linear-gradient(135deg, var(--color-danger-solid), var(--color-danger-solid-hover));
 		color: var(--color-on-solid);
 		animation: pulse-ring-red 2s ease-in-out infinite;
 	}

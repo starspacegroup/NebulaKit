@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import SetupSummary from '$lib/components/admin/SetupSummary.svelte';
@@ -343,12 +344,8 @@
 </div>
 
 {#if showForm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeForm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeForm }}>
+		<div class="modal">
 			<div class="modal-header">
 				<h2>{editingKey ? 'Edit Key' : 'Add New Key'}</h2>
 				<button class="btn-close" on:click={closeForm} aria-label="Close">
@@ -432,12 +429,8 @@
 {/if}
 
 {#if showDeleteConfirm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeDeleteConfirm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal modal-sm" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeDeleteConfirm }}>
+		<div class="modal modal-sm">
 			<div class="modal-header">
 				<h2>Confirm Deletion</h2>
 			</div>
@@ -503,8 +496,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover {
@@ -645,8 +638,8 @@
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
 	}

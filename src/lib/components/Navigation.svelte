@@ -108,7 +108,7 @@
 
 <svelte:window on:click={handleClickOutside} on:keydown={handleWindowKeydown} />
 
-<nav class="nav" class:menu-open={mobileMenuOpen}>
+<nav class="nav" aria-label={t('nav.main')} class:menu-open={mobileMenuOpen}>
 	<div class="container nav-container">
 		<div class="nav-content">
 			<a href="/" class="logo" on:click={closeMobileMenu}>
@@ -840,8 +840,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		font-weight: 600;
 		font-size: 0.9rem;
 	}

@@ -342,8 +342,8 @@
 	.badge {
 		display: inline-block;
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -384,7 +384,7 @@
 
 	.status-warning {
 		background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
-		color: color-mix(in srgb, var(--color-warning) 100%, transparent);
+		color: var(--color-warning-text);
 		border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
 	}
 

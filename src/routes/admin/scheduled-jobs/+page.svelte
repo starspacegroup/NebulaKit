@@ -121,7 +121,7 @@
 							class="run"
 							on:click={() => runNow(job.id)}
 							disabled={runningId !== null}
-							aria-label={`Run ${job.id} now`}
+							aria-label={`Run now: ${job.id}`}
 						>
 							{runningId === job.id ? 'Running…' : 'Run now'}
 						</button>

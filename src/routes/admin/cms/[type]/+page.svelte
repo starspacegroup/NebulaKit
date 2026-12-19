@@ -280,7 +280,12 @@
 				bind:value={searchQuery}
 				on:input={handleFilterChange}
 			/>
-			<select class="status-filter" bind:value={statusFilter} on:change={handleFilterChange}>
+			<select
+				class="status-filter"
+				aria-label="Filter by status"
+				bind:value={statusFilter}
+				on:change={handleFilterChange}
+			>
 				<option value="">All statuses</option>
 				<option value="draft">Draft</option>
 				<option value="published">Published</option>
@@ -780,8 +785,8 @@
 	}
 
 	.pagination-btn.active {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -806,8 +811,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover:not(:disabled) {

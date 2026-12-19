@@ -216,7 +216,7 @@
 								type="submit"
 								formaction="?/end"
 								class="secondary"
-								aria-label="End {auction.title} now"
+								aria-label="End now: {auction.title}"
 							>
 								End now
 							</button>

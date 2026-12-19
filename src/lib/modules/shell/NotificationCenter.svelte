@@ -298,7 +298,7 @@
 		height: 0.5rem;
 		margin-inline-end: var(--spacing-xs);
 		border-radius: 50%;
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	.row__body {
