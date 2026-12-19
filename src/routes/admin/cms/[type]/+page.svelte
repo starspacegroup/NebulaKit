@@ -323,7 +323,7 @@
 				</p>
 				<button class="btn btn-secondary" on:click={clearFilters}>Clear filters</button>
 			{:else}
-				<h3>No items yet</h3>
+				<h2>No items yet</h2>
 				<p>Create your first {contentType.name.replace(/s$/, '').toLowerCase()} to get started.</p>
 				<a class="btn btn-primary" href="/admin/cms/{contentType.slug}/new">
 					Create {contentType.name.replace(/s$/, '')}
@@ -644,7 +644,7 @@
 		opacity: 0.4;
 	}
 
-	.empty-state h3 {
+	.empty-state h2 {
 		font-size: 1.125rem;
 		font-weight: 600;
 		color: var(--color-text);

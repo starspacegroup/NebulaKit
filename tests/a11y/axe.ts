@@ -16,6 +16,16 @@ export async function runAxe(
 	page: Page,
 	opts: { route?: string; useWaivers?: boolean; include?: string } = {}
 ) {
+	// Colours are read at the instant of the scan, so let an opening fade or slide finish first.
+	// A loop that never ends (a spinner) is left running.
+	await page.evaluate(() =>
+		Promise.all(
+			document
+				.getAnimations()
+				.filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+				.map((a) => a.finished.catch(() => undefined))
+		)
+	);
 	let builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
 	// `include` scopes the scan to the component under test and its popup. It does not switch a rule off.
 	if (opts.include) builder = builder.include(opts.include);
