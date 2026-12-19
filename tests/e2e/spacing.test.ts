@@ -15,6 +15,7 @@ import { expect, test, type Page } from '@playwright/test';
 export const ROUTES = [
 	'/',
 	'/auctions',
+	'/accessibility',
 	'/auth/login',
 	'/auth/signup',
 	'/cart',

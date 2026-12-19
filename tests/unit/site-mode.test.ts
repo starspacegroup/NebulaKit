@@ -80,7 +80,8 @@ describe('reachable-route allowlist', () => {
 		'/_app/immutable/x.js',
 		'/robots.txt',
 		'/privacy',
-		'/terms'
+		'/terms',
+		'/accessibility'
 	])('%s stays reachable', (p) => expect(isReachableWhileGated(p)).toBe(true));
 
 	it.each(['/', '/shop', '/authors', '/auth-evil', '/admin', '/api/v1/orders', '/sitemap.xml'])(

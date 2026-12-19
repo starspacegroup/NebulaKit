@@ -42,7 +42,8 @@ export const GATE_ALLOWLIST: readonly string[] = [
 	'/favicon-dark.svg',
 	'/site.webmanifest',
 	'/privacy',
-	'/terms'
+	'/terms',
+	'/accessibility'
 ];
 
 export function isReachableWhileGated(pathname: string): boolean {

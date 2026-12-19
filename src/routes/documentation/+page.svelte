@@ -1874,8 +1874,23 @@ bun run test:coverage
 bun run test:e2e
 
 # Run all tests (unit + E2E)
-bun run test:all`}
+bun run test:all
+
+# Accessibility: axe over every page in a browser, and the browserless unit layer
+bun run test:a11y
+bun run test:a11y:unit`}
 			/>
+			<p>
+				The accessibility gate targets WCAG 2.2 Level AA. <code>bun run test:a11y</code> runs
+				axe-core over every route in light and dark themes at 1280 and 375 px wide, plus open
+				dialogs, menus, toasts and form errors, and checks focus, target size, reflow, and text
+				spacing. A new page is covered automatically; one that cannot be visited needs a reason in
+				<code>tests/a11y/routes.ts</code>. Automated checks find only part of WCAG, so the gate
+				comes with a written manual checklist (keyboard, screen reader, zoom, forced colours,
+				reduced motion). See
+				<code>docs/ACCESSIBILITY.md</code>. The public <code>/accessibility</code> page states the target
+				and tells visitors how to report a barrier.
+			</p>
 			<p>
 				Vitest enforces a 95% floor for lines, statements, functions, and branches. A change is not
 				ready when any metric falls below that threshold.
@@ -2022,7 +2037,7 @@ bun run test:all`}
 	}
 
 	.docs-header h1 {
-		font-size: 2.5rem;
+		font-size: clamp(1.75rem, 9vw, 2.5rem);
 		font-weight: 700;
 		color: var(--color-text);
 		margin-bottom: var(--spacing-md);
@@ -2439,9 +2454,9 @@ bun run test:all`}
 	}
 
 	.quickstart-tag--recommended {
-		background-color: var(--color-primary);
+		background-color: var(--color-primary-solid);
 		border-color: var(--color-primary);
-		color: var(--color-background);
+		color: var(--color-on-solid);
 	}
 
 	.quickstart-window {

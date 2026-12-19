@@ -30,6 +30,12 @@ the architecture.
   `docs/THEME_SYSTEM.md`.
 - Code samples use `CodeBlock` from `$lib/ui`, never a bare `<pre>`. Its colours are the `--code-*`
   tokens; add a new token kind in the light and dark theme together. See `docs/UI_KIT.md`.
+- Accessibility target is WCAG 2.2 AA. A new page is audited automatically; every route is audited,
+  sampled, or excluded with a reason (`tests/a11y/routes.ts`). `bun run test:a11y` (axe, light and
+  dark, 1280 and 375 px) allows zero violations, and `bun run check` fails on any Svelte a11y
+  warning. A waiver goes in `tests/a11y/allowlist.ts` or `tests/a11y/svelte-ignores.ts` with a reason.
+  Add a state (dialog, menu, form error) to `tests/e2e/accessibility-states.test.ts`. Automation
+  finds only part of WCAG: run the manual checklist. See `docs/ACCESSIBILITY.md`.
 - Put logs, generated analysis, debug traces, and temporary files in the ignored `.llm-outputs/`
   directory.
 - NebulaKit is a starter template. People create apps from it with "Use this template". Keep the

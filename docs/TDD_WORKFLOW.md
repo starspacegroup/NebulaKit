@@ -485,7 +485,27 @@ bun run test:coverage
 
 # Run E2E tests
 bun run test:e2e
+
+# Accessibility (WCAG 2.2 AA): the axe gate in a browser, and the fast unit layer
+bun run test:a11y
+bun run test:a11y:unit
 ```
+
+## Accessibility is part of "done"
+
+Every UI change meets WCAG 2.2 AA, and the gate checks it: `bun run check` fails on a Svelte a11y
+warning, `tests/unit/a11y-ui-kit.test.ts` runs axe over the UI kit without a browser, and
+`bun run test:a11y` runs axe over every page, in both themes, at desktop and phone width.
+
+- A new page needs nothing extra unless it takes a `[param]` (add a sample URL and its seed data to
+  `tests/a11y/routes.ts` and `seed.ts`) or cannot be visited (exclude it there, with a reason).
+- A new dialog, menu, popover, toast, or form with errors gets a test in
+  `tests/e2e/accessibility-states.test.ts`: open it, run axe, check focus goes in, stays in, and comes
+  back.
+- Write the failing axe finding first, then fix the markup. Do not waive it. A waiver in
+  `tests/a11y/allowlist.ts` is one rule on one selector with a written reason.
+- Automated tools find only part of WCAG. Before a release, run the manual checklist in
+  `docs/ACCESSIBILITY.md`.
 
 ## Proof tiers
 
