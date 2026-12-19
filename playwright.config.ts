@@ -13,6 +13,8 @@ const config: PlaywrightTestConfig = {
 	},
 	testDir: 'tests/e2e',
 	testMatch: /(.+\.)?(test|spec)\.[jt]s/,
+	// CI runs the accessibility gate as its own step (docs/ACCESSIBILITY.md), so it skips it here.
+	testIgnore: process.env.E2E_SKIP_A11Y ? /accessibility.*\.test\.ts/ : undefined,
 	use: {
 		baseURL: `http://localhost:${site.devPort}`,
 		trace: 'retain-on-failure',

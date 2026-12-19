@@ -59,6 +59,12 @@ jobs:
       - name: Validate spacing scale
         run: bun run validate:spacing
 
+      # axe over every $lib/ui element and widget, the svelte-ignore allowlist, the
+      # route-coverage guard and the focus-trap helper. Fast, no browser. The type check
+      # above already fails on any Svelte a11y warning (svelte-check --fail-on-warnings).
+      - name: Accessibility, unit layer
+        run: bun run test:a11y:unit
+
       # The repository intentionally commits placeholder Cloudflare ids. A
       # production build rejects them, while this local-only CI build reports
       # them and compiles without contacting Cloudflare.
@@ -106,7 +112,13 @@ jobs:
         run: bunx playwright install --with-deps
 
       - name: Run E2E tests
-        run: bun run test:e2e
+        run: E2E_SKIP_A11Y=1 bun run test:e2e
+
+      # WCAG 2.2 AA, zero axe violations on every page in both themes at 1280 and 375 px,
+      # plus focus, dialogs, reflow, target size and text spacing. docs/ACCESSIBILITY.md.
+      # Same browser install as above; a separate step so a failure names itself.
+      - name: Accessibility gate (axe, WCAG 2.2 AA)
+        run: bun run test:a11y
 
       - name: Upload test results
         if: always()
