@@ -95,5 +95,12 @@ export const emailTheme = {
 	border: '#e2e4ec'
 } as const;
 
+/**
+ * The StarSpace Dashboard that the "Add to StarSpace Dashboard" button on `/admin/analytics`
+ * sends the owner to. Public, https only; the button never targets any other origin.
+ * See docs/ADMIN_STATS.md, "One-click connect".
+ */
+export const DASHBOARD_URL = 'https://dashboard.starspace.group';
+
 /** Full GitHub URL, derived from {@link site.repo}. */
 export const repoUrl = `https://github.com/${site.repo}`;

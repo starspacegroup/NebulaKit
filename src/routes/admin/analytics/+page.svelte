@@ -3,7 +3,9 @@
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import { fieldName } from '$lib/utils/form-fields';
 	import { parseMeasurementId, type AnalyticsConfig } from '$lib/utils/analytics';
-	import { site } from '$lib/site.config';
+	import { site, DASHBOARD_URL } from '$lib/site.config';
+	import { Button } from '$lib/ui';
+	import { buildDashboardConnectUrl } from '$lib/utils/dashboard-connect';
 	import type { StatsTokenMeta } from '$lib/server/stats-token';
 	import type { PageData } from './$types';
 
@@ -20,6 +22,7 @@
 	let tokenBusy = false;
 	let tokenError = '';
 	let tokenCopied = false;
+	let connectBusy = false;
 	const summaryUrl = `${site.url}/api/stats/summary`;
 
 	let input = '';
@@ -117,6 +120,34 @@
 
 	function revokeToken() {
 		return tokenRequest('DELETE');
+	}
+
+	/**
+	 * One click: issue a token through the same owner-only route as "Issue token", then go to the
+	 * dashboard in this tab. Everything travels in the URL fragment, so no server sees it.
+	 */
+	async function addToDashboard() {
+		connectBusy = true;
+		tokenError = '';
+		try {
+			const response = await fetch('/api/admin/settings/stats-token', { method: 'POST' });
+			const payload = await response.json().catch(() => ({}));
+			if (!response.ok || typeof payload.secret !== 'string') {
+				throw new Error(payload.message || 'Request failed');
+			}
+			tokenMeta = payload.meta ?? null;
+			window.location.assign(
+				buildDashboardConnectUrl({
+					dashboardUrl: DASHBOARD_URL,
+					siteOrigin: data.siteOrigin,
+					token: payload.secret,
+					siteName: site.name
+				})
+			);
+		} catch (err) {
+			tokenError = err instanceof Error ? err.message : 'Request failed';
+			connectBusy = false;
+		}
 	}
 
 	async function copyToken() {
@@ -309,6 +340,9 @@
 			{/if}
 
 			<div class="actions">
+				<Button on:click={addToDashboard} loading={connectBusy} disabled={tokenBusy}>
+					Add to StarSpace Dashboard
+				</Button>
 				<button class="btn primary" on:click={issueToken} disabled={tokenBusy}>
 					{tokenBusy ? 'Working…' : tokenMeta ? 'Rotate token' : 'Issue token'}
 				</button>
@@ -316,6 +350,11 @@
 					<button class="btn danger" on:click={revokeToken} disabled={tokenBusy}>Revoke</button>
 				{/if}
 			</div>
+			<p class="field-hint">
+				Read-only traffic and usage numbers. You confirm on the dashboard.{tokenMeta
+					? ' This issues a new token, so a dashboard using the current one needs to reconnect.'
+					: ''}
+			</p>
 			<p class="field-hint">
 				Only the owner can issue, rotate, or revoke it. Revoking cuts the dashboard off on its next
 				read; nothing else on this site uses it.

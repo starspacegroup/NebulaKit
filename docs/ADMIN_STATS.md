@@ -307,6 +307,28 @@ owner-only (`canManageStatsConnection`), the same policy as connecting Google
 Analytics — an admin with `can_view_stats` reads the page but does not hand out
 a standing credential for it.
 
+**One-click connect.** Next to Issue/Rotate, the owner sees **Add to StarSpace
+Dashboard**. It POSTs to the same owner-only route (`/api/admin/settings/stats-token`,
+same CSRF and owner checks, same read-only token; there is no broader scope), then
+sends this tab to
+
+```
+<DASHBOARD_URL>/connect/nebulakit#site=<origin>&token=<token>&name=<site name>
+```
+
+`DASHBOARD_URL` is a constant in `src/lib/site.config.ts`
+(`https://dashboard.starspace.group`); the link is built by
+`src/lib/utils/dashboard-connect.ts`, which refuses anything but an https origin and
+drops any path or query of its own. All three values are `encodeURIComponent`-encoded
+and live in the **fragment**, so the token is never in a query string, a server log,
+or a Referer. The dashboard shows a confirmation; nothing is connected until the
+owner confirms there. Because the site keeps one token, this **replaces** the current
+one: a dashboard already using the old token needs to reconnect. The copy-the-token
+flow above still works unchanged.
+
+**Revoking.** Press **Revoke** on `/admin/analytics`. The next read answers 401. Also
+remove the site from the dashboard's own list.
+
 Three properties are load-bearing:
 
 - **The token never reaches a browser.** The dashboard proxies the call
