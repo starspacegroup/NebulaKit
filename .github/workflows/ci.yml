@@ -108,6 +108,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The runner image ships packages.microsoft.com as an apt source. When that host
+      # answers 403, `apt-get update` fails and `playwright install --with-deps` exits 100
+      # before it installs anything. Nothing here needs a Microsoft package, so drop the source.
+      - name: Remove the unused Microsoft apt source
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps
 
