@@ -127,10 +127,24 @@ describe('OAuth state security', () => {
 		});
 
 		await expect(
-			consumeOAuthTransaction(db as never, 'github', issued.state, copiedCookie(), LOCAL, 'session-secret')
+			consumeOAuthTransaction(
+				db as never,
+				'github',
+				issued.state,
+				copiedCookie(),
+				LOCAL,
+				'session-secret'
+			)
 		).resolves.toMatchObject({ intent: 'login' });
 		await expect(
-			consumeOAuthTransaction(db as never, 'github', issued.state, copiedCookie(), LOCAL, 'session-secret')
+			consumeOAuthTransaction(
+				db as never,
+				'github',
+				issued.state,
+				copiedCookie(),
+				LOCAL,
+				'session-secret'
+			)
 		).resolves.toBeNull();
 		expect(prepare).toHaveBeenCalledWith(expect.stringContaining('consumed_at IS NULL'));
 	});

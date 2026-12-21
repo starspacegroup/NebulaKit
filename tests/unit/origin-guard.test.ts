@@ -120,7 +120,10 @@ describe('originInputFor and the hook', () => {
 			session: 's'
 		});
 		const input = originInputFor(e);
-		expect([...input.allowedOrigins].sort()).toEqual(['http://site.example', 'https://site.example']);
+		expect([...input.allowedOrigins].sort()).toEqual([
+			'http://site.example',
+			'https://site.example'
+		]);
 		expect(input).toMatchObject({
 			hasSessionCookie: true,
 			hasAuthorizationHeader: false,
