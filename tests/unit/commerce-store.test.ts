@@ -22,7 +22,8 @@ beforeEach(() => {
 	db = createSqliteD1([
 		'0016_commerce.sql',
 		'0022_commerce_settings.sql',
-		'0034_commerce_checkout_attempts.sql'
+		'0034_commerce_checkout_attempts.sql',
+		'0038_wishlists.sql'
 	]);
 });
 

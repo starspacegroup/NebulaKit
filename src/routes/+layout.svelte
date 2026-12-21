@@ -1,17 +1,24 @@
 <script lang="ts">
-	import { Toaster } from '$lib/ui';
+	import { DialogHost, ShortcutHelp, Toaster } from '$lib/ui';
+	import { createShortcuts, type ShortcutRow } from '$lib/ui/shortcuts';
+	import { appShortcuts } from '$lib/app-shortcuts';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import CommandPalette from '$lib/components/CommandPalette.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import ImpersonationBanner from '$lib/components/ImpersonationBanner.svelte';
 	import GoogleAnalytics from '$lib/components/GoogleAnalytics.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { focusAfterNavigation } from '$lib/utils/a11y';
+	import { syncThemeColor } from '$lib/utils/theme-color';
 	import { takeNext } from '$lib/utils/after-login';
 	import { showCommandPalette, toggleCommandPalette } from '$lib/stores/commandPalette';
 	import { resolvedTheme, themePreference } from '$lib/stores/theme';
 	import { registerWebMcpTools } from '$lib/webmcp';
 	import { onMount } from 'svelte';
+	import { syncServiceWorker } from '$lib/utils/offline';
+	import { site } from '$lib/site.config';
 	import '../app.css';
 	import type { PageData } from './$types';
 
@@ -26,18 +33,53 @@
 	$: commandPaletteProps = {
 		hasAIProviders: data.hasAIProviders,
 		isAuthenticated: Boolean(data.user),
-		canAccessAdmin: Boolean(data.user?.isAdmin || data.user?.isOwner || data.user?.isSuperAdmin),
+		canAccessAdmin,
 		cmsCommands: data.cmsPaletteItems
 	} as Record<string, unknown>;
+
+	// After a client-side navigation, move focus to the new page's <h1> (or <main>) so a
+	// keyboard or screen-reader user starts at the new content instead of in the old nav.
+	// The first load (`enter`) keeps the browser's own focus handling.
+	afterNavigate(({ type }) => {
+		if (type !== 'enter') focusAfterNavigation(document);
+	});
 
 	// Subscribe to theme changes and apply to DOM
 	if (browser) {
 		resolvedTheme.subscribe((theme) => {
 			document.documentElement.setAttribute('data-theme', theme);
+			syncThemeColor();
 		});
 	}
 
+	let shortcuts: ReturnType<typeof createShortcuts> | null = null;
+	let helpOpen = false;
+	let helpGroups: { group: string; items: ShortcutRow[] }[] = [];
+
+	function syncShortcuts() {
+		if (!shortcuts) return;
+		shortcuts.set(
+			appShortcuts({
+				togglePalette: toggleCommandPalette,
+				openHelp: () => (helpOpen = true),
+				go: (path) => goto(path),
+				canAccessAdmin,
+				dialogOpen: () => document.querySelector('dialog[open]') !== null
+			})
+		);
+		helpGroups = shortcuts.list();
+	}
+
+	$: canAccessAdmin = Boolean(data.user?.isAdmin || data.user?.isOwner || data.user?.isSuperAdmin);
+	$: if (shortcuts) {
+		canAccessAdmin;
+		syncShortcuts();
+	}
+
 	onMount(() => {
+		// Offline support is opt-in (docs/OFFLINE.md); with it off this removes any old worker.
+		void syncServiceWorker(site.offline, navigator, window.caches, site.slug);
+
 		requestAnimationFrame(() => {
 			document.documentElement.classList.remove('theme-preload');
 		});
@@ -63,16 +105,11 @@
 			setTheme: (theme) => themePreference.set(theme)
 		});
 
-		// Listen for keyboard shortcuts (Cmd/Ctrl + K, Cmd/Ctrl + Shift + P)
+		// One shortcut table (src/lib/app-shortcuts.ts): Ctrl/Cmd+K, ?, g-chords, Escape layers.
+		shortcuts = createShortcuts();
+		syncShortcuts();
 		const handleKeydown = (e: KeyboardEvent) => {
-			const isModifierPressed = e.metaKey || e.ctrlKey;
-			const key = e.key.toLowerCase();
-			const isPaletteShortcut = isModifierPressed && (key === 'k' || (e.shiftKey && key === 'p'));
-
-			if (isPaletteShortcut) {
-				e.preventDefault();
-				toggleCommandPalette();
-			}
+			shortcuts?.handle(e);
 		};
 
 		window.addEventListener('keydown', handleKeydown);
@@ -104,9 +141,12 @@
 </script>
 
 <div class="app">
+	<a class="skip-link" href="#main">Skip to main content</a>
+	<ImpersonationBanner user={data.user} />
+
 	<Navigation user={data.user} onCommandPaletteClick={toggleCommandPalette} />
 
-	<main>
+	<main id="main" tabindex="-1">
 		<slot />
 	</main>
 
@@ -119,6 +159,12 @@
 	<!-- Toasts raised anywhere with toast.*() from $lib/ui. -->
 	<Toaster />
 
+	<!-- confirmDialog() / promptDialog() / alertDialog() from $lib/ui render here. -->
+	<DialogHost />
+
+	<!-- The "?" dialog: lists the table in src/lib/app-shortcuts.ts. -->
+	<ShortcutHelp bind:open={helpOpen} groups={helpGroups} />
+
 	<!-- Optional GA4 tag; renders nothing unless an owner connected one. -->
 	<GoogleAnalytics measurementId={data.gaMeasurementId ?? null} />
 </div>
@@ -128,6 +174,28 @@
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
+		min-height: 100dvh;
+	}
+
+	.skip-link {
+		position: absolute;
+		top: var(--spacing-sm);
+		left: var(--spacing-sm);
+		z-index: 1000;
+		padding: var(--spacing-sm) var(--spacing-md);
+		border-radius: var(--radius-sm);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
+		font-weight: 600;
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus {
+		transform: none;
+	}
+
+	main:focus {
+		outline: none;
 	}
 
 	main {

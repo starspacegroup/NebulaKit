@@ -6,9 +6,12 @@
   (/admin/cms/[type]/new and /admin/cms/[type]/[id]).
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { formatDate as formatZonedDate, NO_DATE } from '$lib/utils/timezone';
 	import { isScheduledItem } from '$lib/cms/schedule';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
+	import { draggable, dropzone, type DropDetail } from '$lib/actions/draggable';
+	import { moveId } from '$lib/cms/order';
 	import { browser } from '$app/environment';
 	import { replaceState } from '$app/navigation';
 	import type { PageData } from './$types';
@@ -30,6 +33,33 @@
 	// yet, or a filter excluded everything. Saying "no items yet" for the second
 	// case tells the user their content is gone, which it isn't.
 	$: isFiltered = Boolean(searchQuery.trim() || statusFilter);
+
+	// Manual order: a type opts in with settings.defaultSort = 'sort_order'. Rows are then draggable
+	// (and movable from the keyboard) and the new order is saved as soon as one is dropped.
+	$: manualOrder = contentType.settings?.defaultSort === 'sort_order';
+	let orderError = '';
+
+	async function handleDrop(detail: DropDetail) {
+		const before = items;
+		const ids = moveId(
+			items.map((i) => i.id),
+			detail.id,
+			detail.toIndex
+		);
+		items = ids.map((id) => before.find((i) => i.id === id));
+		orderError = '';
+		try {
+			const res = await fetch(`/api/cms/${contentType.slug}/reorder`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ itemIds: ids })
+			});
+			if (!res.ok) throw new Error(String(res.status));
+		} catch {
+			items = before;
+			orderError = 'The new order could not be saved. It was put back.';
+		}
+	}
 
 	// Delete confirmation
 	let showDeleteConfirm = false;
@@ -128,11 +158,11 @@
 	function getStatusColor(status: string): string {
 		switch (status) {
 			case 'scheduled':
-				return 'var(--color-info, #3b82f6)';
+				return 'var(--color-primary)';
 			case 'published':
-				return 'var(--color-success, #22c55e)';
+				return 'var(--color-success)';
 			case 'draft':
-				return 'var(--color-warning, #f59e0b)';
+				return 'var(--color-warning)';
 			case 'archived':
 				return 'var(--color-text-secondary)';
 			default:
@@ -224,7 +254,7 @@
 					type="text"
 					bind:value={newTagName}
 					placeholder="New tag name..."
-					on:keydown={(e) => e.key === 'Enter' && createTag()}
+					on:keydown={(e) => e.key === 'Enter' && !isImeComposing(e) && createTag()}
 				/>
 				<button class="btn btn-primary btn-sm" on:click={createTag}>Add</button>
 			</div>
@@ -250,7 +280,12 @@
 				bind:value={searchQuery}
 				on:input={handleFilterChange}
 			/>
-			<select class="status-filter" bind:value={statusFilter} on:change={handleFilterChange}>
+			<select
+				class="status-filter"
+				aria-label="Filter by status"
+				bind:value={statusFilter}
+				on:change={handleFilterChange}
+			>
 				<option value="">All statuses</option>
 				<option value="draft">Draft</option>
 				<option value="published">Published</option>
@@ -259,6 +294,8 @@
 		</div>
 		<span class="items-count">{totalItems} item{totalItems !== 1 ? 's' : ''}</span>
 	</div>
+
+	{#if orderError}<p class="order-error" role="alert">{orderError}</p>{/if}
 
 	<!-- Items Table -->
 	{#if items.length === 0}
@@ -286,7 +323,7 @@
 				</p>
 				<button class="btn btn-secondary" on:click={clearFilters}>Clear filters</button>
 			{:else}
-				<h3>No items yet</h3>
+				<h2>No items yet</h2>
 				<p>Create your first {contentType.name.replace(/s$/, '').toLowerCase()} to get started.</p>
 				<a class="btn btn-primary" href="/admin/cms/{contentType.slug}/new">
 					Create {contentType.name.replace(/s$/, '')}
@@ -298,6 +335,7 @@
 			<table class="items-table">
 				<thead>
 					<tr>
+						{#if manualOrder}<th class="th-move"><span class="sr-only">Move</span></th>{/if}
 						<th>Title</th>
 						<th>Status</th>
 						<th>Created</th>
@@ -305,9 +343,30 @@
 						<th class="th-actions">Actions</th>
 					</tr>
 				</thead>
-				<tbody>
-					{#each items as item}
-						<tr>
+				<tbody use:dropzone={{ group: 'items', board: `cms-${contentType.slug}` }}>
+					{#each items as item (item.id)}
+						<tr
+							use:draggable={{
+								id: item.id,
+								group: 'items',
+								board: `cms-${contentType.slug}`,
+								label: item.title,
+								disabled: !manualOrder,
+								onDrop: handleDrop
+							}}
+						>
+							{#if manualOrder}
+								<td class="td-move">
+									<button
+										type="button"
+										class="move-handle"
+										data-drag-handle
+										aria-label="Move {item.title}"
+									>
+										⋮⋮
+									</button>
+								</td>
+							{/if}
 							<td class="td-title">
 								<span class="item-title">{item.title}</span>
 								<span class="item-slug">
@@ -508,7 +567,7 @@
 
 	.tag-chip {
 		display: inline-block;
-		padding: 0.125rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -585,7 +644,7 @@
 		opacity: 0.4;
 	}
 
-	.empty-state h3 {
+	.empty-state h2 {
 		font-size: 1.125rem;
 		font-weight: 600;
 		color: var(--color-text);
@@ -640,6 +699,25 @@
 		max-width: 300px;
 	}
 
+	.th-move,
+	.td-move {
+		width: 1%;
+	}
+
+	.move-handle {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		border: 0;
+		background: transparent;
+		color: var(--color-text-secondary);
+		cursor: grab;
+		touch-action: none;
+	}
+
+	.order-error {
+		color: var(--color-error);
+	}
+
 	.item-title {
 		display: block;
 		font-weight: 500;
@@ -649,7 +727,7 @@
 		display: block;
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
-		margin-top: 0.125rem;
+		margin-top: var(--spacing-2xs);
 	}
 
 	.td-date {
@@ -670,7 +748,7 @@
 
 	.status-badge {
 		display: inline-block;
-		padding: 0.125rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 500;
@@ -707,8 +785,8 @@
 	}
 
 	.pagination-btn.active {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -733,8 +811,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover:not(:disabled) {
@@ -752,8 +830,8 @@
 	}
 
 	.btn-danger {
-		background: var(--color-danger, #dc3545);
-		color: #fff;
+		background: var(--color-danger);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover:not(:disabled) {
@@ -785,7 +863,7 @@
 	}
 
 	.btn-icon-danger:hover {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 	}
 
 	/* Modal (delete confirmation) */
@@ -855,7 +933,7 @@
 	}
 
 	.delete-error {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		font-size: 0.875rem;
 		margin-top: var(--spacing-sm);
 	}

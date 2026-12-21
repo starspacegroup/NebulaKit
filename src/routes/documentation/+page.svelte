@@ -37,7 +37,8 @@
 				{ id: 'shop-pages-api', label: 'Shop, pages and API' },
 				{ id: 'google-listings', label: 'Google Listings' },
 				{ id: 'auctions', label: 'Auctions' },
-				{ id: 'ai-workflow', label: 'Working with AI' }
+				{ id: 'ai-workflow', label: 'Working with AI' },
+				{ id: 'client-helpers', label: 'Client helpers and offline' }
 			]
 		},
 		{
@@ -47,6 +48,12 @@
 			items: [
 				{ id: 'auth-and-setup', label: 'Sign-in and setup' },
 				{ id: 'roles-permissions', label: 'Roles and permissions' },
+				{ id: 'access-gate', label: 'Sign-up and sign-in access' },
+				{ id: 'early-access', label: 'Early-access waitlist' },
+				{ id: 'contact-messages', label: 'Contact messages' },
+				{ id: 'cms-content-loss', label: 'CMS content-loss guard' },
+				{ id: 'impersonation', label: 'Signing in as a user' },
+				{ id: 'origin-guard', label: 'Cross-site write guard' },
 				{ id: 'secrets-at-rest', label: 'Secrets at rest' },
 				{ id: 'admin-analytics', label: 'Admin analytics' },
 				{ id: 'admin-time-zone', label: 'Time zone' },
@@ -175,7 +182,7 @@ bun run deploy`;
 	description="NebulaKit documentation: accurate setup, development, testing, and deployment guidance for every user."
 />
 
-<main class="docs-page">
+<div class="docs-page">
 	<div class="docs-container">
 		<header class="docs-header">
 			<h1>NebulaKit Documentation</h1>
@@ -366,8 +373,11 @@ bun run deploy`;
 					<h3>Contact Abuse Protection</h3>
 					<p>
 						Turnstile is optional only when both keys are absent. Set
-						<code>TURNSTILE_SITE_KEY</code> and <code>TURNSTILE_SECRET_KEY</code> together to enable it;
-						partial configuration fails closed so the browser and server cannot disagree.
+						<code>TURNSTILE_SITE_KEY</code> and <code>TURNSTILE_SECRET_KEY</code> together to enable
+						it; partial configuration fails closed so the browser and server cannot disagree. The
+						widget is rendered explicitly by <code>use:turnstileWidget</code>
+						(<code>src/lib/actions/turnstile.ts</code>), so it also appears when a visitor reaches
+						the form by client-side navigation. Use that action on any new Turnstile form.
 					</p>
 				</div>
 				<div class="callout-card">
@@ -405,6 +415,13 @@ bun run deploy`;
 				<li>
 					Open the command palette with Ctrl/Cmd + K to move between major routes quickly. On a
 					phone, tap the search icon in the navbar or choose "Search &amp; commands" in the menu.
+				</li>
+				<li>
+					Press <kbd>?</kbd> for the list of keyboard shortcuts. <kbd>g</kbd> then <kbd>h</kbd>,
+					<kbd>d</kbd>, <kbd>c</kbd> or <kbd>m</kbd> jumps to Home, Documentation, Components or
+					Modules (<kbd>a</kbd> for Admin); <kbd>Esc</kbd> closes one open layer at a time. Every
+					shortcut lives in one table, <code>src/lib/app-shortcuts.ts</code>. The first Tab on any
+					page reveals a "Skip to main content" link.
 				</li>
 				<li>
 					Use <code>/chat</code> for AI interactions, <code>/profile</code> for account settings,
@@ -638,6 +655,23 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>Wishlists</h3>
+					<p>
+						A signed-in user keeps lists at <code>/wishlists</code>: save the cart as a list, add a
+						product from its page with a size or colour, mark what is most wanted, and share the
+						list by its link, <code>/w/[token]</code>. Anyone with the link sees what is wanted and
+						what is still unbought, and buys it with only an email. The list owner saves a delivery
+						address once; it is sealed with the site's encryption key and copied only onto the
+						order, so the buyer never sees it, Stripe never receives it and it is not in any buyer's
+						receipt or tracking email. Owners choose the name and country buyers see and whether
+						purchases stay a surprise. A list of only digital items needs no address, items can be
+						added by pasting a product link, and a list can start from a past order. Agents can buy
+						from a shared list with the <code>buy-a-gift-from-a-wishlist</code> skill. Needs
+						migration <code>0038</code>. Details:
+						<code>docs/WISHLISTS.md</code>.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Regional pricing</h3>
 					<p>
 						<code>/admin/settings/pricing</code> lowers prices for shoppers in countries where money
@@ -663,6 +697,115 @@ bun run deploy`;
 					</p>
 				</div>
 				<div class="callout-card">
+					<h3>History and Recently deleted</h3>
+					<p>
+						Off by default. The owner turns it on at <code>/admin/trash</code> (site setting
+						<code>revisions_enabled</code>, table from <code>0060_revisions.sql</code>). From then
+						on every save of a product, CMS item or redirect delete keeps a snapshot, a deleted
+						record can be put back from <code>/admin/trash</code> under its old id, and the content
+						editor shows a History list with Put back at
+						<code>/api/cms/[type]/[id]/revisions</code>. Restore needs the same permission as the
+						edit (<code>shop</code>, <code>cms</code> or <code>pages</code>), re-sanitizes rich
+						text, and keeps the publish locks. At most 100 versions are kept per record, and the
+						daily
+						<code>prune-audit</code> job drops anything older than 90 days.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Manual order for CMS items</h3>
+					<p>
+						Give a content type <code>defaultSort: 'sort_order'</code> and
+						<code>defaultSortDirection: 'asc'</code> in its settings (migration
+						<code>0062_content_items_sort_order.sql</code>) and its items are listed in a hand-set
+						order, with drag handles in <code>/admin/cms/&lt;type&gt;</code> (the keyboard works
+						too). The order is saved by <code>POST /api/cms/&lt;type&gt;/reorder</code> with
+						<code>itemIds</code> in the new order; items you did not move keep their places, and new items
+						go to the end. Other types are unchanged.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Root layout cache</h3>
+					<p>
+						The command-palette items, the AI-provider flag and the analytics id are shared by every
+						visitor, so the root layout reads them once and keeps the copy for five minutes (<code
+							>src/lib/server/layout-chrome.ts</code
+						>). Admins always see fresh data, and an admin write to content, AI keys or the
+						analytics connection drops the copy at once. The content-type sync runs once per isolate
+						instead of on every page view.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Outbound calls have a deadline</h3>
+					<p>
+						Server code calls other services through <code>fetchWithTimeout</code>
+						(<code>src/lib/server/outbound.ts</code>, 8 seconds by default), including the GitHub
+						and Discord sign-in callbacks and the OpenAI calls. A slow upstream fails fast into the
+						caller's error path instead of hanging the request. <code>check:queries</code> and a
+						unit test fail on a bare <code>fetch(</code> in server code.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Lighthouse from GitHub Actions</h3>
+					<p>
+						<code>.github/workflows/lighthouse.yml</code> runs Lighthouse daily on the live pages
+						and sends the scores to <code>POST /api/lighthouse/report</code>, shown at
+						<code>/admin/lighthouse</code> without Google's PageSpeed quota. Off until the
+						repository has the variable <code>SITE_URL</code> and the secret
+						<code>CRON_SECRET</code>. Run it by hand with
+						<code>bun run lighthouse:report https://your.site</code>.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Public page edge cache</h3>
+					<p>
+						Off by default. Set <code>PUBLIC_PAGE_CACHE</code> (for example
+						<code>home:60,content:120:600</code>) to let Cloudflare serve anonymous home, content,
+						shop and page views from the edge. Signed-in requests get
+						<code>private, no-store</code>, and responses that set cookies, error pages and routes
+						with their own
+						<code>Cache-Control</code> are never cached. See <code>docs/PUBLIC_PAGE_CACHE.md</code>.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Error page and sign-out</h3>
+					<p>
+						<code>src/error.html</code> is the page visitors see when the app cannot render at all
+						(a failure before the layout runs). It is self-contained, follows light and dark, and
+						never shows the raw error. Signing out returns you to the page you were on: public pages
+						stay put, and pages that need a sign-in go to <code>/auth/login?next=</code> that page, so
+						signing in again brings you back. The target is checked as a path on this site.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Staging</h3>
+					<p>
+						Optional and separate from production: copy <code>wrangler.staging.example.toml</code>
+						to
+						<code>wrangler.staging.toml</code> with staging's own Pages project, D1 database and KV
+						namespace, then <code>bun run db:migrate:staging</code>,
+						<code>bun run db:migrate:staging:list</code> to see what is pending,
+						<code>bun run deploy:staging</code>
+						and <code>bun run env:diff</code>. The scripts refuse to run if staging shares any id
+						with production, deploy from a scratch directory so the live config is never read, and
+						read every name and id from the two config files. See
+						<code>docs/STAGING.md</code>.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Subscribers</h3>
+					<p>
+						The <code>NewsletterSignup</code> module posts to <code>/api/subscribe</code> when you
+						give it <code>endpoint="/api/subscribe"</code>. Off by default: the owner turns it on at
+						<code>/admin/subscribers</code> (site setting <code>subscribers_enabled</code>, table
+						from <code>0061_subscribers.sql</code>). Signups are rate limited per address, a repeat
+						gets the same answer as a new one, and a honeypot field catches bots. Each new address
+						emails <code>CONTACT_NOTIFY_EMAIL</code> once. The admin list masks names and addresses,
+						and <code>/api/subscribers?format=csv</code> is refused until the owner turns on PII
+						reveal. Everyone can leave at <code>/unsubscribe/&lt;token&gt;</code>: opening the link
+						asks, the button does it.
+					</p>
+				</div>
+				<div class="callout-card">
 					<h3>Redirects</h3>
 					<p>
 						Admins manage old-to-new addresses at <code>/admin/redirects</code> (migration
@@ -681,9 +824,36 @@ bun run deploy`;
 						look signed out on <code>www</code>. The site sends <code>www.</code> + the host in
 						<code>site.url</code> to that host (301 for reads, 308 for anything else), except
 						webhook and cron paths. It never redirects on localhost, <code>*.pages.dev</code>,
-						previews or tunnels. Every host that is not the one in <code>site.url</code> is served
-						with <code>X-Robots-Tag: noindex</code>, so a preview never competes with production in
-						search.
+						previews or tunnels. A request that reached the Worker over plain HTTP (Cloudflare's
+						<code>cf-visitor</code> or <code>x-forwarded-proto</code>) is sent to the same address
+						on https first, never on localhost. Every host that is not the one in
+						<code>site.url</code>
+						is served with <code>X-Robots-Tag: noindex</code>, so a preview never competes with
+						production in search.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>OAuth redirect address</h3>
+					<p>
+						The GitHub and Discord <code>redirect_uri</code> is built with
+						<code>publicOrigin()</code>
+						(<code>src/lib/utils/public-origin.ts</code>), not <code>url.origin</code>. Behind a
+						tunnel or proxy the Worker can see plain http for a page the visitor loaded over https,
+						and a
+						<code>redirect_uri</code>
+						that differs from the one registered with the provider is refused. An
+						<code>x-forwarded-proto: https</code> header upgrades http to https; nothing ever downgrades.
+					</p>
+				</div>
+				<div class="callout-card">
+					<h3>Fetching a user-supplied URL</h3>
+					<p>
+						Never call a bare <code>fetch(url)</code> on an address a person wrote. Use
+						<code>safeFetch</code> from <code>src/lib/server/ssrf.ts</code>: it refuses private,
+						loopback, link-local and metadata addresses (including decimal, hex, octal and
+						IPv4-mapped spellings), re-checks every redirect, and always has a timeout. Pass
+						<code>resolve: dohResolve()</code> to also refuse a public name that points at a private
+						address. See <code>docs/SSRF.md</code>.
 					</p>
 				</div>
 				<div class="callout-card">
@@ -901,6 +1071,49 @@ bun run deploy`;
 			</p>
 		</section>
 
+		<section id="client-helpers" class="docs-section">
+			<h2>Client Helpers and Offline</h2>
+			<p>
+				Small tested helpers for browser state, in <code>src/lib/utils/</code>. None changes a page
+				until the page uses it. Details are in <code>docs/CLIENT_HELPERS.md</code>.
+			</p>
+			<ul>
+				<li>
+					<code>persisted.ts</code>: a versioned localStorage store with debounced save, flush on
+					page hide, per-field validation, migrations, and a safe fallback for a corrupt store.
+				</li>
+				<li><code>history.ts</code>: undo and redo with batched checkpoints.</li>
+				<li>
+					<code>form-guard.ts</code> and <code>form-draft.ts</code>: one submit at a time, a plain
+					failure notice that keeps what was typed, a dialog before a destructive action, and draft
+					autosave. Used on <code>/admin/redirects</code> and <code>/admin/settings/pricing</code>.
+				</li>
+				<li>
+					<code>url-state.ts</code>: the address as the one source of truth for filters and page, so
+					Back works. Used on <code>/admin/orders</code>.
+				</li>
+				<li>
+					<code>polling.ts</code>: polling that pauses in a hidden tab, backs off on errors, and
+					keeps stale data while failing.
+				</li>
+				<li>
+					<code>image-prep.ts</code>: strips GPS and camera data from photos before upload (the CMS
+					image field has a checkbox, on by default), makes thumbnails, and lists the file types
+					that open inline.
+				</li>
+			</ul>
+			<h3 id="offline-mode">Offline mode (off by default)</h3>
+			<p>
+				Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the
+				service worker in <code>src/service-worker.ts</code>. It precaches the build, serves pages
+				network first, and shows <code>/offline.html</code> when there is no network. It never
+				caches
+				<code>/admin</code>, <code>/api</code>, <code>/auth</code>, <code>/setup</code>,
+				<code>/cart</code>, or private responses. Setting the flag back to false removes the worker
+				and its caches on the next visit. See <code>docs/OFFLINE.md</code>.
+			</p>
+		</section>
+
 		<div class="docs-group" id="group-operate">
 			<p class="docs-group-label"><span aria-hidden="true">03</span> Run your site</p>
 			<p class="docs-group-blurb">Sign-in, roles, and everything an admin watches.</p>
@@ -916,9 +1129,15 @@ bun run deploy`;
 				Authentication fails closed if D1 or <code>SESSION_SECRET</code> is unavailable.
 			</p>
 			<p>
-				You can sign in with email and password, or with GitHub and Discord once those providers are
-				configured. The main routes are <code>/setup</code>, <code>/auth/login</code>,
-				<code>/auth/signup</code>, and <code>/reset</code>.
+				You can sign in with email and password, or with GitHub, Discord and Google once those
+				providers are configured (Google is opt-in: add its client id and secret on the Auth Keys
+				admin; see
+				<code>docs/GOOGLE_AUTH.md</code>). The main routes are <code>/setup</code>,
+				<code>/auth/login</code>,
+				<code>/auth/signup</code>, and <code>/reset</code>. Password sign-in counts failures per
+				address and per email (KV). Sign-up is limited to 5 accounts in ten minutes and 20 a day per
+				address, counted in D1 before the password is hashed, so a script cannot spend your CPU for
+				free.
 			</p>
 			<div class="callout-grid">
 				<div class="callout-card">
@@ -933,10 +1152,10 @@ bun run deploy`;
 					<h3>2. Lock Setup</h3>
 					<p>
 						After owner/config state exists, only the authenticated owner can change setup or manage
-						authentication keys. GitHub and Discord validate unexpired one-time state in D1,
+						authentication keys. GitHub, Discord and Google validate unexpired one-time state in D1,
 						exchange the provider code, then atomically consume that state before changing accounts
-						or sessions. Discord does not bootstrap ownership; it inherits owner status only when
-						linked or matched to the configured GitHub owner account.
+						or sessions. Discord and Google do not bootstrap ownership; they inherit owner status
+						only when linked or matched to the configured GitHub owner account.
 					</p>
 				</div>
 				<div class="callout-card">
@@ -1000,6 +1219,88 @@ bun run deploy`;
 					</p>
 				</div>
 			</div>
+		</section>
+
+		<section id="access-gate" class="docs-section">
+			<h2>Sign-up and Sign-in Access</h2>
+			<p>
+				Both controls are open by default. On <code>/admin/settings</code> the owner can close
+				account creation (<code>ALLOW_SIGNUPS</code>) and set a sign-in allowlist (<code
+					>LOGIN_ALLOWLIST</code
+				>, one email per line). The owner always passes both, and nobody is signed out. The gate
+				runs in the sign-up and sign-in routes and in the GitHub and Discord callbacks. An
+				environment variable of the same name pins the policy and makes the form read-only. The API
+				is <code>/api/admin/settings/access</code>. Details:
+				<code>docs/ACCESS_GATE.md</code>.
+			</p>
+		</section>
+
+		<section id="early-access" class="docs-section">
+			<h2>Early-access Waitlist</h2>
+			<p>
+				While coming-soon mode is on, the holding page carries an email form that posts to
+				<code>/api/early-access</code>. It is idempotent, has a hidden honeypot field, is rate
+				limited, and creates no session. The list is at <code>/admin/early-access</code> (the
+				<code>contact</code> area). Addresses are masked; the CSV (<code
+					>/api/early-access?format=csv</code
+				>) is only served to someone who may reveal PII and has reveal switched on. Details:
+				<code>docs/EARLY_ACCESS.md</code>.
+			</p>
+		</section>
+
+		<section id="contact-messages" class="docs-section">
+			<h2>Contact Messages</h2>
+			<p>
+				Set <code>CONTACT_NOTIFY_EMAIL</code> and every new contact message is emailed to that
+				address (once only, through the email log; the visitor is in Reply-To). Without it nothing
+				is sent. On <code>/admin/contact-form-submissions</code> an admin with the contact area can
+				mark a message as spam: it is resolved, hidden from the inbox, listed under <em>Spam</em>,
+				and can be restored. Both actions are in the audit log. Details:
+				<code>docs/CONTACT_MESSAGES.md</code>.
+			</p>
+		</section>
+
+		<section id="cms-content-loss" class="docs-section">
+			<h2>CMS Content-loss Guard</h2>
+			<p>
+				The rich-text editor cannot model an inline SVG, a figure or a table; left alone it would
+				flatten them into prose on save and report success. They are now kept verbatim as preserved
+				blocks (edit them in the HTML view), and the update API refuses a save that lowers their
+				count with a <code>409</code> that names what would be lost. The editor asks you to confirm;
+				a confirmed save sends <code>allowContentLoss</code> and is audited. Details:
+				<code>docs/CMS_CONTENT_LOSS.md</code>.
+			</p>
+		</section>
+
+		<section id="impersonation" class="docs-section">
+			<h2>Signing in as a User</h2>
+			<p>
+				On <code>/admin/users</code> an owner, a superadmin, or an admin with
+				<em>Manage users</em> can sign in as someone strictly below their own role to see what they
+				see. Never the owner, a peer, yourself, or from inside another impersonation. The real
+				person is stored server-side in the session and their privileges are re-read from the
+				database on every request: demote them and the impersonation ends on the next click. The
+				borrowed session holds only the areas the actor also holds. A banner with a
+				<strong>Stop impersonating</strong> button stays on screen; start, stop and refused attempts
+				are written to the audit log under the real actor. Endpoints:
+				<code>/api/admin/users/[id]/impersonate</code> and
+				<code>/api/auth/impersonation/stop</code> (POST, JSON only). Details:
+				<code>docs/IMPERSONATION.md</code>.
+			</p>
+		</section>
+
+		<section id="origin-guard" class="docs-section">
+			<h2>Cross-site Write Guard</h2>
+			<p>
+				A hook refuses any write (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>,
+				<code>DELETE</code>) that carries the session cookie but does not come from this site: the
+				<code>Origin</code> header must match, else the <code>Referer</code>, else
+				<code>Sec-Fetch-Site</code>, and <code>Origin: null</code> is refused. Webhooks and cron,
+				requests with an <code>Authorization</code> header (site API keys) and requests with no
+				session are exempt. It runs for every route, so a new endpoint cannot forget. SvelteKit's
+				own check covers form posts only; this covers JSON too. Details:
+				<code>docs/ORIGIN_GUARD.md</code>.
+			</p>
 		</section>
 
 		<section id="secrets-at-rest" class="docs-section">
@@ -1117,6 +1418,12 @@ bun run deploy`;
 						The response is read-only and aggregate-only — exactly what <code>/admin</code> shows. Rotate
 						replaces the token; Revoke cuts the dashboard off on its next read. A site that has never
 						issued one answers 401 to every request.
+					</p>
+					<p>
+						<strong>Add to StarSpace Dashboard</strong> does the issuing and the hand-off in one click:
+						it sends this tab to the dashboard with the site, token, and name in the URL fragment (never
+						the query string, so no server log or Referer sees it). It replaces the current token, and
+						the dashboard asks you to confirm before it connects.
 					</p>
 				</div>
 				<div class="callout-card">
@@ -1379,6 +1686,15 @@ bunx wrangler secret put CRON_SECRET   # same value as on the Pages project`}
 				Set app secrets in Cloudflare dashboard or Wrangler secrets for production. Avoid committing
 				raw secrets to source control.
 			</p>
+			<h3 id="database-identity">Database identity check</h3>
+			<p>
+				Set <code>DATABASE_APP_ID</code> to a stable id for the site and the first request claims
+				the bound D1 for it; a database that belongs to another id is refused with a 503 (<code
+					>/api/health</code
+				>
+				still answers). Unset, nothing is checked and one loud line is logged per isolate. See
+				<code>docs/DATABASE_IDENTITY.md</code>.
+			</p>
 		</section>
 
 		<section id="database-migrations" class="docs-section">
@@ -1483,6 +1799,11 @@ bun run db:migrate:list`}
 					<ul>
 						<li><code>bun run deploy</code> builds then deploys .svelte-kit/cloudflare.</li>
 						<li><code>bun run validate:contrast</code> checks theme contrast.</li>
+						<li>
+							<code>bun run validate:spacing</code> fails when a padding, margin or gap uses a fixed
+							length instead of a <code>--spacing-*</code> token; <code>bun run fix:spacing</code> snaps
+							them.
+						</li>
 						<li><code>bun run validate:all</code> runs check + test + contrast validation.</li>
 					</ul>
 				</div>
@@ -1497,6 +1818,22 @@ bun run db:migrate:list`}
 							<code>check:queries</code> catch binding, migration and SQL mistakes early.
 						</li>
 						<li><code>bun run check:watch</code> keeps svelte-check running.</li>
+						<li>
+							<code>bun run check:branding</code> scans the built output of a customized app for
+							leftover template names, an empty prerender and a relative <code>og:image</code>. It
+							does nothing while <code>site.slug</code> is still <code>nebulakit</code>.
+						</li>
+						<li>
+							<code>bun run format:check</code> runs <code>prettier --check</code> over the
+							repository (CI runs it). <code>bun run audit:deps</code> prints a
+							<code>bun audit</code>
+							report and exits 0 unless <code>NEBULAKIT_AUDIT_STRICT=true</code>. Dependabot opens
+							weekly grouped updates for bun and GitHub Actions.
+						</li>
+						<li>
+							<code>bun run check:pages-size</code> fails when a built file is over 25 MiB, the most Cloudflare
+							Pages accepts for one file. Run it after a build.
+						</li>
 						<li><code>bun run build:dafny</code> compiles the Dafny proof cores to JavaScript.</li>
 						<li><code>bun run setup:cf</code> creates the Cloudflare resources for you.</li>
 						<li><code>bun run dev:tunnel</code> starts the dev server behind a public tunnel.</li>
@@ -1537,8 +1874,23 @@ bun run test:coverage
 bun run test:e2e
 
 # Run all tests (unit + E2E)
-bun run test:all`}
+bun run test:all
+
+# Accessibility: axe over every page in a browser, and the browserless unit layer
+bun run test:a11y
+bun run test:a11y:unit`}
 			/>
+			<p>
+				The accessibility gate targets WCAG 2.2 Level AA. <code>bun run test:a11y</code> runs
+				axe-core over every route in light and dark themes at 1280 and 375 px wide, plus open
+				dialogs, menus, toasts and form errors, and checks focus, target size, reflow, and text
+				spacing. A new page is covered automatically; one that cannot be visited needs a reason in
+				<code>tests/a11y/routes.ts</code>. Automated checks find only part of WCAG, so the gate
+				comes with a written manual checklist (keyboard, screen reader, zoom, forced colours,
+				reduced motion). See
+				<code>docs/ACCESSIBILITY.md</code>. The public <code>/accessibility</code> page states the target
+				and tells visitors how to report a barrier.
+			</p>
 			<p>
 				Vitest enforces a 95% floor for lines, statements, functions, and branches. A change is not
 				ready when any metric falls below that threshold.
@@ -1580,8 +1932,14 @@ bun run test:all`}
 			/>
 			<p>
 				<code>/media/&lt;key&gt;</code> streams uploaded files from the R2 bucket, with byte ranges
-				so video plays on iOS. <code>/privacy</code> and <code>/terms</code> ship as template text. Replace
-				both with your own before you launch.
+				so video plays on iOS, and answers a conditional request (weak, listed or <code>*</code>
+				<code>If-None-Match</code>) with a 304 that repeats the cache header. <code>/privacy</code>
+				and <code>/terms</code> ship as template text. Replace both with your own before you launch.
+				Admin image uploads (<code>/api/admin/upload</code>) are typed by their leading bytes, not
+				the declared MIME type: only real PNG, JPEG, GIF and WebP files are stored, and a file whose
+				declared type disagrees with its bytes is refused. Anything else in the bucket is served as
+				a download, never inline. Metadata inside an image (EXIF, GPS) is stored as uploaded, so
+				strip it first if it must not be public.
 			</p>
 		</section>
 
@@ -1657,7 +2015,7 @@ bun run test:all`}
 			</p>
 		</footer>
 	</div>
-</main>
+</div>
 
 <style>
 	.docs-page {
@@ -1679,7 +2037,7 @@ bun run test:all`}
 	}
 
 	.docs-header h1 {
-		font-size: 2.5rem;
+		font-size: clamp(1.75rem, 9vw, 2.5rem);
 		font-weight: 700;
 		color: var(--color-text);
 		margin-bottom: var(--spacing-md);
@@ -1767,12 +2125,12 @@ bun run test:all`}
 	.docs-nav-label span,
 	.docs-group-label span {
 		color: var(--color-primary);
-		margin-right: 0.25rem;
+		margin-right: var(--spacing-xs);
 	}
 
 	.docs-nav a {
 		display: block;
-		padding: 0.3rem var(--spacing-sm);
+		padding: var(--spacing-xs) var(--spacing-sm);
 		color: var(--color-text-secondary);
 		text-decoration: none;
 		border-left: 2px solid transparent;
@@ -1803,7 +2161,7 @@ bun run test:all`}
 	.docs-tile {
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: var(--spacing-xs);
 		padding: var(--spacing-md);
 		background-color: var(--color-surface);
 		border: 1px solid var(--color-border);
@@ -1845,7 +2203,7 @@ bun run test:all`}
 	}
 
 	.docs-group-blurb {
-		margin: 0.25rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-text-secondary);
 	}
 
@@ -1956,7 +2314,7 @@ bun run test:all`}
 		overflow-wrap: anywhere;
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		background-color: var(--color-surface);
 		border-radius: var(--radius-sm);
 		color: var(--color-text);
@@ -2086,7 +2444,7 @@ bun run test:all`}
 	.quickstart-tag {
 		display: inline-flex;
 		align-items: center;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		font-size: 0.8rem;
 		font-weight: 600;
 		border-radius: 999px;
@@ -2096,9 +2454,9 @@ bun run test:all`}
 	}
 
 	.quickstart-tag--recommended {
-		background-color: var(--color-primary);
+		background-color: var(--color-primary-solid);
 		border-color: var(--color-primary);
-		color: var(--color-background);
+		color: var(--color-on-solid);
 	}
 
 	.quickstart-window {
@@ -2112,14 +2470,14 @@ bun run test:all`}
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.6rem 0.8rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		background-color: var(--color-surface);
 	}
 
 	.window-controls {
 		display: flex;
-		gap: 0.35rem;
+		gap: var(--spacing-xs);
 	}
 
 	.window-dot {
@@ -2162,13 +2520,13 @@ bun run test:all`}
 	}
 
 	.quickstart-line--comment {
-		margin-top: 0.15rem;
+		margin-top: var(--spacing-2xs);
 	}
 
 	.quickstart-line--command {
 		display: flex;
 		align-items: baseline;
-		gap: 0.4rem;
+		gap: var(--spacing-sm);
 	}
 
 	.token-comment {
@@ -2177,7 +2535,7 @@ bun run test:all`}
 
 	.token-prompt {
 		color: var(--color-success);
-		margin-right: 0.4rem;
+		margin-right: var(--spacing-sm);
 	}
 
 	.token-bin {

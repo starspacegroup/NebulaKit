@@ -178,7 +178,7 @@
 	.admin-status {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p,
@@ -199,7 +199,7 @@
 	}
 	.card,
 	.list > li {
-		padding: 1rem;
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -208,26 +208,26 @@
 	.update {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	.row {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.check {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	fieldset {
 		margin: 0;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 	}
@@ -235,7 +235,7 @@
 	select,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -244,7 +244,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-md);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -260,12 +260,12 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.now li {
 		display: grid;
 		grid-template-columns: minmax(8rem, 12rem) auto 1fr;
-		gap: 0.5rem 1rem;
+		gap: var(--spacing-sm) var(--spacing-md);
 		align-items: baseline;
 	}
 	@media (max-width: 40rem) {
@@ -280,17 +280,17 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.pill {
-		padding: 0.1rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text-secondary);
 		font-size: 0.75rem;
 	}
 	.updates p {
-		margin: 0.125rem 0 0;
+		margin: var(--spacing-2xs) 0 0;
 		overflow-wrap: anywhere;
 	}
 	.ok {
@@ -298,7 +298,7 @@
 	}
 	.error {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-error);
 	}
 </style>

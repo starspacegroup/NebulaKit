@@ -247,7 +247,7 @@
 
 	.filedrop__rejections {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-error);
 		font-size: 0.8125rem;
 		font-weight: 600;

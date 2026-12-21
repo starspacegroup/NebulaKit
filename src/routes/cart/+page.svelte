@@ -77,6 +77,33 @@
 		await tick();
 		problemsBox?.focus();
 	}
+	let savingList = $state(false);
+	let listProblem = $state('');
+
+	/** The cart becomes a wishlist the signed-in user can share (docs/WISHLISTS.md). */
+	async function saveAsWishlist() {
+		savingList = true;
+		listProblem = '';
+		try {
+			const response = await fetch('/api/wishlists', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					title: 'My wishlist',
+					lines: cart.map((line) => ({ productId: line.productId, quantity: line.quantity }))
+				})
+			});
+			if (response.status === 401) {
+				location.href = '/auth/login?next=/cart';
+				return;
+			}
+			const body = await response.json();
+			if (!response.ok) listProblem = body.error ?? 'Could not save the wishlist.';
+			else location.href = `/wishlists/${body.id}`;
+		} finally {
+			savingList = false;
+		}
+	}
 	let placed = $state<{ id: string; totalCents: number; currency: string } | null>(null);
 
 	// Coming back from the payment page with ?order=…, the cart has been paid for.
@@ -272,7 +299,7 @@
 
 <SharingMeta title="Cart" noindex={true} />
 
-<section class="cart">
+<section class="cart page-fill">
 	<h1>Cart</h1>
 
 	{#if returnedOrder}
@@ -310,161 +337,186 @@
 		<p>Your cart is empty.</p>
 		<p><a href="/shop">Browse the shop</a></p>
 	{:else}
-		<ul class="lines">
-			{#each cart as line (line.productId)}
-				<li>
-					<a href="/shop/{line.slug}">{line.name}</a>
-					<label>
-						<span class="sr-only">Quantity for {line.name}</span>
-						<input
-							type="number"
-							min="1"
-							step="1"
-							value={line.quantity}
-							onchange={(e) =>
-								update(setQuantity(cart, line.productId, e.currentTarget.valueAsNumber))}
+		<div class="split">
+			<div class="cart-main">
+				<ul class="lines">
+					{#each cart as line (line.productId)}
+						<li>
+							<a href="/shop/{line.slug}">{line.name}</a>
+							<label>
+								<span class="sr-only">Quantity for {line.name}</span>
+								<input
+									type="number"
+									min="1"
+									step="1"
+									value={line.quantity}
+									onchange={(e) =>
+										update(setQuantity(cart, line.productId, e.currentTarget.valueAsNumber))}
+								/>
+							</label>
+							<span>{formatMoney(lineTotal(line), quote?.currency ?? line.currency)}</span>
+							<button
+								type="button"
+								aria-label="Remove {line.name}"
+								onclick={() => update(removeFromCart(cart, line.productId))}>Remove</button
+							>
+						</li>
+					{/each}
+				</ul>
+				{#if quote}
+					{#if quote.regional?.notice}
+						<p class="notice" role="status">
+							{quote.regional.notice}
+							Without it this cart would be {formatMoney(quote.baseSubtotalCents, quote.currency)}.
+						</p>
+					{/if}
+					<dl class="totals" aria-live="polite">
+						<div>
+							<dt>Subtotal</dt>
+							<dd>{formatMoney(quote.subtotalCents, quote.currency)}</dd>
+						</div>
+						<div>
+							<dt>Shipping</dt>
+							<dd>{formatMoney(quote.shippingCents, quote.currency)}</dd>
+						</div>
+						<div>
+							<dt>Tax</dt>
+							<dd>{formatMoney(quote.taxCents, quote.currency)}</dd>
+						</div>
+						<div class="grand">
+							<dt>Total</dt>
+							<dd>{formatMoney(quote.totalCents, quote.currency)}</dd>
+						</div>
+					</dl>
+				{:else}
+					<p class="subtotal">
+						Subtotal {formatMoney(cartSubtotalCents(cart), currency)}{quoteFailed
+							? ' (could not be confirmed just now)'
+							: ''}. Shipping and tax are added when you place the order.
+					</p>
+				{/if}
+
+				<p class="wish">
+					<button type="button" onclick={saveAsWishlist} disabled={savingList}>
+						{savingList ? 'Saving…' : 'Save this cart as a wishlist'}
+					</button>
+					{#if listProblem}<span class="problems" role="alert">{listProblem}</span>{/if}
+				</p>
+			</div>
+
+			<form onsubmit={checkout}>
+				<h2>Checkout</h2>
+				<label>Email <input type="email" bind:value={email} required autocomplete="email" /></label>
+				{#if shipping}
+					<fieldset>
+						<legend>Shipping address</legend>
+						<label>Name <input bind:value={address.name} required autocomplete="name" /></label>
+						<label
+							>Address <input
+								bind:value={address.line1}
+								required
+								autocomplete="address-line1"
+							/></label
+						>
+						<label
+							>Address line 2 <input
+								bind:value={address.line2}
+								autocomplete="address-line2"
+							/></label
+						>
+						<label
+							>City <input
+								bind:value={address.city}
+								required
+								autocomplete="address-level2"
+							/></label
+						>
+						<label
+							>State or region <input
+								bind:value={address.state}
+								autocomplete="address-level1"
+							/></label
+						>
+						<label
+							>Postal code <input
+								bind:value={address.postalCode}
+								required
+								autocomplete="postal-code"
+							/></label
+						>
+						<label
+							>Country (2 letters) <input
+								bind:value={address.country}
+								required
+								minlength="2"
+								maxlength="2"
+								autocomplete="country"
+							/></label
+						>
+					</fieldset>
+				{/if}
+				{#if stripeKey}
+					<fieldset class="payment">
+						<legend>Payment</legend>
+						<CardField
+							bind:this={card}
+							bind:ready={cardReady}
+							publishableKey={stripeKey}
+							amountCents={quote?.totalCents ?? cartSubtotalCents(cart)}
+							currency={quote?.currency ?? currency}
 						/>
-					</label>
-					<span>{formatMoney(lineTotal(line), quote?.currency ?? line.currency)}</span>
+					</fieldset>
+				{/if}
+				<div
+					class="problems-box"
+					bind:this={problemsBox}
+					tabindex="-1"
+					aria-live="assertive"
+					data-testid="checkout-problems"
+				>
+					{#if problems.length}
+						<ul class="problems" role="alert">
+							{#each problems as problem (problem)}<li>{problem}</li>{/each}
+						</ul>
+					{/if}
+				</div>
+				{#if cancelled}
+					<p role="status">Your order was cancelled. Nothing was charged.</p>
+				{/if}
+				<button type="submit" disabled={placing || (!!stripeKey && !cardReady)}>
+					{#if placing}
+						{stripeKey ? 'Paying…' : 'Placing order…'}
+					{:else if stripeKey && quote}
+						Pay {formatMoney(quote.totalCents, quote.currency)}
+					{:else if stripeKey}
+						Pay
+					{:else}
+						Place order
+					{/if}
+				</button>
+				{#if stripeKey && pendingOrderId}
 					<button
 						type="button"
-						aria-label="Remove {line.name}"
-						onclick={() => update(removeFromCart(cart, line.productId))}>Remove</button
+						class="cancel"
+						onclick={cancelOrder}
+						disabled={cancelling || placing}
 					>
-				</li>
-			{/each}
-		</ul>
-		{#if quote}
-			{#if quote.regional?.notice}
-				<p class="notice" role="status">
-					{quote.regional.notice}
-					Without it this cart would be {formatMoney(quote.baseSubtotalCents, quote.currency)}.
-				</p>
-			{/if}
-			<dl class="totals" aria-live="polite">
-				<div>
-					<dt>Subtotal</dt>
-					<dd>{formatMoney(quote.subtotalCents, quote.currency)}</dd>
-				</div>
-				<div>
-					<dt>Shipping</dt>
-					<dd>{formatMoney(quote.shippingCents, quote.currency)}</dd>
-				</div>
-				<div>
-					<dt>Tax</dt>
-					<dd>{formatMoney(quote.taxCents, quote.currency)}</dd>
-				</div>
-				<div class="grand">
-					<dt>Total</dt>
-					<dd>{formatMoney(quote.totalCents, quote.currency)}</dd>
-				</div>
-			</dl>
-		{:else}
-			<p class="subtotal">
-				Subtotal {formatMoney(cartSubtotalCents(cart), currency)}{quoteFailed
-					? ' (could not be confirmed just now)'
-					: ''}. Shipping and tax are added when you place the order.
-			</p>
-		{/if}
-
-		<form onsubmit={checkout}>
-			<h2>Checkout</h2>
-			<label>Email <input type="email" bind:value={email} required autocomplete="email" /></label>
-			{#if shipping}
-				<fieldset>
-					<legend>Shipping address</legend>
-					<label>Name <input bind:value={address.name} required autocomplete="name" /></label>
-					<label
-						>Address <input
-							bind:value={address.line1}
-							required
-							autocomplete="address-line1"
-						/></label
-					>
-					<label
-						>Address line 2 <input bind:value={address.line2} autocomplete="address-line2" /></label
-					>
-					<label
-						>City <input bind:value={address.city} required autocomplete="address-level2" /></label
-					>
-					<label
-						>State or region <input
-							bind:value={address.state}
-							autocomplete="address-level1"
-						/></label
-					>
-					<label
-						>Postal code <input
-							bind:value={address.postalCode}
-							required
-							autocomplete="postal-code"
-						/></label
-					>
-					<label
-						>Country (2 letters) <input
-							bind:value={address.country}
-							required
-							minlength="2"
-							maxlength="2"
-							autocomplete="country"
-						/></label
-					>
-				</fieldset>
-			{/if}
-			{#if stripeKey}
-				<fieldset class="payment">
-					<legend>Payment</legend>
-					<CardField
-						bind:this={card}
-						bind:ready={cardReady}
-						publishableKey={stripeKey}
-						amountCents={quote?.totalCents ?? cartSubtotalCents(cart)}
-						currency={quote?.currency ?? currency}
-					/>
-				</fieldset>
-			{/if}
-			<div
-				class="problems-box"
-				bind:this={problemsBox}
-				tabindex="-1"
-				aria-live="assertive"
-				data-testid="checkout-problems"
-			>
-				{#if problems.length}
-					<ul class="problems" role="alert">
-						{#each problems as problem (problem)}<li>{problem}</li>{/each}
-					</ul>
+						{cancelling ? 'Cancelling…' : 'Cancel order'}
+					</button>
 				{/if}
-			</div>
-			{#if cancelled}
-				<p role="status">Your order was cancelled. Nothing was charged.</p>
-			{/if}
-			<button type="submit" disabled={placing || (!!stripeKey && !cardReady)}>
-				{#if placing}
-					{stripeKey ? 'Paying…' : 'Placing order…'}
-				{:else if stripeKey && quote}
-					Pay {formatMoney(quote.totalCents, quote.currency)}
-				{:else if stripeKey}
-					Pay
-				{:else}
-					Place order
-				{/if}
-			</button>
-			{#if stripeKey && pendingOrderId}
-				<button type="button" class="cancel" onclick={cancelOrder} disabled={cancelling || placing}>
-					{cancelling ? 'Cancelling…' : 'Cancel order'}
-				</button>
-			{/if}
-		</form>
+			</form>
+		</div>
 	{/if}
 </section>
 
 <style>
 	.cart {
-		max-width: 44rem;
-		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
+	}
+	/* The form sits beside the lines on a wide screen and below them on a phone. */
+	.cart-main {
+		min-width: 0;
 	}
 	.lines {
 		list-style: none;
@@ -475,8 +527,8 @@
 		display: grid;
 		grid-template-columns: 1fr auto auto auto;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.5rem 0;
+		gap: var(--spacing-smd);
+		padding: var(--spacing-sm) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	@media (max-width: 30rem) {
@@ -488,27 +540,27 @@
 	fieldset {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		border: 0;
 		padding: 0;
 		margin: 0;
 	}
 	fieldset {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	legend {
 		font-weight: 600;
 		padding: 0;
-		margin-bottom: 0.5rem;
+		margin-bottom: var(--spacing-sm);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input {
 		min-height: 2.75rem;
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -520,7 +572,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-background);
@@ -546,7 +598,7 @@
 		outline-offset: 2px;
 	}
 	.payment {
-		margin-top: 0.5rem;
+		margin-top: var(--spacing-sm);
 	}
 	button:focus-visible {
 		outline: 3px solid var(--color-primary);
@@ -554,24 +606,24 @@
 	}
 	.problems {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-danger);
 	}
 	.subtotal {
 		color: var(--color-text-secondary);
 	}
 	.notice {
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		border: 1px solid var(--color-success);
 		border-radius: var(--radius-md);
 	}
 	.totals {
-		margin: 1rem 0;
+		margin: var(--spacing-md) 0;
 	}
 	.totals div {
 		display: flex;
 		justify-content: space-between;
-		padding: 0.25rem 0;
+		padding: var(--spacing-xs) 0;
 	}
 	.totals dt {
 		color: var(--color-text-secondary);

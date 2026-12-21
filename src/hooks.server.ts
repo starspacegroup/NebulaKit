@@ -1,5 +1,5 @@
 import { buildLinkHeader } from '$lib/agent-discovery';
-import { canonicalRedirect, withHostRobots } from '$lib/server/canonical-host';
+import { canonicalRedirect, httpsRedirect, withHostRobots } from '$lib/server/canonical-host';
 import {
 	isConvertibleHtml,
 	prefersMarkdown,
@@ -14,8 +14,16 @@ import {
 import { PERMISSIONS, parsePermissions } from '$lib/access/permissions';
 import { effectiveRole } from '$lib/access/roles';
 import { auditAround } from '$lib/server/audit';
+import {
+	checkDatabaseIdentity,
+	isIdentityExempt,
+	mismatchResponse
+} from '$lib/server/database-identity';
+import { checkOrigin, crossSiteResponse, originInputFor } from '$lib/server/origin-guard';
+import { resolveImpersonation } from '$lib/server/impersonation';
 import { gatedResponse, isReachableWhileGated, readSiteMode } from '$lib/server/site-mode';
 import { withSecurityHeaders } from '$lib/server/security-headers';
+import { cacheHeadersFor, parsePublicCacheSetting } from '$lib/server/public-cache';
 import { trackSessionSeen } from '$lib/server/sign-ins';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
 import { getAuthSession } from '$lib/utils/db';
@@ -157,6 +165,18 @@ export async function authHandler({ event, resolve }: Parameters<Handle>[0]): Pr
 					isSuperAdmin: role === 'superadmin',
 					canViewStats: userRecord.can_view_stats === 1 || permissions.includes('stats')
 				};
+				// Signed in as someone else: the actor named in the stored session is re-read
+				// and the rule re-applied now. Any doubt ends the session (fail closed).
+				if (stored.impersonatorId) {
+					const resolved = await resolveImpersonation(
+						db,
+						event.platform,
+						stored.impersonatorId,
+						event.locals.user
+					);
+					if (!resolved) throw new Error('Impersonation is no longer permitted');
+					event.locals.user = resolved;
+				}
 			}
 		} catch {
 			// Unknown, expired, or unverifiable session — clear the stale cookie.
@@ -306,7 +326,9 @@ export const agentDiscoveryHandler: Handle = async ({ event, resolve }) => {
 
 	if (!isConvertibleHtml(response)) return response;
 
-	response.headers.set('Link', buildLinkHeader());
+	// append, never set: SvelteKit already sends its own `Link` modulepreload
+	// hints, and replacing them costs every page its early asset loading.
+	response.headers.append('Link', buildLinkHeader());
 	response.headers.set('Vary', 'Accept');
 
 	if (!prefersMarkdown(event.request.headers.get('accept'))) return response;
@@ -338,6 +360,44 @@ export const securityHeadersHandler: Handle = async ({ event, resolve }) =>
 	withSecurityHeaders(await resolve(event));
 
 /**
+ * Edge-cache headers for anonymous public pages (public-cache.ts, docs/PUBLIC_PAGE_CACHE.md). Off
+ * unless `PUBLIC_PAGE_CACHE` names a route class. Sits just inside the security headers so it sees the
+ * final response, including `Set-Cookie` and the `no-store` the markdown variant carries.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const publicCacheHandler: Handle = async ({ event, resolve }) => {
+	const setting = (event.platform?.env as Record<string, string | undefined> | undefined)
+		?.PUBLIC_PAGE_CACHE;
+	const response = await resolve(event);
+	if (!setting) return response;
+	const headers = cacheHeadersFor(
+		parsePublicCacheSetting(setting),
+		{
+			method: event.request.method,
+			routeId: event.route.id,
+			signedIn: Boolean(event.locals.user),
+			hasAuthorization: event.request.headers.has('authorization')
+		},
+		{
+			status: response.status,
+			contentType: response.headers.get('content-type'),
+			hasSetCookie: response.headers.has('set-cookie'),
+			hasCacheControl: response.headers.has('cache-control')
+		}
+	);
+	if (!headers) return response;
+	try {
+		for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+		return response;
+	} catch {
+		const copy = new Response(response.body, response);
+		for (const [name, value] of Object.entries(headers)) copy.headers.set(name, value);
+		return copy;
+	}
+};
+
+/**
  * `X-Robots-Tag: noindex` on every /auth and /api/auth response
  * (public-sign-in.ts). Decorates only; a fetch passthrough's immutable
  * headers get a copy.
@@ -357,7 +417,8 @@ export const authRobotsHandler: Handle = async ({ event, resolve }) => {
 };
 
 /**
- * Canonical host (src/lib/server/canonical-host.ts): `www.<site host>` is sent
+ * Canonical host (src/lib/server/canonical-host.ts): a plain-HTTP request that reached the
+ * Worker goes to https first (never on localhost); `www.<site host>` is sent
  * to the host in site.config (301 for GET/HEAD, 308 otherwise) because the
  * session cookie is host-only, and every other non-canonical host (localhost,
  * *.pages.dev, previews, tunnels) is answered normally with
@@ -370,6 +431,8 @@ export const authRobotsHandler: Handle = async ({ event, resolve }) => {
  * Exported for direct unit testing (sequence() needs Kit's request store).
  */
 export const canonicalHostHandler: Handle = async ({ event, resolve }) => {
+	const toHttps = httpsRedirect(event.url, event.request.method, event.request.headers);
+	if (toHttps) return toHttps;
 	const redirect = canonicalRedirect(event.url, event.request.method);
 	if (redirect) return redirect;
 	return withHostRobots(await resolve(event), event.url.hostname);
@@ -434,12 +497,44 @@ export const siteModeHandler: Handle = async ({ event, resolve }) => {
 	return gatedResponse(event.request.method);
 };
 
+/**
+ * Refuses to serve when the bound D1 belongs to another app (opt-in through
+ * `DATABASE_APP_ID`, open when unset; docs/DATABASE_IDENTITY.md). Inside
+ * usageHandler so a refusal is still counted as an invocation.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const databaseIdentityHandler: Handle = async ({ event, resolve }) => {
+	const env = event.platform?.env;
+	if (env?.DATABASE_APP_ID?.trim() && !isIdentityExempt(event.url.pathname)) {
+		const result = await checkDatabaseIdentity(env.DB, env.DATABASE_APP_ID);
+		if (result.status === 'mismatch') return mismatchResponse();
+	} else if (!env?.DATABASE_APP_ID?.trim()) {
+		await checkDatabaseIdentity(env?.DB, undefined);
+	}
+	return resolve(event);
+};
+
+/**
+ * Refuses a cross-site write that rides on the session cookie (docs/ORIGIN_GUARD.md).
+ * Runs before `authHandler`, so a refused request never reaches a route.
+ *
+ * Exported for direct unit testing (sequence() needs Kit's request store).
+ */
+export const originGuardHandler: Handle = async ({ event, resolve }) => {
+	if (checkOrigin(originInputFor(event)) === 'deny') return crossSiteResponse();
+	return resolve(event);
+};
+
 // Combine all hooks
 export const handle = sequence(
 	securityHeadersHandler,
+	publicCacheHandler,
 	authRobotsHandler,
 	usageHandler,
+	databaseIdentityHandler,
 	canonicalHostHandler,
+	originGuardHandler,
 	redirectsHandler,
 	agentDiscoveryHandler,
 	auditHandler,

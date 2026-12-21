@@ -271,8 +271,8 @@
 	}
 
 	.btn-danger {
-		background: var(--color-error);
-		color: white;
+		background: var(--color-danger-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover:not(:disabled) {

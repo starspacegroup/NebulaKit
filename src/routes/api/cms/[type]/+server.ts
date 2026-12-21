@@ -4,6 +4,7 @@
  * GET  /api/cms/[type] - List items for a content type
  * POST /api/cms/[type] - Create a new item
  */
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import type { ContentItemFilters } from '$lib/cms/types';
 import { sanitizeRichtextFields } from '$lib/cms/sanitize';
 import { startGoLiveProof } from '$lib/cms/go-live';
@@ -110,6 +111,7 @@ export const POST: RequestHandler = async ({ platform, locals, params, request, 
 			platform?.context?.waitUntil(startGoLiveProof(db, item, publicUrl, runTimestampProofJob));
 		}
 
+		await invalidateLayoutChrome();
 		return json({ item }, { status: 201 });
 	} catch (err: any) {
 		if (err?.name === 'CmsFieldValidationError') throw error(400, err.message);

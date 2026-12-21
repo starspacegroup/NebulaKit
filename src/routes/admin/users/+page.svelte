@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
+	import { alertDialog, confirmDialog } from '$lib/ui';
 	import type { PageData } from './$types';
 	import { can, PERMISSIONS, PERMISSION_LABELS, canEditPermissions } from '$lib/access/permissions';
+	import { canImpersonate } from '$lib/access/impersonation';
 	import { assignableBy, canActOn, canGrant, effectiveRole, type Role } from '$lib/access/roles';
 
 	export let data: PageData;
@@ -37,6 +40,40 @@
 				: 'You can only act on people below your own role';
 		}
 		return null;
+	}
+
+	// Signing in as someone: the same pure rule the server applies. Null when allowed.
+	function impersonateBlockedReason(user: any): string | null {
+		const base = blockedReason(user);
+		if (base) return base;
+		const decision = canImpersonate(
+			{ ...data.user, impersonating: Boolean(data.user.impersonator) },
+			{ id: user.id, role: rowRole(user) }
+		);
+		return decision.ok ? null : (decision.reason ?? 'Not allowed');
+	}
+
+	async function impersonate(user: any) {
+		const who = user.name || user.email;
+		const ok = await confirmDialog({
+			title: `Sign in as ${who}?`,
+			description:
+				'You will see the site as they do. A banner stays on screen until you stop, and both steps are written to the audit log.',
+			confirmLabel: 'Sign in as them'
+		});
+		if (!ok) return;
+		const response = await fetch(`/api/admin/users/${user.id}/impersonate`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: '{}'
+		});
+		if (response.ok) {
+			const result = await response.json().catch(() => ({}));
+			window.location.assign(result.redirectTo || '/');
+			return;
+		}
+		const errorData = await response.json().catch(() => ({}));
+		await alertDialog(errorData.message || 'Could not start impersonation');
 	}
 
 	// Promoting needs the right to hand out the admin role; demoting does not.
@@ -193,9 +230,12 @@
 	}
 
 	async function toggleAdmin(userId: string, currentStatus: boolean) {
-		if (!confirm(`Are you sure you want to ${currentStatus ? 'demote' : 'promote'} this user?`)) {
-			return;
-		}
+		const ok = await confirmDialog({
+			title: `${currentStatus ? 'Demote' : 'Promote'} this user?`,
+			description: `Are you sure you want to ${currentStatus ? 'demote' : 'promote'} this user?`,
+			confirmLabel: currentStatus ? 'Demote' : 'Promote'
+		});
+		if (!ok) return;
 
 		try {
 			const response = await fetch(`/api/admin/users/${userId}`, {
@@ -213,18 +253,22 @@
 				}
 			} else {
 				const errorData = await response.json();
-				alert(errorData.message || 'Failed to update user');
+				void alertDialog(errorData.message || 'Failed to update user');
 			}
 		} catch (error) {
 			console.error('Update failed:', error);
-			alert('Failed to update user');
+			void alertDialog('Failed to update user');
 		}
 	}
 
 	async function deleteUser(userId: string, userName: string) {
-		if (!confirm(`Are you sure you want to delete ${userName}? This action cannot be undone.`)) {
-			return;
-		}
+		const ok = await confirmDialog({
+			title: `Delete ${userName}?`,
+			description: 'This action cannot be undone.',
+			confirmLabel: 'Delete user',
+			tone: 'danger'
+		});
+		if (!ok) return;
 
 		try {
 			const response = await fetch(`/api/admin/users/${userId}`, {
@@ -240,11 +284,11 @@
 				}
 			} else {
 				const errorData = await response.json();
-				alert(errorData.message || 'Failed to delete user');
+				void alertDialog(errorData.message || 'Failed to delete user');
 			}
 		} catch (error) {
 			console.error('Delete failed:', error);
-			alert('Failed to delete user');
+			void alertDialog('Failed to delete user');
 		}
 	}
 
@@ -252,6 +296,8 @@
 		return formatZonedDate(dateString, data.timeZone);
 	}
 </script>
+
+<svelte:head><title>Users | Admin</title></svelte:head>
 
 <div class="users-page">
 	<header class="page-header">
@@ -462,6 +508,26 @@
 											</svg>
 										</button>
 										<button
+											class="btn-icon"
+											class:disabled={impersonateBlockedReason(user) !== null}
+											disabled={impersonateBlockedReason(user) !== null}
+											on:click={() => impersonate(user)}
+											title={impersonateBlockedReason(user) ?? 'Sign in as this user'}
+											aria-label="Sign in as {user.name || user.email}"
+										>
+											<svg
+												fill="none"
+												height="18"
+												stroke="currentColor"
+												stroke-width="2"
+												viewBox="0 0 24 24"
+												width="18"
+												aria-hidden="true"
+											>
+												<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5m5 5H3" />
+											</svg>
+										</button>
+										<button
 											class="btn-icon btn-danger"
 											class:disabled={blockedReason(user) !== null}
 											disabled={blockedReason(user) !== null}
@@ -494,20 +560,8 @@
 </div>
 
 {#if accessUser}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeAccess}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div
-			class="modal"
-			on:click|stopPropagation
-			on:keydown={(e) => e.key === 'Escape' && closeAccess()}
-			role="dialog"
-			aria-modal="true"
-			aria-labelledby="access-title"
-			tabindex="-1"
-		>
+	<div class="modal-overlay" use:modal={{ onClose: closeAccess }}>
+		<div class="modal" aria-labelledby="access-title">
 			<div class="modal-header">
 				<h2 id="access-title">Access for {accessUser.name || accessUser.email}</h2>
 				<button aria-label="Close" class="btn-close" on:click={closeAccess}>
@@ -575,12 +629,8 @@
 {/if}
 
 {#if showInviteModal}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeInviteModal}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div class="modal" on:click|stopPropagation role="dialog" aria-modal="true" tabindex="-1">
+	<div class="modal-overlay" use:modal={{ onClose: closeInviteModal }}>
+		<div class="modal">
 			<div class="modal-header">
 				<h2>Invite GitHub User</h2>
 				<button aria-label="Close" class="btn-close" on:click={closeInviteModal}>
@@ -694,7 +744,7 @@
 
 	.search-input {
 		width: 100%;
-		padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) 44px;
+		padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) var(--spacing-2xl);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		font-size: 1rem;
@@ -763,7 +813,7 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--spacing-xs);
 	}
 
 	.username {
@@ -796,7 +846,7 @@
 
 	.empty-state {
 		text-align: center;
-		padding: var(--spacing-xxl) var(--spacing-lg);
+		padding: var(--spacing-2xl) var(--spacing-lg);
 		color: var(--color-text-secondary);
 	}
 
@@ -860,8 +910,8 @@
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -885,15 +935,15 @@
 
 	.badge {
 		display: inline-block;
-		padding: 4px 12px;
+		padding: var(--spacing-xs) var(--spacing-smd);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		font-weight: 500;
 	}
 
 	.badge-admin {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.badge-user {
@@ -977,11 +1027,11 @@
 	}
 
 	.btn-danger {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 	}
 
 	.btn-danger:hover {
-		background: rgba(220, 53, 69, 0.1);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 	}
 
 	.btn-icon:disabled,
@@ -1056,7 +1106,7 @@
 	.selected-user div {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: var(--spacing-xs);
 	}
 
 	.form-group {
@@ -1087,22 +1137,22 @@
 	}
 
 	.form-group input.error {
-		border-color: var(--color-danger, #dc3545);
+		border-color: var(--color-danger);
 	}
 
 	.error-message {
 		display: block;
 		margin-top: var(--spacing-xs);
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		font-size: 0.875rem;
 	}
 
 	.error-banner {
 		padding: var(--spacing-md);
-		background: rgba(220, 53, 69, 0.1);
-		border: 1px solid var(--color-danger, #dc3545);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+		border: 1px solid var(--color-danger);
 		border-radius: var(--radius-md);
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 		margin-bottom: var(--spacing-lg);
 	}
 
@@ -1136,8 +1186,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover {
@@ -1159,7 +1209,7 @@
 			position: static;
 			display: block;
 			margin-top: var(--spacing-sm);
-			padding-left: 44px;
+			padding-left: var(--spacing-2xl);
 			transform: none;
 		}
 

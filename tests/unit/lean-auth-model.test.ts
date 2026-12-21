@@ -350,6 +350,7 @@ describe('Lean model: OAuth state', () => {
 				'github',
 				'st-1',
 				cookieJar({ oauth_state_github: cookie }),
+				new URL('http://localhost/'),
 				SECRET,
 				tokenName(row.bound)
 			);
@@ -367,7 +368,7 @@ describe('Lean model: OAuth state', () => {
 					await mod.GET({
 						url,
 						cookies: cookieJar({
-							[`oauth_state_${provider}`]: pc,
+							[`__Host-oauth_state_${provider}`]: pc,
 							session: tokenName(row.bound)
 						}),
 						platform: { env: { DB: fakeDb(stored), SESSION_SECRET: SECRET } },

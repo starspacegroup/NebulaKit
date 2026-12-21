@@ -1,9 +1,12 @@
+import { fetchWithTimeout } from '$lib/server/outbound';
+import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { applyDiscordProfile } from '$lib/server/discord-profile';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { getAuthProviderCredentials } from '$lib/utils/auth-provider-config';
 import {
 	consumeOAuthTransaction,
+	readOAuthStateCookie,
 	verifyOAuthState,
 	verifyOAuthTransaction
 } from '$lib/utils/oauth-state';
@@ -11,6 +14,7 @@ import { discordDisplayName, discordEmailPolicy } from '$lib/utils/discord-ident
 import { findValidSession } from '$lib/utils/db';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { isRedirect, redirect } from '@sveltejs/kit';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, cookies, platform, locals, request }) => {
@@ -23,7 +27,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const browserState = await verifyOAuthState(
 			'discord',
 			state,
-			cookies.get('oauth_state_discord'),
+			readOAuthStateCookie('discord', cookies, url),
 			platform?.env?.SESSION_SECRET
 		);
 		throw redirect(
@@ -43,6 +47,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		'discord',
 		state,
 		cookies,
+		url,
 		platform.env.SESSION_SECRET,
 		currentSessionToken || undefined
 	);
@@ -59,7 +64,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			throw redirect(302, '/auth/login?error=not_configured');
 		}
 
-		const tokenResponse = await fetch('https://discord.com/api/oauth2/token', {
+		const tokenResponse = await fetchWithTimeout('https://discord.com/api/oauth2/token', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
 			body: new URLSearchParams({
@@ -67,7 +72,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 				client_secret: clientSecret,
 				code,
 				grant_type: 'authorization_code',
-				redirect_uri: `${url.origin}/api/auth/discord/callback`
+				redirect_uri: `${publicOrigin(url, request?.headers)}/api/auth/discord/callback`
 			})
 		});
 		if (!tokenResponse.ok) throw redirect(302, '/auth/login?error=token_exchange_failed');
@@ -80,12 +85,13 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			'discord',
 			state,
 			cookies,
+			url,
 			platform.env.SESSION_SECRET,
 			currentSessionToken || undefined
 		);
 		if (!transaction) throw redirect(302, '/auth/login?error=invalid_state');
 
-		const userResponse = await fetch('https://discord.com/api/users/@me', {
+		const userResponse = await fetchWithTimeout('https://discord.com/api/users/@me', {
 			headers: { Authorization: `Bearer ${accessToken}` }
 		});
 		if (!userResponse.ok) throw redirect(302, '/auth/login?error=user_fetch_failed');
@@ -105,6 +111,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
 			createUser: async (id) => {
 				// Discord cannot bootstrap ownership; privilege comes from a canonical linked account.
+				await redirectUnlessSignupAllowed(platform, {
+					email: emailPolicy.newAccountEmail,
+					isOwner: false
+				});
 				await db
 					.prepare(
 						`INSERT INTO users (id, email, name, created_at)

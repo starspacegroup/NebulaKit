@@ -66,7 +66,7 @@
 		<div class="nebula"></div>
 	</div>
 
-	<main class="error-content">
+	<div class="error-content">
 		<!-- Floating icon -->
 		<div class="error-icon" aria-hidden="true">
 			<span class="icon-main">{info.icon}</span>
@@ -127,7 +127,7 @@
 				<pre>{error.message}</pre>
 			</details>
 		{/if}
-	</main>
+	</div>
 </div>
 
 <style>
@@ -346,7 +346,7 @@
 
 	.btn-primary {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		color: white;
+		color: var(--color-on-solid);
 		border: none;
 		box-shadow: 0 4px 15px var(--color-primary);
 	}
@@ -354,7 +354,7 @@
 	.btn-primary:hover {
 		transform: translateY(-2px);
 		box-shadow: 0 6px 20px var(--color-primary);
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.btn-secondary {

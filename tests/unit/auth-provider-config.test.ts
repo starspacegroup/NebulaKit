@@ -45,7 +45,8 @@ describe('authentication provider configuration', () => {
 		await expect(getAuthProviderCredentials(platform, 'github')).resolves.toEqual({});
 		expect(isAuthProvider('github')).toBe(true);
 		expect(isAuthProvider('discord')).toBe(true);
-		expect(isAuthProvider('google')).toBe(false);
+		expect(isAuthProvider('google')).toBe(true);
+		expect(isAuthProvider('twitter')).toBe(false);
 		consoleError.mockRestore();
 	});
 });

@@ -59,7 +59,7 @@
 		display: none;
 		width: max-content;
 		max-width: min(16rem, 80vw);
-		padding: 0.375rem 0.625rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-radius: var(--radius-sm);
 		background: var(--color-text);
 		color: var(--color-background);

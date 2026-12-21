@@ -20,6 +20,10 @@ Downstream projects surveyed (2026-07-06):
 
 The owner changes the live site by dragging a box over part of it and saying or typing what to change. The AI shows a preview, and the change is versioned with undo. Tier 1 covers content and settings and applies instantly. Tier 2 covers code and goes through git and a Pages preview. Full plan: [docs/SELF_EDITING_AI_PLAN.md](./docs/SELF_EDITING_AI_PLAN.md). Mockups: [docs/design/self-editing-ai/](./docs/design/self-editing-ai/).
 
+### Stream Deck keys for every site: pair once, show state, press to act (2026-12-08)
+
+A signed-in person pairs their Stream Deck (through Deck, the runtime in `~/_Projects/StreamDeck`) with the site. Deck reaches out, the site never reaches in, and a press can only call back to this site. One unified way for every app to publish and manage keys; the whole design is in `~/_Projects/0B6OS/plans/stream-deck-publishing.md`. Plan: [`docs/STREAM_DECK_PLAN.md`](./docs/STREAM_DECK_PLAN.md). Nothing is built.
+
 ## Upstream candidates — new modules
 
 ### Payments: Stripe integration + PPP region pricing (from the payments/credits app)

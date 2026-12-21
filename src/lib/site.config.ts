@@ -59,7 +59,14 @@ export const site = {
 	 * admins sign in: the links go, sign-up is refused, and admins sign in at
 	 * the unlinked `/auth/login`. See docs/PUBLIC_SIGN_IN.md.
 	 */
-	publicSignIn: true
+	publicSignIn: true,
+	/**
+	 * Work offline: register `src/service-worker.ts`, which precaches the build and serves pages
+	 * network-first with `/offline.html` as the fallback. Off by default. Turning it back off
+	 * unregisters the worker and deletes its caches on the next visit. Never caches `/admin`,
+	 * `/api`, `/auth`, `/setup`, `/cart`, or any private response. See docs/OFFLINE.md.
+	 */
+	offline: false as boolean
 } as const;
 
 /**
@@ -87,6 +94,13 @@ export const emailTheme = {
 	/** Rules between table rows. */
 	border: '#e2e4ec'
 } as const;
+
+/**
+ * The StarSpace Dashboard that the "Add to StarSpace Dashboard" button on `/admin/analytics`
+ * sends the owner to. Public, https only; the button never targets any other origin.
+ * See docs/ADMIN_STATS.md, "One-click connect".
+ */
+export const DASHBOARD_URL = 'https://dashboard.starspace.group';
 
 /** Full GitHub URL, derived from {@link site.repo}. */
 export const repoUrl = `https://github.com/${site.repo}`;

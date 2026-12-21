@@ -13,6 +13,53 @@ export const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 	'image/webp': 'webp'
 };
 
+/**
+ * What these bytes really are. The declared `File.type` is a string the sender typed; only the
+ * leading bytes (the format's magic number) decide. Returns the MIME type of an accepted image
+ * format, or null for anything else. Pure.
+ */
+export function sniffImageType(bytes: Uint8Array): string | null {
+	const starts = (sig: number[], at = 0) =>
+		bytes.length >= at + sig.length && sig.every((b, i) => bytes[at + i] === b);
+	if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+	if (starts([0xff, 0xd8, 0xff])) return 'image/jpeg';
+	if (starts([0x47, 0x49, 0x46, 0x38, 0x37, 0x61]) || starts([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]))
+		return 'image/gif'; // GIF87a / GIF89a
+	if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8)) return 'image/webp';
+	return null;
+}
+
+/**
+ * Types the media route may show inline: the uploadable images plus audio and video, which the
+ * route streams with byte ranges. Nothing here can run script when opened (no SVG, HTML, XML).
+ */
+const INLINE_MEDIA_TYPES = new Set([
+	...Object.keys(ALLOWED_IMAGE_TYPES),
+	'image/avif',
+	'video/mp4',
+	'video/webm',
+	'video/quicktime',
+	'audio/mpeg',
+	'audio/mp4',
+	'audio/ogg',
+	'audio/wav',
+	'audio/webm'
+]);
+
+/**
+ * Headers that decide how the browser treats a stored object. Only the inline-safe image, audio and
+ * video types are shown inline. Anything else (an object stored before magic-byte checks, or with odd metadata) is
+ * served as an opaque download so it can never run as a page or a script.
+ */
+export function mediaTypeHeaders(contentType: string | undefined): Record<string, string> {
+	const type = (contentType ?? '').toLowerCase();
+	if (INLINE_MEDIA_TYPES.has(type)) return { 'Content-Type': type };
+	return {
+		'Content-Type': 'application/octet-stream',
+		'Content-Disposition': 'attachment'
+	};
+}
+
 export type UploadValidation = { ok: true; ext: string } | { ok: false; error: string };
 
 export function validateUpload(input: { type: string; size: number }): UploadValidation {

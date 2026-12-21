@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type OAuthProvider = 'github' | 'discord';
 
+const LOCAL = new URL('http://localhost/');
+const HTTPS = new URL('https://example.com/');
+
 function importOAuthInitiation(provider: OAuthProvider) {
 	return provider === 'github'
 		? import('../../src/routes/api/auth/github/+server')
@@ -78,16 +81,18 @@ describe('OAuth state security', () => {
 			issued.state,
 			{
 				get: vi.fn((name: string) =>
-					name === oauthStateCookieName('github') ? issued.cookie : undefined
+					name === oauthStateCookieName('github', LOCAL) ? issued.cookie : undefined
 				),
 				delete: remove
 			},
+			LOCAL,
 			'session-secret'
 		);
 
 		expect(payload?.intent).toBe('login');
 		expect(remove).toHaveBeenCalledWith('oauth_state_github', {
-			path: '/api/auth/github/callback'
+			path: '/api/auth/github/callback',
+			secure: false
 		});
 	});
 
@@ -116,16 +121,30 @@ describe('OAuth state security', () => {
 		);
 		const copiedCookie = () => ({
 			get: vi.fn((name: string) =>
-				name === oauthStateCookieName('github') ? issued.cookie : undefined
+				name === oauthStateCookieName('github', LOCAL) ? issued.cookie : undefined
 			),
 			delete: vi.fn()
 		});
 
 		await expect(
-			consumeOAuthTransaction(db as never, 'github', issued.state, copiedCookie(), 'session-secret')
+			consumeOAuthTransaction(
+				db as never,
+				'github',
+				issued.state,
+				copiedCookie(),
+				LOCAL,
+				'session-secret'
+			)
 		).resolves.toMatchObject({ intent: 'login' });
 		await expect(
-			consumeOAuthTransaction(db as never, 'github', issued.state, copiedCookie(), 'session-secret')
+			consumeOAuthTransaction(
+				db as never,
+				'github',
+				issued.state,
+				copiedCookie(),
+				LOCAL,
+				'session-secret'
+			)
 		).resolves.toBeNull();
 		expect(prepare).toHaveBeenCalledWith(expect.stringContaining('consumed_at IS NULL'));
 	});
@@ -148,10 +167,11 @@ describe('OAuth state security', () => {
 				issued.state,
 				{
 					get: vi.fn((name: string) =>
-						name === oauthStateCookieName('github') ? issued.cookie : undefined
+						name === oauthStateCookieName('github', LOCAL) ? issued.cookie : undefined
 					),
 					delete: remove
 				},
+				LOCAL,
 				'session-secret'
 			)
 		).resolves.toMatchObject({ intent: 'login' });
@@ -194,10 +214,11 @@ describe('OAuth state security', () => {
 				issued.state,
 				{
 					get: vi.fn((name: string) =>
-						name === oauthStateCookieName('github') ? issued.cookie : undefined
+						name === oauthStateCookieName('github', LOCAL) ? issued.cookie : undefined
 					),
 					delete: vi.fn()
 				},
+				LOCAL,
 				'session-secret',
 				boundToken
 			);
@@ -244,10 +265,11 @@ describe('OAuth state security', () => {
 				issued.state,
 				{
 					get: vi.fn((name: string) =>
-						name === oauthStateCookieName('github') ? issued.cookie : undefined
+						name === oauthStateCookieName('github', LOCAL) ? issued.cookie : undefined
 					),
 					delete: vi.fn()
 				},
+				LOCAL,
 				'session-secret'
 			);
 		}
@@ -299,7 +321,7 @@ describe('OAuth state security', () => {
 		);
 		const cookies = () => ({
 			get: vi.fn((name: string) =>
-				name === oauthStateCookieName('github') ? issued.cookie : undefined
+				name === oauthStateCookieName('github', LOCAL) ? issued.cookie : undefined
 			),
 			delete: vi.fn()
 		});
@@ -310,6 +332,7 @@ describe('OAuth state security', () => {
 				'github',
 				issued.state,
 				cookies(),
+				LOCAL,
 				'session-secret',
 				'session-token'
 			)
@@ -320,6 +343,7 @@ describe('OAuth state security', () => {
 				'github',
 				issued.state,
 				cookies(),
+				LOCAL,
 				'session-secret',
 				'wrong-session'
 			)
@@ -344,13 +368,13 @@ describe('OAuth state security', () => {
 			).rejects.toMatchObject({ status: 302 });
 
 			expect(set).toHaveBeenCalledWith(
-				`oauth_state_${provider}`,
+				`__Host-oauth_state_${provider}`,
 				expect.stringContaining('.'),
 				expect.objectContaining({
 					httpOnly: true,
 					sameSite: 'lax',
 					secure: true,
-					path: `/api/auth/${provider}/callback`
+					path: '/'
 				})
 			);
 		}
@@ -439,7 +463,7 @@ describe('OAuth state security', () => {
 			const { createOAuthState, oauthStateCookieName } =
 				await import('../../src/lib/utils/oauth-state');
 			const issued = await createOAuthState(provider, 'login', undefined, 'session-secret');
-			const store = new Map([[oauthStateCookieName(provider), issued.cookie]]);
+			const store = new Map([[oauthStateCookieName(provider, HTTPS), issued.cookie]]);
 			const cookies = {
 				get: vi.fn((name: string) => store.get(name)),
 				delete: vi.fn((name: string) => store.delete(name))
@@ -481,7 +505,7 @@ describe('OAuth state security', () => {
 			);
 			const cookies = {
 				get: vi.fn((name: string) =>
-					name === oauthStateCookieName(provider) ? issued.cookie : undefined
+					name === oauthStateCookieName(provider, HTTPS) ? issued.cookie : undefined
 				),
 				delete: vi.fn()
 			};

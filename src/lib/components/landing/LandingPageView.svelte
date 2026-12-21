@@ -140,7 +140,7 @@
 	.landing {
 		max-width: 60rem;
 		margin: 0 auto;
-		padding: clamp(1.5rem, 5vw, 4rem) var(--spacing-lg);
+		padding: clamp(var(--spacing-lg), 5vw, var(--spacing-2xl)) var(--spacing-lg);
 	}
 	.example-notice {
 		border: 1px dashed var(--color-border);

@@ -1,14 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import {
-	CommerceConflictError,
-	createProduct,
-	deleteProduct,
-	formatMoney,
-	getProduct,
-	listProducts,
-	updateProduct
-} from '@nebulakit/commerce';
+import { CommerceConflictError, formatMoney, getProduct, listProducts } from '@nebulakit/commerce';
 import { requirePermission } from '$lib/server/auth-guards';
+import {
+	createProductWithHistory,
+	deleteProductWithHistory,
+	updateProductWithHistory
+} from '$lib/server/product-history';
 import {
 	parseProductValues,
 	productToFormValues,
@@ -46,13 +43,13 @@ function productId(form: FormData): string | null {
 
 export const actions: Actions = {
 	create: async ({ locals, platform, request }) => {
-		requirePermission(locals, 'shop');
+		const user = requirePermission(locals, 'shop');
 		const db = database(platform);
 		const values = readProductForm(await request.formData());
 		const parsed = parseProductValues(values);
 		if (!parsed.ok) return fail(400, { action: 'create', problems: parsed.errors, values });
 		try {
-			await createProduct(db, parsed.value);
+			await createProductWithHistory(db, parsed.value, user.id);
 		} catch (err) {
 			if (err instanceof CommerceConflictError) {
 				return fail(409, {
@@ -67,7 +64,7 @@ export const actions: Actions = {
 	},
 
 	update: async ({ locals, platform, request }) => {
-		requirePermission(locals, 'shop');
+		const user = requirePermission(locals, 'shop');
 		const db = database(platform);
 		const form = await request.formData();
 		const id = productId(form);
@@ -76,7 +73,7 @@ export const actions: Actions = {
 		const parsed = parseProductValues(values);
 		if (!parsed.ok) return fail(400, { action: 'update', id, problems: parsed.errors, values });
 		try {
-			const saved = await updateProduct(db, id, parsed.value);
+			const saved = await updateProductWithHistory(db, id, parsed.value, user.id);
 			if (!saved) return fail(404, { action: 'update', id, problems: ['That product is gone.'] });
 		} catch (err) {
 			if (err instanceof CommerceConflictError) {
@@ -98,7 +95,7 @@ export const actions: Actions = {
 
 	/** Only an archived product can be deleted: archive first, then remove. */
 	delete: async ({ locals, platform, request }) => {
-		requirePermission(locals, 'shop');
+		const user = requirePermission(locals, 'shop');
 		const db = database(platform);
 		const id = productId(await request.formData());
 		if (!id) return fail(400, { action: 'delete', problems: ['Missing product.'] });
@@ -111,7 +108,7 @@ export const actions: Actions = {
 				problems: ['Archive the product before deleting it.']
 			});
 		}
-		await deleteProduct(db, id);
+		await deleteProductWithHistory(db, id, user.id);
 		return { action: 'delete', message: `Deleted ${product.name}. Past orders keep their lines.` };
 	}
 };
@@ -122,12 +119,12 @@ async function toggle(
 	request: Request,
 	active: boolean
 ) {
-	requirePermission(locals, 'shop');
+	const user = requirePermission(locals, 'shop');
 	const db = database(platform);
 	const id = productId(await request.formData());
 	const verb = active ? 'restore' : 'archive';
 	if (!id) return fail(400, { action: verb, problems: ['Missing product.'] });
-	const saved = await updateProduct(db, id, { active });
+	const saved = await updateProductWithHistory(db, id, { active }, user.id);
 	if (!saved) return fail(404, { action: verb, id, problems: ['That product is gone.'] });
 	return {
 		action: verb,

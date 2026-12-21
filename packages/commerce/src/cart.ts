@@ -20,11 +20,14 @@ import type { Product } from './types';
 export interface CartLine {
 	productId: string;
 	quantity: number;
+	/** The shopper's choices for this line (size, colour); text only, kept on the order. */
+	options?: Record<string, string>;
 }
 
 export interface PricedLine {
 	product: Product;
 	quantity: number;
+	options?: Record<string, string>;
 	/** What is charged per unit, after any regional discount. */
 	unitPriceCents: number;
 	/** The catalog price, before any regional discount. */
@@ -53,6 +56,20 @@ export interface PricingOptions {
 	regionalScope?: 'digital' | 'all';
 	/** Clock for sale windows, in ms. Defaults to now; tests pass a fixed one. */
 	nowMs?: number;
+}
+
+/** At most 8 choices, each name and value short text; anything else is dropped. */
+export function cleanOptions(raw: unknown): Record<string, string> {
+	const out: Record<string, string> = {};
+	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+	for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+		if (Object.keys(out).length >= 8) break;
+		if (typeof value !== 'string') continue;
+		const k = key.trim().slice(0, 30);
+		const v = value.trim().slice(0, 60);
+		if (k && v) out[k] = v;
+	}
+	return out;
 }
 
 export class CommercePricingError extends Error {
@@ -102,6 +119,7 @@ export async function priceCart(
 		priced.push({
 			product,
 			quantity,
+			options: cleanOptions(line.options),
 			unitPriceCents,
 			baseUnitPriceCents: catalogCents,
 			lineTotalCents: unitPriceCents * quantity

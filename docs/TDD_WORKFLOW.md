@@ -485,7 +485,50 @@ bun run test:coverage
 
 # Run E2E tests
 bun run test:e2e
+
+# Accessibility (WCAG 2.2 AA): the axe gate in a browser, and the fast unit layer
+bun run test:a11y
+bun run test:a11y:unit
 ```
+
+## Accessibility is part of "done"
+
+Every UI change meets WCAG 2.2 AA, and the gate checks it: `bun run check` fails on a Svelte a11y
+warning, `tests/unit/a11y-ui-kit.test.ts` runs axe over the UI kit without a browser, and
+`bun run test:a11y` runs axe over every page, in both themes, at desktop and phone width.
+
+- A new page needs nothing extra unless it takes a `[param]` (add a sample URL and its seed data to
+  `tests/a11y/routes.ts` and `seed.ts`) or cannot be visited (exclude it there, with a reason).
+- A new dialog, menu, popover, toast, or form with errors gets a test in
+  `tests/e2e/accessibility-states.test.ts`: open it, run axe, check focus goes in, stays in, and comes
+  back.
+- Write the failing axe finding first, then fix the markup. Do not waive it. A waiver in
+  `tests/a11y/allowlist.ts` is one rule on one selector with a written reason.
+- Automated tools find only part of WCAG. Before a release, run the manual checklist in
+  `docs/ACCESSIBILITY.md`.
+
+## Proof tiers
+
+How much proof a feature gets depends on what a failure costs. Measured 2026-11-05 on real bugs
+(a blind property-test run found all four bugs Lean had found, at about a quarter of the cost, and
+Dafny proved the shipped TypeScript at about a third of Lean's cost).
+
+1. **Every feature with a rule gets property tests** in the same change: `fast-check` here
+   (`proptest` in Rust, `StreamData` in Elixir). Write the rule as "for all inputs, X holds" and let
+   the library look for the input that breaks it.
+2. **High-stakes cores get a Dafny proof**: auth and permissions, rate limits and lockouts, money,
+   cross-user isolation. Keep the rule in a pure module, write it in `dafny/*.dfy`, compile it to
+   JavaScript with `bun run build:dafny`, and call the compiled code from the TypeScript. The
+   pattern is `dafny/LoginThrottle.dfy` (used by `src/lib/server/login-throttle.ts`), with
+   `dafny/PaymentCore.dfy` for money. Say in the plan that the feature is a proof tier 2 feature.
+3. **Lean is for designs and maths that are not shipped code** (music laws, protocol models). It is
+   rare. Existing Lean proofs stay.
+
+A property test must target the property. A random run over many emails and addresses did not find
+a lockout bug: one address could lock any email out, but only by sending failures for one chosen
+email again and again. The test that found it hammered a single email from many addresses. When a
+rule says "an attacker cannot do X to a victim", generate the attacker and fix the victim; do not
+draw both at random.
 
 ## 📊 Coverage Reports
 

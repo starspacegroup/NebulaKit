@@ -235,7 +235,7 @@
 
 	.navigation-menu__links {
 		display: grid;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -243,7 +243,7 @@
 
 	.navigation-menu__link {
 		display: grid;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		padding: var(--spacing-sm) var(--spacing-md);
 		border-radius: var(--radius-md);
 		color: var(--color-text);
@@ -286,7 +286,7 @@
 		.navigation-menu__panel {
 			position: static;
 			width: auto;
-			margin: 2px 0 var(--spacing-xs) var(--spacing-md);
+			margin: var(--spacing-2xs) 0 var(--spacing-xs) var(--spacing-md);
 			border: 0;
 			border-left: 1px solid var(--color-border);
 			border-radius: 0;

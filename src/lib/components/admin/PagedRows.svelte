@@ -53,7 +53,7 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.paged-btn {
-		padding: 0.25rem 0.6rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		background: none;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);

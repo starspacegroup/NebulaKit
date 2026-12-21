@@ -30,6 +30,8 @@
 		token_exchange_failed: 'Failed to exchange authorization code. Please try again.',
 		no_access_token: 'Failed to obtain access token.',
 		user_fetch_failed: 'Failed to fetch user information.',
+		signups_closed: 'New accounts are not being created right now.',
+		login_restricted: 'Sign-in is limited to approved accounts.',
 		unauthorized: 'You must be logged in to access that page.'
 	};
 
@@ -77,7 +79,7 @@
 		}
 	}
 
-	function handleSSOSignup(provider: 'github' | 'discord') {
+	function handleSSOSignup(provider: 'github' | 'discord' | 'google') {
 		isLoading = true;
 
 		if (provider === 'github') {
@@ -108,7 +110,7 @@
 
 		<form method="POST" on:submit|preventDefault={handleSubmit}>
 			{#if error}
-				<div class="error-message">{error}</div>
+				<div class="error-message" role="alert">{error}</div>
 			{/if}
 
 			<div class="form-group">
@@ -239,7 +241,7 @@
 
 	.error-message {
 		padding: var(--spacing-sm) var(--spacing-md);
-		background: rgba(239, 68, 68, 0.1);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 		border: 1px solid var(--color-error);
 		border-radius: var(--radius-md);
 		color: var(--color-error);
@@ -250,8 +252,8 @@
 	.submit-button {
 		width: 100%;
 		padding: var(--spacing-sm) var(--spacing-md);
-		background: var(--color-primary);
-		color: white;
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
 		font-size: 1rem;
@@ -261,7 +263,7 @@
 	}
 
 	.submit-button:hover:not(:disabled) {
-		background: var(--color-primary-hover);
+		background: var(--color-primary-solid-hover);
 		transform: translateY(-2px);
 		box-shadow: var(--shadow-md);
 	}

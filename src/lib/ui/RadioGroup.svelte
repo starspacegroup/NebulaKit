@@ -63,7 +63,7 @@
 	.radio input {
 		width: 1.5rem;
 		height: 1.5rem;
-		margin: 0.15rem 0 0;
+		margin: var(--spacing-2xs) 0 0;
 		padding: 0;
 		accent-color: var(--color-primary-solid);
 		cursor: inherit;

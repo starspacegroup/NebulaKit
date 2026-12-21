@@ -45,7 +45,7 @@
 	}
 
 	.field__required {
-		margin-left: 0.125rem;
+		margin-left: var(--spacing-2xs);
 		color: var(--color-error);
 	}
 

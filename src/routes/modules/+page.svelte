@@ -154,7 +154,7 @@
 		align-items: center;
 		gap: var(--spacing-xs);
 		min-height: 2.75rem;
-		padding: 0.375rem 0.875rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text);

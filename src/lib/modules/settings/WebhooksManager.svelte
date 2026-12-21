@@ -416,7 +416,7 @@
 
 	.form__errors ul {
 		margin: 0;
-		padding-inline-start: 1.25rem;
+		padding-inline-start: var(--spacing-mdl);
 	}
 
 	.form__events {

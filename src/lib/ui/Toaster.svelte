@@ -9,6 +9,17 @@
 		{#each $toast as item (item.id)}
 			<li class="toast toast--{item.tone}" transition:fly={{ y: 16, duration: 180 }}>
 				<span>{item.message}</span>
+				{#if item.action}
+					{@const action = item.action}
+					<button
+						type="button"
+						class="toast__action"
+						on:click={() => {
+							toast.dismiss(item.id);
+							action.onClick();
+						}}>{action.label}</button
+					>
+				{/if}
 				<button type="button" aria-label="Dismiss" on:click={() => toast.dismiss(item.id)}>×</button
 				>
 			</li>
@@ -58,7 +69,8 @@
 	}
 
 	.toast button {
-		padding: 0.25rem 0.5rem;
+		flex: none;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: transparent;
@@ -66,6 +78,14 @@
 		font-size: 1.25rem;
 		line-height: 1;
 		cursor: pointer;
+	}
+
+	.toast .toast__action {
+		margin-left: auto;
+		border: 1px solid var(--tone);
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--color-text);
 	}
 
 	.toast button:hover {

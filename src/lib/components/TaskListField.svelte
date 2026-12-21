@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	export let value: { text: string; done: boolean }[] = [];
 
 	let newTaskText = '';
@@ -24,6 +25,7 @@
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
+		if (isImeComposing(e)) return;
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			addTask();
@@ -113,14 +115,14 @@
 		margin: 0 0 var(--spacing-sm) 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.task-item {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		padding: 0.375rem var(--spacing-sm);
+		padding: var(--spacing-sm) var(--spacing-sm);
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -171,8 +173,8 @@
 	}
 
 	.task-remove:hover {
-		color: var(--color-danger, #dc3545);
-		background: color-mix(in srgb, var(--color-danger, #dc3545) 10%, transparent);
+		color: var(--color-danger);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 	}
 
 	.task-empty {
@@ -213,10 +215,10 @@
 	.task-add-btn {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-sm);
 		font-size: 0.8125rem;

@@ -98,12 +98,57 @@ export function createReadCache(env: CacheEnv = realEnv, maxEntries = MAX_ENTRIE
 		return fresh;
 	}
 
-	return { cached, size: () => memory.size, clear: () => memory.clear() };
+	/**
+	 * Replace the copy under `key` with a value the caller just read fresh (an admin
+	 * load, after an edit), so the next `cached()` here and at this edge serves it.
+	 * No-op outside Workers, like `cached`. Never throws.
+	 */
+	async function prime<T>(key: string, value: T, seconds: number = CACHE_SECONDS): Promise<void> {
+		const edge = env.edge();
+		if (!edge) return;
+		remember(key, { at: env.now(), value });
+		try {
+			await edge.put(
+				new Request(`https://read-cache.invalid/${encodeURIComponent(key)}`),
+				new Response(JSON.stringify(value), {
+					headers: {
+						'content-type': 'application/json',
+						'cache-control': `public, max-age=${seconds}`
+					}
+				})
+			);
+		} catch {
+			// the cache is only an optimisation
+		}
+	}
+
+	/**
+	 * Drop the copy under `key` in memory and at this edge, so the next `cached()` reads live. Called
+	 * after an admin write that the cached value shows. Other isolates and edges still hold their copy
+	 * until it expires (`seconds`); this only guarantees the writer's own isolate and edge are fresh.
+	 * No-op outside Workers. Never throws.
+	 */
+	async function invalidate(key: string): Promise<void> {
+		memory.delete(key);
+		const edge = env.edge();
+		if (!edge) return;
+		try {
+			await edge.delete(new Request(`https://read-cache.invalid/${encodeURIComponent(key)}`));
+		} catch {
+			// the cache is only an optimisation
+		}
+	}
+
+	return { cached, prime, invalidate, size: () => memory.size, clear: () => memory.clear() };
 }
 
 const shared = createReadCache();
 
 /** Run `fn`, reusing its result for `seconds` (see the file comment). */
 export const cached = shared.cached;
+/** Overwrite the shared copy under `key` with a fresh value (see `prime`). */
+export const primeReadCache = shared.prime;
+/** Forget the shared copy under `key` (see `invalidate`). */
+export const invalidateReadCache = shared.invalidate;
 /** Tests only. */
 export const _resetReadCache = shared.clear;

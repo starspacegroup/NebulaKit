@@ -226,7 +226,7 @@ describe('/admin/auctions', () => {
 		expect(screen.getByRole('option', { name: /Blue mug.*archived/ })).toBeTruthy();
 		const list = screen.getByRole('list', { name: 'Auctions' });
 		expect(within(list).getByText('amy@x.test')).toBeTruthy();
-		expect(within(list).getByRole('button', { name: 'End Blue mug now' })).toBeTruthy();
+		expect(within(list).getByRole('button', { name: 'End now: Blue mug' })).toBeTruthy();
 		expect(within(list).getByRole('button', { name: 'Cancel Blue mug' })).toBeTruthy();
 	});
 

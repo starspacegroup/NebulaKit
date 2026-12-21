@@ -419,7 +419,7 @@
 	.cal__btn {
 		min-width: 2.75rem;
 		min-height: 2.75rem;
-		padding: 0.5rem 1rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -477,10 +477,10 @@
 		grid-template-columns: minmax(0, 1fr);
 		align-content: start;
 		justify-items: center;
-		gap: 0.125rem;
+		gap: var(--spacing-2xs);
 		width: 100%;
 		min-height: 2.75rem;
-		padding: 0.125rem;
+		padding: var(--spacing-2xs);
 		border: 0;
 		background: var(--color-background);
 		color: var(--color-text);
@@ -514,7 +514,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
-		gap: 0.125rem;
+		gap: var(--spacing-2xs);
 		width: 100%;
 		min-width: 0;
 	}

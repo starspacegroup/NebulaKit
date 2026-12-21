@@ -163,7 +163,7 @@
 		align-items: baseline;
 		gap: var(--spacing-xs) var(--spacing-sm);
 		margin: 0;
-		padding-top: 0.2rem;
+		padding-top: var(--spacing-xs);
 		font-weight: 600;
 	}
 

@@ -49,6 +49,15 @@
 			<button type="submit" class="resolve-btn">Mark as Resolved</button>
 		</form>
 	{/if}
+	{#if data.submission.isSpam}
+		<form method="POST" action="?/notspam">
+			<button type="submit" class="resolve-btn">Not spam</button>
+		</form>
+	{:else}
+		<form method="POST" action="?/spam">
+			<button type="submit" class="resolve-btn">Mark as spam</button>
+		</form>
+	{/if}
 </div>
 
 <style>
@@ -65,7 +74,7 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		padding: var(--spacing-xl);
-		max-width: 42rem;
+		max-width: var(--layout-prose-max-width);
 	}
 
 	.detail-header {
@@ -121,7 +130,7 @@
 
 	.badge {
 		display: inline-block;
-		padding: 0.15rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		background: color-mix(in srgb, var(--color-warning) 15%, transparent);
@@ -137,8 +146,8 @@
 		padding: var(--spacing-md) var(--spacing-xl);
 		border: none;
 		border-radius: var(--radius-md);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
@@ -146,6 +155,6 @@
 	}
 
 	.resolve-btn:hover {
-		background: var(--color-primary-hover);
+		background: var(--color-primary-solid-hover);
 	}
 </style>

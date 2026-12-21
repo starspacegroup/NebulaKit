@@ -100,3 +100,26 @@ toast.dismiss(id);
    `catalog.test.ts` fails until the entry exists.
 5. Mention it in `/documentation` and `FEATURES.md` in the same change
    (AGENTS.md §7).
+
+## IME composition and Enter
+
+Any handler that acts on Enter (submit, pick, add a tag) starts with `if (isImeComposing(event)) return;`
+from `$lib/ui/ime`. While an input method is composing, Enter confirms the candidate text and must
+do nothing else. `src/lib/ui/ime.test.ts` fails when a file reads `key === 'Enter'` without the guard.
+
+## No native dialogs
+
+`alert()`, `confirm()` and `prompt()` are not used. `confirmDialog()`, `promptDialog()` and
+`alertDialog()` from `$lib/ui` return promises and render through one `<DialogHost />` mounted in the
+root layout (on the `AlertDialog`). `confirmDialog({ tone: 'danger', confirmText: 'Aurora' })` styles
+the button as destructive and keeps it off until the name is typed. `promptDialog` takes `validate`.
+Requests queue, so only one dialog shows at a time. `src/lib/ui/dialogs.test.ts` fails if a native
+call reappears in `src/`.
+
+## Toasts: duration by tone, actions, `theme-color`
+
+`toast.*(message, options?)` takes a number (milliseconds) or `{ duration, action }`. With no
+duration the tone decides: success 3 s, info 4 s, warning 6 s, danger 8 s; 0 keeps it until dismissed.
+`action: { label, onClick }` adds a button (typically Undo) and raises the minimum to 8 s.
+The root layout also keeps `<meta name="theme-color">` equal to `--color-background`, so the browser
+chrome follows the light/dark theme (`src/lib/utils/theme-color.ts`).

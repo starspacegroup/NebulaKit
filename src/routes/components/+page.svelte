@@ -81,7 +81,7 @@
 <style>
 	.catalog {
 		width: 100%;
-		max-width: 90rem;
+		max-width: var(--layout-page-max-width);
 		margin: 0 auto;
 		padding: var(--spacing-2xl) var(--spacing-md);
 		box-sizing: border-box;
@@ -89,7 +89,7 @@
 
 	@media (min-width: 768px) {
 		.catalog {
-			padding-inline: var(--spacing-xl);
+			padding-inline: var(--layout-gutter);
 		}
 	}
 
@@ -137,7 +137,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-xs);
-		padding: 0.375rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text);
@@ -218,6 +218,6 @@
 	.grid :global(input[type='color']) {
 		width: 4rem;
 		height: 2.5rem;
-		padding: 0.125rem;
+		padding: var(--spacing-2xs);
 	}
 </style>

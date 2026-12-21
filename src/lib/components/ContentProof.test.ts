@@ -57,7 +57,7 @@ describe('ContentProof', () => {
 			'data:application/timestamp-reply;base64,YmFzZTY0'
 		);
 		// The command is highlighted, so its text is split across spans; read the whole block.
-		expect(screen.getByRole('region', { name: 'Verify command' }).textContent).toContain(
+		expect(screen.getByRole('group', { name: 'Verify command' }).textContent).toContain(
 			'openssl ts -verify'
 		);
 	});

@@ -9,6 +9,8 @@
  * so the lookup is invoked manually — same shape as GitHub sync's "Sync now").
  */
 
+import { fetchWithTimeout } from '$lib/server/outbound';
+
 const SAVE_URL_PREFIX = 'https://web.archive.org/save/';
 const AVAILABLE_URL = 'https://archive.org/wayback/available';
 
@@ -18,7 +20,7 @@ const AVAILABLE_URL = 'https://archive.org/wayback/available';
  */
 export async function triggerWaybackCapture(url: string): Promise<void> {
 	try {
-		await fetch(`${SAVE_URL_PREFIX}${encodeURIComponent(url)}`, { method: 'GET' });
+		await fetchWithTimeout(`${SAVE_URL_PREFIX}${encodeURIComponent(url)}`, { method: 'GET' });
 	} catch {
 		// Best-effort only — nothing to do if this fails.
 	}
@@ -38,7 +40,7 @@ export async function checkWaybackSnapshot(
 		const params = new URLSearchParams({ url });
 		if (timestampYYYYMMDD) params.set('timestamp', timestampYYYYMMDD);
 
-		const res = await fetch(`${AVAILABLE_URL}?${params.toString()}`);
+		const res = await fetchWithTimeout(`${AVAILABLE_URL}?${params.toString()}`);
 		if (!res.ok) return { ok: false };
 
 		const body = (await res.json()) as {

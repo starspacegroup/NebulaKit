@@ -131,6 +131,8 @@
 	}
 </script>
 
+<svelte:head><title>Set up</title></svelte:head>
+
 <div class="setup-container">
 	<div class="setup-card">
 		<h1>Initial Setup</h1>
@@ -453,7 +455,7 @@
 	}
 
 	.info-section ul li {
-		margin-bottom: 4px;
+		margin-bottom: var(--spacing-xs);
 	}
 
 	.info-section a {
@@ -470,10 +472,11 @@
 	.info-section code {
 		background-color: var(--color-surface);
 		color: var(--color-text);
-		padding: 2px 6px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-family: monospace;
 		font-size: 0.9em;
+		overflow-wrap: anywhere; /* a long callback URL wraps (WCAG 1.4.10) */
 	}
 
 	.success-message {
@@ -514,7 +517,7 @@
 
 	.required {
 		color: var(--color-error);
-		margin-left: 2px;
+		margin-left: var(--spacing-2xs);
 	}
 
 	.help-text {
@@ -554,13 +557,13 @@
 	.error-text {
 		color: var(--color-error);
 		font-size: 0.85rem;
-		margin-top: -4px;
+		margin-top: calc(-1 * var(--spacing-xs));
 	}
 
 	.save-button {
 		padding: var(--spacing-md) var(--spacing-lg);
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
 		font-size: 1rem;
@@ -570,7 +573,7 @@
 	}
 
 	.save-button:hover:not(:disabled) {
-		background-color: var(--color-primary-hover);
+		background-color: var(--color-primary-solid-hover);
 	}
 
 	.save-button:disabled {

@@ -50,10 +50,10 @@
 		border-left-color: var(--color-primary);
 	}
 	.callout-success {
-		border-left-color: var(--color-success, #16a34a);
+		border-left-color: var(--color-success);
 	}
 	.callout-warning {
-		border-left-color: var(--color-warning, #d97706);
+		border-left-color: var(--color-warning);
 	}
 	.callout-danger {
 		border-left-color: var(--color-danger);
@@ -75,7 +75,7 @@
 	}
 
 	.callout-body {
-		margin: 0.25rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-text-secondary);
 	}
 </style>

@@ -116,8 +116,12 @@ export const catalog: CatalogEntry[] = [
 		id: 'switch',
 		name: 'Switch',
 		group: 'Forms',
-		summary: 'An on/off setting that applies at once. A real checkbox with role="switch".',
-		code: ui('Switch') + `<Switch label="Notifications" bind:checked={notify} />`
+		summary:
+			'An on/off setting that applies at once. A real checkbox with role="switch". Pass `saved` and it marks a change that is not saved yet.',
+		code:
+			ui('Switch') +
+			`<Switch label="Notifications" bind:checked={notify} />
+<Switch label="Show" bind:checked={show} saved={savedShow} />`
 	},
 	{
 		id: 'slider',
@@ -152,14 +156,16 @@ export const catalog: CatalogEntry[] = [
 		name: 'Toaster',
 		group: 'Feedback',
 		summary:
-			'Brief messages from anywhere. One <Toaster /> in the layout; raise them with toast.*().',
+			'Brief messages from anywhere. One <Toaster /> in the layout; raise them with toast.*(). Duration follows the tone, and an action button (Undo) is optional.',
 		code:
 			ui('Toaster, toast') +
 			`<!-- once, in +layout.svelte -->
 <Toaster />
 
 toast.success('Saved');
-toast.danger('Could not reach the server', 0); // 0 = stays until dismissed`
+toast.danger('Could not reach the server', 0); // 0 = stays until dismissed
+// No duration: by tone (success 3 s … danger 8 s). An action gets at least 8 s.
+toast.success('Deleted', { action: { label: 'Undo', onClick: restore } });`
 	},
 	{
 		id: 'badge',
@@ -454,6 +460,42 @@ toast.danger('Could not reach the server', 0); // 0 = stays until dismissed`
   tone="danger"
   on:confirm={remove}
 />`
+	},
+	{
+		id: 'shortcut-help',
+		name: 'ShortcutHelp',
+		group: 'Overlays',
+		summary:
+			'The "?" dialog: every keyboard shortcut in your table, grouped and written for the platform (⌘ on a Mac, Ctrl elsewhere). Feeds from createShortcuts().',
+		code:
+			ui('ShortcutHelp, createShortcuts, pushLayer, closeTopLayer') +
+			`const keys = createShortcuts();            // Mod = ⌘ on a Mac, Ctrl elsewhere
+keys.set([
+  { id: 'palette', keys: 'Mod+K', label: 'Open the palette', allowInInput: true, run: openPalette },
+  { id: 'help', keys: '?', label: 'Show shortcuts', run: () => (helpOpen = true) },
+  { id: 'home', keys: 'g h', label: 'Go home', group: 'Go to', run: () => goto('/') } // chord
+]);
+window.addEventListener('keydown', (e) => keys.handle(e)); // matches event.code; ignores typing and IME
+
+<ShortcutHelp bind:open={helpOpen} groups={keys.list()} />
+
+// Escape closes one layer at a time:
+const release = pushLayer(() => (menuOpen = false)); // call release() when it closes`
+	},
+	{
+		id: 'dialog-host',
+		name: 'DialogHost',
+		group: 'Overlays',
+		summary:
+			'Replaces the native browser alert, confirm and prompt boxes with awaitable dialogs: confirmDialog, promptDialog, alertDialog. Danger styling and type-to-confirm. Mount one host in the layout.',
+		code:
+			ui('DialogHost, confirmDialog, promptDialog, alertDialog') +
+			`<!-- once, in +layout.svelte -->
+<DialogHost />
+
+if (await confirmDialog({ title: 'Delete Aurora?', tone: 'danger', confirmText: 'Aurora' })) remove();
+const name = await promptDialog({ title: 'Rename project', defaultValue: project.name }); // null if cancelled
+await alertDialog('Could not reach the server.');`
 	},
 	{
 		id: 'context-menu',

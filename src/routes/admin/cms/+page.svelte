@@ -6,6 +6,7 @@
   System content types (from registry) can be edited but not deleted.
 -->
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { invalidateAll } from '$app/navigation';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import type { PageData } from './$types';
@@ -444,10 +445,8 @@
 
 <!-- ─── Content Type Editor Modal ─────────────────────────────────────────── -->
 {#if showEditor}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeEditor}>
-		<div class="modal-content" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeEditor }}>
+		<div class="modal-content">
 			<div class="modal-header">
 				<h2>{editingTypeId ? 'Edit' : 'New'} Content Type</h2>
 				<button class="modal-close" on:click={closeEditor} aria-label="Close content type editor">
@@ -762,7 +761,7 @@
 		align-items: center;
 		gap: var(--spacing-lg);
 		padding: var(--spacing-lg);
-		padding-right: 3.5rem;
+		padding-right: var(--spacing-2xl);
 		text-decoration: none;
 		color: var(--color-text);
 	}
@@ -846,8 +845,8 @@
 		align-items: center;
 		gap: var(--spacing-xs);
 		padding: var(--spacing-sm) var(--spacing-lg);
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border: none;
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
@@ -890,7 +889,7 @@
 	}
 
 	.btn-xs {
-		padding: 0.125rem var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-xs);
 		font-size: 0.75rem;
 	}
 
@@ -899,8 +898,8 @@
 		align-items: center;
 		padding: var(--spacing-xs) var(--spacing-sm);
 		background: none;
-		color: var(--color-error, #dc2626);
-		border: 1px solid var(--color-error, #dc2626);
+		color: var(--color-error);
+		border: 1px solid var(--color-error);
 		border-radius: var(--radius-md);
 		font-size: 0.8125rem;
 		cursor: pointer;
@@ -908,7 +907,7 @@
 	}
 
 	.btn-danger-outline:hover {
-		background: var(--color-error, #dc2626);
+		background: var(--color-danger-solid);
 		color: var(--color-background);
 	}
 
@@ -916,7 +915,7 @@
 		display: inline-flex;
 		align-items: center;
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background: var(--color-error, #dc2626);
+		background: var(--color-danger-solid);
 		color: var(--color-background);
 		border: none;
 		border-radius: var(--radius-md);
@@ -933,7 +932,7 @@
 		background: none;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		cursor: pointer;
 		color: var(--color-text-secondary);
 		font-size: 0.875rem;
@@ -951,8 +950,8 @@
 	}
 
 	.btn-icon-danger:hover:not(:disabled) {
-		color: var(--color-error, #dc2626);
-		border-color: var(--color-error, #dc2626);
+		color: var(--color-error);
+		border-color: var(--color-error);
 	}
 
 	/* ─── Modal ─────────────────────────────────────────────────────────────── */
@@ -1056,7 +1055,7 @@
 	.editor-error {
 		margin: var(--spacing-md) var(--spacing-lg) 0;
 		padding: var(--spacing-sm) var(--spacing-md);
-		background: var(--color-error, #dc2626);
+		background: var(--color-danger-solid);
 		color: var(--color-background);
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
@@ -1072,7 +1071,7 @@
 	.form-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.form-field span {
@@ -1113,7 +1112,7 @@
 	}
 
 	.required {
-		color: var(--color-error, #dc2626) !important;
+		color: var(--color-error) !important;
 	}
 
 	/* ─── Settings ──────────────────────────────────────────────────────────── */
@@ -1183,7 +1182,7 @@
 
 	.field-card-actions {
 		display: flex;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.field-card-body {
@@ -1237,7 +1236,7 @@
 		align-items: center;
 		gap: var(--spacing-sm);
 		font-size: 0.8125rem;
-		color: var(--color-error, #dc2626);
+		color: var(--color-error);
 	}
 
 	/* ─── Responsive ────────────────────────────────────────────────────────── */

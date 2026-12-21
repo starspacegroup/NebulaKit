@@ -1,0 +1,39 @@
+# Cloudflare config for the STAGING site (docs/STAGING.md).
+#
+# Copy this file to wrangler.staging.toml (git-ignored: it holds real resource ids) and fill it in.
+# `bun run deploy:staging`, `bun run db:migrate:staging` and `bun run env:diff` read it, and refuse to
+# run while any id is a placeholder or equals production's.
+#
+# WHY A SECOND PAGES PROJECT AND NOT A BRANCH OF THE FIRST. A Pages custom domain always serves its
+# project's PRODUCTION deployment; branch deployments only get a `<branch>.<project>.pages.dev` alias.
+# So a staging domain on the live project would serve the live site. Staging is its own project, with
+# its own D1 and its own KV, so a test order cannot land in the real order book and a staging session
+# cannot flip a setting (the coming-soon gate, say) on the real site.
+#
+# Create the resources (names are yours):
+#   bunx wrangler pages project create <app>-staging
+#   bunx wrangler d1 create <app>-staging-db
+#   bunx wrangler kv namespace create "KV"        # name it for staging in the dashboard
+#   bunx wrangler kv namespace create "KV" --preview
+
+name = "REPLACE_ME-staging"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = ".svelte-kit/cloudflare"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_ME-staging-db"
+database_id = "REPLACE_ME_STAGING_DB_ID"
+migrations_dir = "./migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_ME_STAGING_KV_ID"
+preview_id = "REPLACE_ME_STAGING_KV_PREVIEW_ID"
+
+# The R2 bucket may be shared with production when the deploy token has no R2 scope; env:diff warns.
+# Give staging its own bucket when you can.
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "REPLACE_ME-staging-files"

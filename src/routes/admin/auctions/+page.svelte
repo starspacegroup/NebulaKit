@@ -216,7 +216,7 @@
 								type="submit"
 								formaction="?/end"
 								class="secondary"
-								aria-label="End {auction.title} now"
+								aria-label="End now: {auction.title}"
 							>
 								End now
 							</button>
@@ -240,7 +240,7 @@
 	.auctions {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p {
@@ -248,7 +248,7 @@
 	}
 	.card,
 	.list li {
-		padding: 1rem;
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -256,7 +256,7 @@
 	.card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	h2,
 	h3 {
@@ -267,7 +267,7 @@
 	.fields {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	@media (min-width: 40rem) {
 		.fields {
@@ -282,7 +282,7 @@
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	.hint {
 		color: var(--color-text-secondary);
@@ -291,7 +291,7 @@
 	input,
 	select {
 		min-height: 2.75rem;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -300,7 +300,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-md);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -323,17 +323,17 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	.head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.badge {
-		padding: 0.1rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
 		color: var(--color-text-secondary);
@@ -342,8 +342,8 @@
 	dl {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 0.5rem 1rem;
-		margin: 0.75rem 0;
+		gap: var(--spacing-sm) var(--spacing-md);
+		margin: var(--spacing-smd) 0;
 	}
 	dt {
 		color: var(--color-text-secondary);
@@ -356,14 +356,14 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.ok {
 		color: var(--color-success);
 	}
 	.error {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-error);
 	}
 </style>

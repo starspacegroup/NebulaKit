@@ -36,6 +36,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -62,6 +63,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -93,6 +95,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -120,6 +123,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -146,6 +150,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -176,6 +181,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -222,6 +228,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -272,6 +279,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -311,6 +319,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -362,6 +371,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -400,6 +410,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -430,6 +441,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',
@@ -474,6 +486,7 @@ describe('Admin Settings Page — auth keys', () => {
 			props: {
 				data: {
 					user: mockUser,
+					access: { allowSignups: true, loginAllowlist: [], pinnedByEnvironment: false },
 					canRevealPii: false,
 					canViewStats: false,
 					timeZone: 'UTC',

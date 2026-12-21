@@ -40,7 +40,7 @@ describe('Terms of Service Page', () => {
 
 	it('should have proper page structure with main element', () => {
 		render(Page);
-		const main = document.querySelector('main');
+		const main = document.querySelector('.legal-page');
 		expect(main).toBeInTheDocument();
 	});
 

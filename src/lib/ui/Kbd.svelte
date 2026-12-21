@@ -15,11 +15,11 @@
 	.kbd-group {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	kbd {
-		padding: 0.125rem 0.4rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-bottom-width: 2px;
 		border-radius: var(--radius-sm);

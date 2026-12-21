@@ -13,6 +13,7 @@
 	and Ctrl+K, and `shortcut` shows the hint.
 -->
 <script lang="ts">
+	import { isImeComposing } from './ime';
 	import { createEventDispatcher, tick } from 'svelte';
 	import { nextIndex, uid } from './logic';
 	import { groupCommands, rankCommands, type CommandItem } from './overlay-logic';
@@ -79,6 +80,7 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
+		if (isImeComposing(event)) return;
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			const next = nextIndex(active, flat.length, event.key, 'vertical', disabled);
@@ -282,7 +284,7 @@
 	}
 
 	kbd {
-		padding: 0.0625rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
@@ -381,6 +383,6 @@
 	}
 
 	.command__hints kbd + kbd {
-		margin-left: 2px;
+		margin-left: var(--spacing-2xs);
 	}
 </style>

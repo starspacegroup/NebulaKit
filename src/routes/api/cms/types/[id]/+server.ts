@@ -5,6 +5,7 @@
  * PUT    /api/cms/types/[id] - Update a content type
  * DELETE /api/cms/types/[id] - Delete a content type (non-system only)
  */
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import { requirePermission } from '$lib/server/auth-guards';
 import { validateContentTypeInput } from '$lib/cms/utils';
 import {
@@ -76,6 +77,7 @@ export const PUT: RequestHandler = async ({ platform, locals, params, request })
 			throw error(404, 'Content type not found');
 		}
 
+		await invalidateLayoutChrome();
 		return json({ contentType });
 	} catch (err: any) {
 		if (err?.status) throw err;
@@ -99,6 +101,7 @@ export const DELETE: RequestHandler = async ({ platform, locals, params }) => {
 			throw error(result.reason === 'Cannot delete system content type' ? 403 : 404, result.reason);
 		}
 
+		await invalidateLayoutChrome();
 		return json({ success: true });
 	} catch (err: any) {
 		if (err?.status) throw err;

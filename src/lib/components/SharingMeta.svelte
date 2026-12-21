@@ -7,6 +7,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { site } from '$lib/site.config';
+	import { canonicalUrl } from '$lib/seo/canonical';
 	import { resolveShareImage } from '$lib/seo/share-image';
 	import { jsonLdScript, sharingGraph, type SharingGraphInput } from '$lib/seo/structured-data';
 
@@ -22,7 +23,10 @@
 	export let image: string = '';
 	/** Alt text for the share image */
 	export let imageAlt: string = '';
-	/** Canonical URL for this page */
+	/**
+	 * Canonical URL for this page. Leave it empty: the default is the site origin plus this
+	 * page's path with no query string, and none at all on a noindex page. See `$lib/seo/canonical.ts`.
+	 */
 	export let url: string = '';
 	/** Open Graph content type */
 	export let type: 'website' | 'article' | 'profile' = 'website';
@@ -57,6 +61,7 @@
 	 */
 	export let structured: SharingGraphInput['extra'] = {};
 
+	$: canonical = canonicalUrl({ path: $page.url.pathname, url, noindex });
 	$: fullTitle = siteName ? `${title} - ${siteName}` : title;
 	// Every page is shared with an image: its own when usable, the site's default otherwise.
 	// Absolute, because OG and Twitter crawlers do not resolve relative paths.
@@ -100,8 +105,8 @@
 	{/if}
 
 	<!-- Canonical -->
-	{#if url}
-		<link rel="canonical" href={url} />
+	{#if canonical}
+		<link rel="canonical" href={canonical} />
 	{/if}
 
 	<!-- Open Graph -->
@@ -118,8 +123,8 @@
 	{#if shared.height}
 		<meta property="og:image:height" content={String(shared.height)} />
 	{/if}
-	{#if url}
-		<meta property="og:url" content={url} />
+	{#if canonical}
+		<meta property="og:url" content={canonical} />
 	{/if}
 	<meta property="og:site_name" content={siteName || site.name} />
 	<meta property="og:locale" content={locale} />

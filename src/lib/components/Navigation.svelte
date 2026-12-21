@@ -108,7 +108,7 @@
 
 <svelte:window on:click={handleClickOutside} on:keydown={handleWindowKeydown} />
 
-<nav class="nav" class:menu-open={mobileMenuOpen}>
+<nav class="nav" aria-label={t('nav.main')} class:menu-open={mobileMenuOpen}>
 	<div class="container nav-container">
 		<div class="nav-content">
 			<a href="/" class="logo" on:click={closeMobileMenu}>
@@ -293,6 +293,11 @@
 									</div>
 									<div class="dropdown-divider"></div>
 									<form action="/api/auth/logout" method="POST">
+										<input
+											type="hidden"
+											name="next"
+											value={$page.url.pathname + $page.url.search}
+										/>
 										<button type="submit" class="dropdown-item logout-item">
 											<svg
 												width="16"
@@ -366,6 +371,11 @@
 												</div>
 												<div class="dropdown-divider"></div>
 												<form action="/api/auth/logout" method="POST">
+													<input
+														type="hidden"
+														name="next"
+														value={$page.url.pathname + $page.url.search}
+													/>
 													<button type="submit" class="dropdown-item logout-item">
 														<svg
 															width="16"
@@ -478,7 +488,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.625rem;
 		font-weight: 700;
@@ -518,7 +528,7 @@
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 		color: var(--color-text-secondary);
@@ -830,8 +840,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		font-weight: 600;
 		font-size: 0.9rem;
 	}
@@ -855,7 +865,7 @@
 	.user-info {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.user-name {

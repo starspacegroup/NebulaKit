@@ -35,7 +35,14 @@ export interface PaymentSession {
  *   `clientSecret` and no address. (A card whose bank insists on a full page of its own comes back
  *   to this address; the page passes it when it confirms the payment.)
  */
-export type PaymentUrls = { successUrl: string; cancelUrl: string } | { returnUrl: string };
+export type PaymentUrls =
+	| {
+			successUrl: string;
+			cancelUrl: string;
+			/** Close Stripe's page this many minutes from now (30 to 1440). A gift order's hold needs it. */
+			expiresInMinutes?: number;
+	  }
+	| { returnUrl: string };
 
 export interface PaymentProvider {
 	readonly name: string;
@@ -84,6 +91,24 @@ export const STRIPE_ONPAGE_API_VERSION = '2026-10-28.endive';
 /** A Stripe publishable key: safe to give to the browser, and needed there to draw the card form. */
 export function isStripePublishableKey(value: unknown): value is string {
 	return typeof value === 'string' && /^pk_(live|test)_[A-Za-z0-9]{10,}$/.test(value);
+}
+
+/** `live` or `test` from a Stripe key's prefix (`sk_live_`, `rk_test_`, `pk_live_`); null when it is neither. */
+export function stripeKeyMode(key: unknown): 'live' | 'test' | null {
+	const m = typeof key === 'string' ? /^(?:sk|rk|pk)_(live|test)_/.exec(key) : null;
+	return m ? (m[1] as 'live' | 'test') : null;
+}
+
+/**
+ * True when the secret and publishable keys come from different modes. A live secret beside a
+ * test publishable key looks like it works (the form mounts, a test card is taken) while the money
+ * goes nowhere, so the pair is refused. An unset or unrecognized key is not a mismatch here: other
+ * checks report those.
+ */
+export function stripeKeysMismatch(secret: unknown, publishable: unknown): boolean {
+	const a = stripeKeyMode(secret);
+	const b = stripeKeyMode(publishable);
+	return a !== null && b !== null && a !== b;
 }
 
 const INTENT_ID = /^pi_[A-Za-z0-9_]+$/;
@@ -230,6 +255,10 @@ export function stripePayments(
 			form.set('mode', 'payment');
 			form.set('success_url', urls.successUrl);
 			form.set('cancel_url', urls.cancelUrl);
+			if (urls.expiresInMinutes !== undefined) {
+				const minutes = Math.min(1440, Math.max(30, Math.ceil(urls.expiresInMinutes)));
+				form.set('expires_at', String(Math.floor(Date.now() / 1000) + minutes * 60));
+			}
 			form.set('customer_email', order.email);
 			form.set('client_reference_id', order.id);
 			form.set('metadata[orderId]', order.id);

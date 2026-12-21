@@ -95,10 +95,10 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 		min-width: 2.5rem;
 		height: 2.5rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--spacing-smd);
 		box-sizing: border-box;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -131,7 +131,7 @@
 	}
 
 	.pager__gap {
-		padding: 0 0.25rem;
+		padding: 0 var(--spacing-xs);
 		color: var(--color-text-secondary);
 	}
 </style>

@@ -19,7 +19,8 @@ bun run test             # vitest run
 bun run test:coverage    # vitest run --coverage — fails below 95% (the real gate)
 bun run test:e2e         # db:migrate:local, then playwright
 bun run validate:contrast   # WCAG contrast check over src/app.css themes
-bun run validate:all     # check + test + validate:contrast
+bun run validate:spacing   # every padding/margin/gap on the --spacing-* scale (fix:spacing snaps them)
+bun run validate:all     # check + test + validate:contrast + validate:spacing
 bun run deploy           # build + wrangler pages deploy
 ```
 
@@ -56,7 +57,7 @@ SvelteKit 2 + **Svelte 5** (`^5.56.8`) + TypeScript run on Cloudflare Pages (`@s
 **`src/hooks.server.ts` — the sequence order is load-bearing.**
 
 ```
-sequence(securityHeadersHandler, usageHandler, canonicalHostHandler, redirectsHandler, agentDiscoveryHandler, auditHandler, authHandler, pageViewsHandler)
+sequence(securityHeadersHandler, usageHandler, databaseIdentityHandler, canonicalHostHandler, originGuardHandler, redirectsHandler, agentDiscoveryHandler, auditHandler, authHandler, pageViewsHandler)
 ```
 
 - `securityHeadersHandler` outermost: it only adds response headers, so it can wrap everything.

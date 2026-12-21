@@ -346,7 +346,7 @@
 	.carousel__dot[aria-selected='true']::before {
 		width: 1.25rem;
 		border-radius: 999px;
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	.carousel__button:focus-visible,

@@ -7,6 +7,7 @@
 	offers it as a new value and reports it with `on:create`. Bind `value`.
 -->
 <script lang="ts">
+	import { isImeComposing } from './ime';
 	import { createEventDispatcher, tick } from 'svelte';
 	import Field from './Field.svelte';
 	import { canCreate, filterOptions, type ComboOption } from './form-logic';
@@ -119,6 +120,7 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
+		if (isImeComposing(event)) return;
 		switch (event.key) {
 			case 'ArrowDown':
 			case 'ArrowUp':
@@ -265,7 +267,7 @@
 	.combobox__input {
 		width: 100%;
 		box-sizing: border-box;
-		padding-right: 2.5rem;
+		padding-right: var(--spacing-2xl);
 	}
 
 	.combobox__toggle {

@@ -141,7 +141,7 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--spacing-sm);
 		min-width: 0;
-		padding: var(--spacing-md) 3.25rem var(--spacing-md) var(--spacing-md);
+		padding: var(--spacing-md) var(--spacing-2xl) var(--spacing-md) var(--spacing-md);
 		border: 1px solid var(--color-primary);
 		border-radius: var(--radius-lg);
 		background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background));

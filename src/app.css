@@ -14,9 +14,9 @@
 	/* Darkened from #dc3545/#28a745 so they clear 4.5:1 as TEXT on --color-surface
 	   (#f8f9fa), not just on white — the old green was 2.97:1. White still clears
 	   4.5:1 on top of them, so badge and button backgrounds are unaffected. */
-	--color-error: #c92a35;
+	--color-error: #b8222d;
 	--color-danger: #dc2626; /* destructive accents (callouts, delete affordances); 4.8:1 on white */
-	--color-success: #1a7f37;
+	--color-success: #176f30;
 	--color-warning: #ffc107;
 	--color-on-warning: #1f2328; /* text on a warning-coloured fill: 10:1 */
 	--color-warning-text: #8a5a00; /* amber as TEXT on a light ground: 5.9:1 on white (the fill colour is 1.6:1) */
@@ -54,9 +54,12 @@
 	--code-punct: #4b5563;
 
 	/* Spacing */
+	--spacing-2xs: 0.125rem;
 	--spacing-xs: 0.25rem;
 	--spacing-sm: 0.5rem;
+	--spacing-smd: 0.75rem;
 	--spacing-md: 1rem;
+	--spacing-mdl: 1.25rem;
 	--spacing-lg: 1.5rem;
 	--spacing-xl: 2rem;
 	--spacing-2xl: 3rem;
@@ -66,6 +69,7 @@
 	--radius-md: 0.5rem;
 	--radius-lg: 0.75rem;
 	--radius-xl: 1rem;
+	--radius-full: 9999px;
 
 	/* Shadows */
 	--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -92,8 +96,8 @@
 
 /* Dark theme */
 [data-theme='dark'] {
-	--color-primary: #3b82f6;
-	--color-primary-hover: #2563eb;
+	--color-primary: #6aa9fb;
+	--color-primary-hover: #93c5fd;
 	--color-secondary: #8b5cf6;
 	--color-secondary-hover: #7c3aed;
 	--color-background: #0a0a0a;
@@ -102,7 +106,7 @@
 	--color-text: #f8f9fa;
 	--color-text-secondary: #adb5bd;
 	--color-border: #3a3a3a;
-	--color-error: #ef4444;
+	--color-error: #f87171;
 	--color-danger: #ef4444; /* destructive accents; 5.26:1 on the dark background */
 	--color-success: #10b981;
 	--color-warning: #f59e0b;
@@ -159,12 +163,19 @@ body {
 	background-color: var(--color-background);
 	color: var(--color-text);
 	min-height: 100vh;
+	min-height: 100dvh;
 	transition:
 		background-color var(--transition-base),
 		color var(--transition-base);
 }
 
 /* Mobile-first responsive typography */
+h1,
+h2,
+h3 {
+	overflow-wrap: anywhere; /* a long word wraps instead of scrolling the page sideways (1.4.10) */
+}
+
 h1 {
 	font-size: 2.75rem;
 	font-weight: 700;
@@ -211,6 +222,23 @@ a:hover {
 	color: var(--color-primary-hover);
 }
 
+/* WCAG 1.4.1: a link inside a block of text is not told apart by colour alone. */
+p a:not(.btn),
+.hint a,
+.foot a,
+.error a,
+.warning a,
+.notice a,
+.info a {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+/* WCAG 2.4.11: a focused control is never hidden under the sticky header. */
+html {
+	scroll-padding-top: var(--scroll-offset, 5rem);
+}
+
 /* Buttons */
 button {
 	font-family: inherit;
@@ -229,7 +257,7 @@ button {
 
 /* Selection */
 ::selection {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	color: white;
 }
 
@@ -257,7 +285,64 @@ button {
    and content never runs into the screen edge. */
 @media (min-width: 1440px) {
 	.container {
-		padding: 0 clamp(var(--spacing-xl), 3vw, 4rem);
+		padding: 0 clamp(var(--spacing-xl), 3vw, var(--spacing-2xl));
+	}
+}
+
+/* Page layout. A page uses the width the screen gives it, up to --layout-page-max-width.
+   Content spreads over columns instead of sitting in one narrow strip with empty
+   space either side. Only running text keeps a measure (--layout-prose-max-width),
+   and single-purpose cards (sign in, reset) stay narrow on purpose.
+   See AGENTS.md "Pages use the viewport". */
+:root {
+	--layout-gutter: var(--spacing-md);
+}
+@media (min-width: 640px) {
+	:root {
+		--layout-gutter: var(--spacing-lg);
+	}
+}
+@media (min-width: 1024px) {
+	:root {
+		--layout-gutter: var(--spacing-xl);
+	}
+}
+@media (min-width: 1440px) {
+	:root {
+		--layout-gutter: clamp(var(--spacing-xl), 3vw, var(--spacing-2xl));
+	}
+}
+
+/* Root of a page. Give it vertical padding in the page's own CSS, never a max-width. */
+.page-fill {
+	width: 100%;
+	max-width: var(--layout-page-max-width);
+	margin-inline: auto;
+	padding-inline: var(--layout-gutter);
+	box-sizing: border-box;
+}
+
+/* Cards or sections side by side: as many columns as fit, none narrower than --fit-min. */
+.fit-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--fit-min, 24rem)), 1fr));
+	gap: var(--spacing-md);
+	align-items: start;
+}
+
+/* A main column and a side column (a cart and its summary). One column on a phone. */
+.split {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--spacing-lg);
+	align-items: start;
+}
+@media (min-width: 1024px) {
+	.split {
+		grid-template-columns: minmax(0, 1fr) minmax(
+				var(--split-aside-min, 20rem),
+				var(--split-aside-max, 32rem)
+			);
 	}
 }
 
@@ -338,7 +423,7 @@ input[type='radio'] {
 
 input[type='checkbox']:checked,
 input[type='radio']:checked {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border-color: var(--color-primary);
 }
 
@@ -360,12 +445,12 @@ input[type='range']::-webkit-slider-track {
 input[type='range']::-webkit-slider-thumb {
 	-webkit-appearance: none;
 	appearance: none;
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border: 2px solid var(--color-background);
 	border-radius: 50%;
 	height: 1.25rem;
 	width: 1.25rem;
-	margin-top: -0.375rem;
+	margin-top: calc(-1 * var(--spacing-sm));
 	box-shadow: var(--shadow-sm);
 }
 
@@ -376,7 +461,7 @@ input[type='range']::-moz-range-track {
 }
 
 input[type='range']::-moz-range-thumb {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border: 2px solid var(--color-background);
 	border-radius: 50%;
 	height: 1.25rem;
@@ -400,13 +485,13 @@ progress::-webkit-progress-bar {
 }
 
 progress::-webkit-progress-value {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border-radius: var(--radius-md);
 	transition: width var(--transition-base);
 }
 
 progress::-moz-progress-bar {
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	border-radius: var(--radius-md);
 }
 
@@ -420,7 +505,7 @@ pre {
 }
 
 code {
-	padding: 0.125rem 0.375rem;
+	padding: var(--spacing-2xs) var(--spacing-sm);
 	font-size: 0.875em;
 	color: var(--color-text);
 }
@@ -528,7 +613,7 @@ summary:hover {
 mark {
 	background-color: var(--color-warning);
 	color: var(--color-text);
-	padding: 0.125rem 0.25rem;
+	padding: var(--spacing-2xs) var(--spacing-xs);
 	border-radius: var(--radius-sm);
 }
 
@@ -620,7 +705,7 @@ mark {
 	top: -2px;
 	height: 3px;
 	border-radius: var(--radius-sm);
-	background-color: var(--color-primary);
+	background-color: var(--color-primary-solid);
 	box-shadow: 0 0 8px var(--color-primary);
 }
 
@@ -641,5 +726,35 @@ mark {
 @media (prefers-reduced-motion: reduce) {
 	.drag-ghost {
 		transform: none;
+	}
+}
+
+/* WCAG 2.3.3 and the user's own setting: with reduced motion asked for, nothing
+   animates, slides or scrolls smoothly. One global rule, so a new animation is
+   covered without remembering to add its own query. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		animation-delay: 0s !important;
+		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Windows High Contrast / forced colours: keep a visible edge on controls and the focus ring
+   in a system colour, since background colours are removed. */
+@media (forced-colors: active) {
+	:focus-visible {
+		outline: 2px solid Highlight;
+	}
+	button,
+	input,
+	select,
+	textarea {
+		border: 1px solid ButtonText;
 	}
 }

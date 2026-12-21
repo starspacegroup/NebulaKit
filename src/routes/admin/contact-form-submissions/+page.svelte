@@ -25,6 +25,14 @@
 	>
 		{data.unresolvedOnly ? '← Show all' : 'Unresolved only'}
 	</a>
+	<a
+		class="filter-link"
+		href={data.spamOnly
+			? '/admin/contact-form-submissions'
+			: '/admin/contact-form-submissions?spam=1'}
+	>
+		{data.spamOnly ? '← Inbox' : 'Spam'}
+	</a>
 </div>
 
 <p class="count">{data.total} submission{data.total === 1 ? '' : 's'}</p>
@@ -40,7 +48,7 @@
 					<th>Name</th>
 					<th>Email</th>
 					<th>Status</th>
-					<th></th>
+					<th><span class="sr-only">Actions</span></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -154,7 +162,7 @@
 
 	.badge {
 		display: inline-block;
-		padding: 0.15rem var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.8rem;
 		background: color-mix(in srgb, var(--color-warning) 15%, transparent);

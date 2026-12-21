@@ -78,7 +78,10 @@ describe('reachable-route allowlist', () => {
 		'/api/v1/webhooks/stripe',
 		'/api/cron/anything',
 		'/_app/immutable/x.js',
-		'/robots.txt'
+		'/robots.txt',
+		'/privacy',
+		'/terms',
+		'/accessibility'
 	])('%s stays reachable', (p) => expect(isReachableWhileGated(p)).toBe(true));
 
 	it.each(['/', '/shop', '/authors', '/auth-evil', '/admin', '/api/v1/orders', '/sitemap.xml'])(

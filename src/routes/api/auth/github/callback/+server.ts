@@ -1,15 +1,19 @@
+import { fetchWithTimeout } from '$lib/server/outbound';
+import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
 import { getAuthProviderCredentials } from '$lib/utils/auth-provider-config';
 import {
 	consumeOAuthTransaction,
+	readOAuthStateCookie,
 	verifyOAuthState,
 	verifyOAuthTransaction
 } from '$lib/utils/oauth-state';
 import { findValidSession } from '$lib/utils/db';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { isRedirect, redirect } from '@sveltejs/kit';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { RequestHandler } from './$types';
 import { site } from '$lib/site.config';
 
@@ -23,7 +27,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const browserState = await verifyOAuthState(
 			'github',
 			state,
-			cookies.get('oauth_state_github'),
+			readOAuthStateCookie('github', cookies, url),
 			platform?.env?.SESSION_SECRET
 		);
 		throw redirect(
@@ -43,6 +47,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		'github',
 		state,
 		cookies,
+		url,
 		platform.env.SESSION_SECRET,
 		currentSessionToken || undefined
 	);
@@ -59,14 +64,14 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			throw redirect(302, '/auth/login?error=not_configured');
 		}
 
-		const tokenResponse = await fetch('https://github.com/login/oauth/access_token', {
+		const tokenResponse = await fetchWithTimeout('https://github.com/login/oauth/access_token', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 			body: JSON.stringify({
 				client_id: clientId,
 				client_secret: clientSecret,
 				code,
-				redirect_uri: `${url.origin}/api/auth/github/callback`
+				redirect_uri: `${publicOrigin(url, request?.headers)}/api/auth/github/callback`
 			})
 		});
 		if (!tokenResponse.ok) throw redirect(302, '/auth/login?error=token_exchange_failed');
@@ -80,12 +85,13 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			'github',
 			state,
 			cookies,
+			url,
 			platform.env.SESSION_SECRET,
 			currentSessionToken || undefined
 		);
 		if (!transaction) throw redirect(302, '/auth/login?error=invalid_state');
 
-		const userResponse = await fetch('https://api.github.com/user', {
+		const userResponse = await fetchWithTimeout('https://api.github.com/user', {
 			headers: {
 				Authorization: `Bearer ${accessToken}`,
 				Accept: 'application/vnd.github.v3+json',
@@ -107,6 +113,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 				const isOwner = await resolveOwnerStatus(platform, {
 					id,
 					github_login: githubUser.login
+				});
+				await redirectUnlessSignupAllowed(platform, {
+					email: githubUser.email || `${githubUser.login}@github.local`,
+					isOwner
 				});
 				await db
 					.prepare(

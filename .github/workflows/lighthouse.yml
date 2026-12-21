@@ -1,0 +1,31 @@
+name: Lighthouse
+
+# Daily Lighthouse run on the live public pages; the scores go to /admin/lighthouse
+# (docs/LIGHTHOUSE_MONITORING.md). No Google PageSpeed key or quota is involved.
+#
+# Opt-in: it does nothing until the repository has
+#   variable  SITE_URL     the live origin, e.g. https://www.example.com
+#   secret    CRON_SECRET  the same value as the site's CRON_SECRET
+on:
+  schedule:
+    - cron: '43 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: ${{ vars.SITE_URL != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Lighthouse on the public pages and send the scores
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/lighthouse-report.mjs "$SITE_URL" mobile

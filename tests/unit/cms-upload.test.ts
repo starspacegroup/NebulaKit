@@ -2,6 +2,7 @@
  * Tests for the media upload validation helpers, the admin upload API,
  * and the public media serving route (R2 mocked).
  */
+import fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,11 +11,68 @@ import {
 	isValidMediaKey,
 	MAX_UPLOAD_BYTES,
 	mediaUrlForKey,
+	mediaTypeHeaders,
+	sniffImageType,
 	validateUpload
 } from '../../src/lib/cms/upload';
 import { extractImageFiles, uploadImage } from '../../src/lib/cms/richtext-utils';
 import { POST as uploadPOST } from '../../src/routes/api/admin/upload/+server';
 import { GET as mediaGET } from '../../src/routes/media/[...key]/+server';
+
+describe('sniffImageType', () => {
+	it.each([
+		['image/png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]],
+		['image/jpeg', [0xff, 0xd8, 0xff]],
+		['image/gif', [0x47, 0x49, 0x46, 0x38, 0x37, 0x61]],
+		['image/gif', [0x47, 0x49, 0x46, 0x38, 0x39, 0x61]],
+		['image/webp', [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]]
+	])('recognises %s', (type, bytes) => {
+		expect(sniffImageType(new Uint8Array(bytes))).toBe(type);
+	});
+
+	it('returns null for anything else, including short and RIFF-but-not-WebP input', () => {
+		const enc = (t: string) => new TextEncoder().encode(t);
+		expect(sniffImageType(new Uint8Array())).toBeNull();
+		expect(sniffImageType(new Uint8Array([0x89, 0x50]))).toBeNull();
+		expect(sniffImageType(enc('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBeNull();
+		expect(sniffImageType(enc('%PDF-1.7'))).toBeNull();
+		expect(sniffImageType(enc('RIFF....WAVEfmt '))).toBeNull();
+		expect(sniffImageType(enc('GIF90a'))).toBeNull();
+	});
+
+	it('property: the answer depends only on the leading bytes', () => {
+		fc.assert(
+			fc.property(fc.uint8Array({ maxLength: 40 }), fc.uint8Array({ maxLength: 40 }), (a, b) => {
+				const joined = new Uint8Array([...a, ...b]);
+				const kind = sniffImageType(a);
+				if (kind !== null && a.length >= 12) expect(sniffImageType(joined)).toBe(kind);
+				if (kind === null) expect(sniffImageType(a)).toBeNull();
+			})
+		);
+	});
+});
+
+describe('mediaTypeHeaders', () => {
+	it('shows images, audio and video inline', () => {
+		for (const t of ['image/png', 'IMAGE/JPEG', 'video/mp4', 'audio/mpeg']) {
+			expect(mediaTypeHeaders(t)).toEqual({ 'Content-Type': t.toLowerCase() });
+		}
+	});
+	it.each([
+		undefined,
+		'',
+		'text/html',
+		'image/svg+xml',
+		'application/xml',
+		'application/pdf',
+		'text/javascript'
+	])('serves %s as a download-only opaque type', (t) => {
+		expect(mediaTypeHeaders(t)).toEqual({
+			'Content-Type': 'application/octet-stream',
+			'Content-Disposition': 'attachment'
+		});
+	});
+});
 
 describe('upload validation', () => {
 	it('accepts allowed image types under the size cap', () => {
@@ -115,6 +173,8 @@ function makeUploadEvent(options: { user?: unknown; bucket?: unknown; file?: Fil
 	} as never;
 }
 
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
 describe('POST /api/admin/upload', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -159,7 +219,7 @@ describe('POST /api/admin/upload', () => {
 			makeUploadEvent({
 				user: adminUser,
 				bucket,
-				file: new File(['png-bytes'], 'photo.png', { type: 'image/png' })
+				file: new File([PNG_BYTES], 'photo.png', { type: 'image/png' })
 			})
 		);
 

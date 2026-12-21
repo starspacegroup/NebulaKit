@@ -1,8 +1,10 @@
 import { createAuthSession, replaceAuthSession } from '$lib/utils/db';
 import { resolveOwnerStatus, type AuthIdentityRecord } from '$lib/utils/auth-identity';
 import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
+import { redirectUnlessSignInAllowed } from '$lib/server/access-gate';
 import { trackSignIn } from '$lib/server/sign-ins';
 
 interface FinalizeOAuthLoginOptions {
@@ -12,7 +14,7 @@ interface FinalizeOAuthLoginOptions {
 	/** The callback request, for opt-in sign-in tracking only. */
 	request?: Request;
 	/** Which provider signed the person in, for opt-in sign-in tracking only. */
-	method?: 'github' | 'discord';
+	method?: 'github' | 'discord' | 'google';
 	userId: string;
 	currentSessionToken?: string;
 	linkedProvider?: OAuthProvider;
@@ -53,6 +55,8 @@ export async function finalizeOAuthLogin({
 	}
 
 	const isOwner = await resolveOwnerStatus(platform, user);
+	// Linking a provider to a live session opens no new session, so it is not gated.
+	if (!linkedProvider) await redirectUnlessSignInAllowed(platform, { email: user.email, isOwner });
 	const sessionUser = createSessionUser({
 		...user,
 		isOwner,
@@ -77,7 +81,7 @@ export async function finalizeOAuthLogin({
 	return new Response(null, {
 		status: 302,
 		headers: {
-			Location: new URL(destination, url.origin).toString(),
+			Location: new URL(destination, publicOrigin(url, request?.headers)).toString(),
 			'Set-Cookie': buildSessionCookieHeader(sessionToken, url)
 		}
 	});

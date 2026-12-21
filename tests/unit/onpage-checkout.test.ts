@@ -13,6 +13,8 @@ import {
 	saveRegionalPricingSettings,
 	setCommerceSetting,
 	setPaymentReference,
+	stripeKeyMode,
+	stripeKeysMismatch,
 	type Product
 } from '@nebulakit/commerce';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
@@ -267,6 +269,28 @@ describe('checkout modes', () => {
 		env.CHECKOUT_MODE = 'nonsense';
 		await setCommerceSetting(db, 'checkout_mode', 'nonsense');
 		expect((await resolveCheckout(db, env as never)).mode).toBe('onpage');
+	});
+
+	it('refuses a live secret key beside a test publishable key, and the reverse', async () => {
+		env.STRIPE_SECRET_KEY = 'sk_live_abcdefghijklmnop';
+		env.STRIPE_PUBLISHABLE_KEY = PK;
+		const bad = await resolveCheckout(db, env as never);
+		expect(bad).toMatchObject({ provider: 'manual', publishableKey: null, keyMismatch: true });
+		env.STRIPE_SECRET_KEY = 'sk_test_x';
+		env.STRIPE_PUBLISHABLE_KEY = 'pk_live_abcdefghijklmnop';
+		expect((await resolveCheckout(db, env as never)).keyMismatch).toBe(true);
+		env.STRIPE_PUBLISHABLE_KEY = PK;
+		expect((await resolveCheckout(db, env as never)).provider).toBe('stripe');
+	});
+
+	it('reads a key mode from its prefix and calls only a known live/test split a mismatch', () => {
+		expect(stripeKeyMode('rk_live_abc')).toBe('live');
+		expect(stripeKeyMode('pk_test_abc')).toBe('test');
+		expect(stripeKeyMode('whsec_abc')).toBeNull();
+		expect(stripeKeyMode(undefined)).toBeNull();
+		expect(stripeKeysMismatch('sk_live_a', 'pk_test_a')).toBe(true);
+		expect(stripeKeysMismatch('sk_live_a', 'pk_live_a')).toBe(false);
+		expect(stripeKeysMismatch('sk_live_a', undefined)).toBe(false);
 	});
 
 	it('keeps the manual provider when no secret key is set', async () => {

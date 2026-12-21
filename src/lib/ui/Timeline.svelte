@@ -95,7 +95,7 @@
 		justify-self: center;
 		width: var(--dot);
 		height: var(--dot);
-		margin-top: 0.3rem;
+		margin-top: var(--spacing-xs);
 		border: 2px solid var(--tone);
 		border-radius: 50%;
 		box-sizing: border-box;
@@ -111,7 +111,7 @@
 	.timeline__dot--icon {
 		width: var(--dot-icon);
 		height: var(--dot-icon);
-		margin-top: -0.125rem;
+		margin-top: calc(-1 * var(--spacing-2xs));
 		background: var(--color-background) !important;
 		color: var(--tone);
 		font-size: 0.875rem;
@@ -129,14 +129,14 @@
 	}
 
 	.timeline__title {
-		margin: 0.125rem 0 0;
+		margin: var(--spacing-2xs) 0 0;
 		color: var(--color-text);
 		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 
 	.timeline__description {
-		margin: 0.25rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		color: var(--color-text-secondary);
 		font-size: 0.9375rem;
 		line-height: 1.5;

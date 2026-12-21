@@ -14,6 +14,8 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .wrangler
 wrangler.toml.local
+# Staging config: real resource ids (copy wrangler.staging.example.toml, docs/STAGING.md)
+wrangler.staging.toml
 
 # LLM outputs (test logs, coverage dumps, etc.)
 .llm-outputs/

@@ -15,7 +15,7 @@ permissions:
 jobs:
   test:
     name: Test & Coverage
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest moved to 26.04, where Playwright cannot install chromium (found by Apollo, 2026-11-07)
 
     steps:
       - uses: actions/checkout@v7
@@ -47,14 +47,32 @@ jobs:
       - name: Type check
         run: bun run check
 
+      - name: Check formatting
+        run: bun run format:check
+
+      - name: Dependency audit (report only)
+        run: bun run audit:deps
+
       - name: Validate theme contrast
         run: bun run validate:contrast
+
+      - name: Validate spacing scale
+        run: bun run validate:spacing
+
+      # axe over every $lib/ui element and widget, the svelte-ignore allowlist, the
+      # route-coverage guard and the focus-trap helper. Fast, no browser. The type check
+      # above already fails on any Svelte a11y warning (svelte-check --fail-on-warnings).
+      - name: Accessibility, unit layer
+        run: bun run test:a11y:unit
 
       # The repository intentionally commits placeholder Cloudflare ids. A
       # production build rejects them, while this local-only CI build reports
       # them and compiles without contacting Cloudflare.
       - name: Build application
         run: bun run build:ci
+
+      - name: Check Pages file size
+        run: bun run check:pages-size
 
       # The coverage gate lives in vite.config.ts: vitest `thresholds` fail this
       # step below 95% on lines, functions, branches AND statements (AGENTS.md §1).
@@ -77,7 +95,7 @@ jobs:
 
   e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest moved to 26.04, where Playwright cannot install chromium (found by Apollo, 2026-11-07)
 
     steps:
       - uses: actions/checkout@v7
@@ -90,11 +108,23 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The runner image ships packages.microsoft.com as an apt source. When that host
+      # answers 403, `apt-get update` fails and `playwright install --with-deps` exits 100
+      # before it installs anything. Nothing here needs a Microsoft package, so drop the source.
+      - name: Remove the unused Microsoft apt source
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps
 
       - name: Run E2E tests
-        run: bun run test:e2e
+        run: E2E_SKIP_A11Y=1 bun run test:e2e
+
+      # WCAG 2.2 AA, zero axe violations on every page in both themes at 1280 and 375 px,
+      # plus focus, dialogs, reflow, target size and text spacing. docs/ACCESSIBILITY.md.
+      # Same browser install as above; a separate step so a failure names itself.
+      - name: Accessibility gate (axe, WCAG 2.2 AA)
+        run: bun run test:a11y
 
       - name: Upload test results
         if: always()

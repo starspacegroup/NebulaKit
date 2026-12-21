@@ -342,8 +342,8 @@
 	.badge {
 		display: inline-block;
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
@@ -377,15 +377,15 @@
 	}
 
 	.status-success {
-		background-color: rgba(34, 197, 94, 0.1);
-		color: rgb(34, 197, 94);
-		border: 1px solid rgba(34, 197, 94, 0.3);
+		background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
+		color: color-mix(in srgb, var(--color-success) 100%, transparent);
+		border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
 	}
 
 	.status-warning {
-		background-color: rgba(234, 179, 8, 0.1);
-		color: rgb(234, 179, 8);
-		border: 1px solid rgba(234, 179, 8, 0.3);
+		background-color: color-mix(in srgb, var(--color-warning) 10%, transparent);
+		color: var(--color-warning-text);
+		border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
 	}
 
 	.hint {
@@ -405,7 +405,7 @@
 	.setting-info {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.setting-label {
@@ -445,7 +445,7 @@
 		left: 3px;
 		width: 20px;
 		height: 20px;
-		background: white;
+		background: var(--color-on-solid);
 		border-radius: 50%;
 		transition: transform var(--transition-fast);
 	}

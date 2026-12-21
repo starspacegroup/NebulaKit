@@ -233,9 +233,12 @@ export async function deleteSession(db: D1Database, sessionToken: string): Promi
 }
 
 /**
- * Clean up expired sessions
+ * Delete expired sessions and return how many went. Called daily by the `prune-audit` scheduled
+ * job (`src/lib/server/scheduler/jobs/prune-audit.ts`); an expired row is already refused at
+ * lookup, so this only keeps the table from growing.
  */
-export async function cleanupExpiredSessions(db: D1Database): Promise<void> {
+export async function cleanupExpiredSessions(db: D1Database): Promise<number> {
 	const stmt = db.prepare("DELETE FROM sessions WHERE datetime(expires_at) < datetime('now')");
-	await stmt.run();
+	const result = await stmt.run();
+	return result?.meta?.changes ?? 0;
 }

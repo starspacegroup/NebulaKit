@@ -6,6 +6,7 @@
   (onMount) — during SSR the component renders an empty shell.
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { embedManifest, getEmbedDefinition } from '$lib/cms/embeds/manifest';
 	import {
 		buildFormModel,
@@ -14,7 +15,14 @@
 		type EmbedPropsSchema
 	} from '$lib/cms/embeds/props-schema';
 	import { SvelteEmbed } from '$lib/cms/richtext-embed-extension';
-	import { extractImageFiles, uploadImage } from '$lib/cms/richtext-utils';
+	import { PreservedBlock } from '$lib/cms/richtext-preserved-block-extension';
+	import {
+		altTextProblem,
+		altTextValue,
+		extractImageFiles,
+		uploadImage
+	} from '$lib/cms/richtext-utils';
+	import { promptDialog } from '$lib/ui';
 	import { Editor } from '@tiptap/core';
 	import Image from '@tiptap/extension-image';
 	import Link from '@tiptap/extension-link';
@@ -24,6 +32,8 @@
 
 	export let value = '';
 	export let placeholder = 'Write something…';
+	/** The accessible name of the editing area. */
+	export let label = 'Content';
 	/** Show the Svelte-embed toolbar button (on for CMS content) */
 	export let allowEmbeds = true;
 
@@ -121,7 +131,23 @@
 		for (const file of files) {
 			const result = await uploadImage(file);
 			if (result.ok) {
-				editor.chain().focus().setImage({ src: result.url, alt: file.name }).run();
+				// WCAG 1.1.1: no picture goes in without a description (or a "decorative" mark).
+				const answer = await promptDialog({
+					title: 'Describe this image',
+					description:
+						'Screen readers read this aloud in place of the picture. Type "decorative" if the image adds nothing.',
+					label: 'Alt text',
+					validate: altTextProblem
+				});
+				if (answer === null) {
+					uploadError = 'The image was not added: it needs alt text.';
+					continue;
+				}
+				editor
+					.chain()
+					.focus()
+					.setImage({ src: result.url, alt: altTextValue(answer) })
+					.run();
 			} else {
 				uploadError = result.error;
 			}
@@ -165,9 +191,12 @@
 				}),
 				Image,
 				Placeholder.configure({ placeholder }),
+				PreservedBlock,
 				SvelteEmbed.configure({ onEditProps: openPropsEditor })
 			],
 			content: value || '',
+			// The editable node needs a name (WCAG 4.1.2) and says it takes several lines.
+			editorProps: { attributes: { 'aria-label': label, 'aria-multiline': 'true' } },
 			onUpdate: ({ editor: e }) => {
 				internalUpdate = true;
 				value = e.getHTML();
@@ -256,7 +285,7 @@
 				class="rte-btn"
 				class:rte-active={active('heading', { level: 2 })}
 				title="Heading 2"
-				aria-label="Heading 2"
+				aria-label="H2, heading level 2"
 				disabled={sourceMode}
 				on:click={() => cmd((c) => c.toggleHeading({ level: 2 }))}>H2</button
 			>
@@ -265,7 +294,7 @@
 				class="rte-btn"
 				class:rte-active={active('heading', { level: 3 })}
 				title="Heading 3"
-				aria-label="Heading 3"
+				aria-label="H3, heading level 3"
 				disabled={sourceMode}
 				on:click={() => cmd((c) => c.toggleHeading({ level: 3 }))}>H3</button
 			>
@@ -334,7 +363,7 @@
 				class="rte-btn"
 				class:rte-active={active('orderedList')}
 				title="Numbered list"
-				aria-label="Numbered list"
+				aria-label="1. Numbered list"
 				disabled={sourceMode}
 				on:click={() => cmd((c) => c.toggleOrderedList())}>1.</button
 			>
@@ -426,7 +455,7 @@
 				bind:this={linkInputEl}
 				aria-label="Link URL"
 				on:keydown={(e) => {
-					if (e.key === 'Enter') {
+					if (e.key === 'Enter' && !isImeComposing(e)) {
 						e.preventDefault();
 						applyLink();
 					}
@@ -571,16 +600,16 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.25rem;
-		padding: 0.375rem;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-sm);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-surface);
 	}
 
 	.rte-group {
 		display: flex;
-		gap: 0.125rem;
-		padding: 0 0.25rem;
+		gap: var(--spacing-2xs);
+		padding: 0 var(--spacing-xs);
 		border-right: 1px solid var(--color-border);
 	}
 
@@ -596,7 +625,7 @@
 	.rte-btn {
 		min-width: 1.9rem;
 		height: 1.9rem;
-		padding: 0 0.4rem;
+		padding: 0 var(--spacing-sm);
 		background: none;
 		border: 1px solid transparent;
 		border-radius: var(--radius-sm);
@@ -607,7 +636,7 @@
 	}
 
 	.rte-btn:hover:not(:disabled) {
-		background: var(--color-surface-hover, rgba(128, 128, 128, 0.15));
+		background: var(--color-surface-hover);
 		color: var(--color-text);
 	}
 
@@ -617,13 +646,13 @@
 	}
 
 	.rte-active {
-		background: var(--color-primary);
-		color: white;
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.rte-active:hover:not(:disabled) {
-		background: var(--color-primary);
-		color: white;
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.rte-b {
@@ -646,15 +675,15 @@
 
 	.rte-linkbar {
 		display: flex;
-		gap: 0.375rem;
-		padding: 0.375rem;
+		gap: var(--spacing-sm);
+		padding: var(--spacing-sm);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-surface);
 	}
 
 	.rte-linkbar input {
 		flex: 1;
-		padding: 0.25rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
@@ -666,13 +695,13 @@
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
 		align-self: center;
-		padding: 0 0.375rem;
+		padding: 0 var(--spacing-sm);
 	}
 
 	.rte-upload-error {
 		color: var(--color-danger);
 		font-size: 0.8125rem;
-		padding: 0.375rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-bottom: 1px solid var(--color-border);
 		margin: 0;
 	}
@@ -692,11 +721,20 @@
 	/* ProseMirror content styling */
 	.rte-editor :global(.ProseMirror) {
 		min-height: 16rem;
-		padding: 0.75rem 1rem;
+		padding: var(--spacing-smd) var(--spacing-md);
 		outline: none;
 		color: var(--color-text);
 		font-size: 0.9375rem;
 		line-height: 1.7;
+	}
+
+	/* Markup the editor cannot model (svg, figure, table) is kept verbatim; edit it in the HTML view. */
+	.rte-editor :global(.rte-preserved-block) {
+		margin: 0 0 var(--spacing-md);
+		padding: var(--spacing-sm);
+		border: 1px dashed var(--color-border);
+		border-radius: var(--radius-md);
+		overflow-x: auto;
 	}
 
 	.rte-editor :global(.ProseMirror p) {
@@ -712,13 +750,13 @@
 
 	.rte-editor :global(.ProseMirror ul),
 	.rte-editor :global(.ProseMirror ol) {
-		padding-left: 1.5rem;
+		padding-left: var(--spacing-lg);
 		margin: 0 0 0.75em;
 	}
 
 	.rte-editor :global(.ProseMirror blockquote) {
 		border-left: 3px solid var(--color-border);
-		padding-left: 1rem;
+		padding-left: var(--spacing-md);
 		margin: 0 0 0.75em;
 		color: var(--color-text-secondary);
 	}
@@ -727,7 +765,7 @@
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		overflow-x: auto;
@@ -780,7 +818,7 @@
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		line-height: 1.6;
-		padding: 0.75rem 1rem;
+		padding: var(--spacing-smd) var(--spacing-md);
 		resize: vertical;
 		outline: none;
 	}
@@ -790,18 +828,18 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		border: 1px dashed var(--color-primary);
 		border-radius: var(--radius-md);
 		background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
-		padding: 0.6rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		margin: 0.75em 0;
 	}
 
 	.rte-editor :global(.rte-embed-info) {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
+		gap: var(--spacing-2xs);
 		font-size: 0.8125rem;
 	}
 
@@ -818,7 +856,7 @@
 
 	.rte-editor :global(.rte-embed-actions) {
 		display: flex;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 		flex: none;
 	}
 
@@ -828,13 +866,13 @@
 		border-radius: var(--radius-sm);
 		color: var(--color-text-secondary);
 		font-size: 0.75rem;
-		padding: 0.2rem 0.5rem;
+		padding: var(--spacing-xs) var(--spacing-sm);
 		cursor: pointer;
 	}
 
 	.rte-editor :global(.rte-embed-actions button:hover) {
 		color: var(--color-text);
-		background: var(--color-surface-hover, rgba(128, 128, 128, 0.15));
+		background: var(--color-surface-hover);
 	}
 
 	/* Modals */
@@ -846,7 +884,7 @@
 		align-items: center;
 		justify-content: center;
 		z-index: 200;
-		padding: 1rem;
+		padding: var(--spacing-md);
 	}
 
 	.rte-modal {
@@ -855,12 +893,12 @@
 		border-radius: var(--radius-lg);
 		width: 100%;
 		max-width: 460px;
-		padding: 1rem;
+		padding: var(--spacing-md);
 	}
 
 	.rte-modal h3 {
 		font-size: 0.9375rem;
-		margin-bottom: 0.75rem;
+		margin-bottom: var(--spacing-smd);
 		color: var(--color-text);
 	}
 
@@ -868,8 +906,8 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		margin: 0 0 0.75rem;
+		gap: var(--spacing-sm);
+		margin: 0 0 var(--spacing-smd);
 		padding: 0;
 		max-height: 320px;
 		overflow-y: auto;
@@ -879,12 +917,12 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
+		gap: var(--spacing-2xs);
 		text-align: left;
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		color: var(--color-text);
 		cursor: pointer;
 		font-size: 0.8125rem;
@@ -907,26 +945,26 @@
 		color: var(--color-text);
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		resize: vertical;
 	}
 
 	.rte-props-error {
 		color: var(--color-danger);
 		font-size: 0.8125rem;
-		margin-top: 0.375rem;
+		margin-top: var(--spacing-sm);
 	}
 
 	.rte-props-form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 
 	.rte-props-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 
 	.rte-props-label {
@@ -944,7 +982,7 @@
 		border-radius: var(--radius-md);
 		color: var(--color-text);
 		font-size: 0.875rem;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 	}
 
 	.rte-props-field input[type='checkbox'] {
@@ -959,7 +997,7 @@
 	.rte-modal-actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.375rem;
-		margin-top: 0.75rem;
+		gap: var(--spacing-sm);
+		margin-top: var(--spacing-smd);
 	}
 </style>

@@ -73,6 +73,12 @@ have to learn it again.
   accepted one with `cost-guard: ok <reason>` on the line or the line above. Existing findings are in
   `scripts/check-queries.baseline.json`; new ones fail the check. `--update` rewrites the baseline.
   It is not part of `validate:all`; add it to CI when you want it to gate.
+- `src/lib/server/outbound.ts`: `fetchWithTimeout`, the only way server code calls another service
+  (default 8 s; `untilHeaders` for a streamed answer; one `OutboundTimeoutError` naming the host, never
+  the query string). A bare `fetch(` hangs until Cloudflare gives up on the whole request. `check:queries`
+  flags a bare `fetch(` in `src/lib/server`, `lib/services`, `lib/timestamp` and `routes/api`, and
+  `tests/unit/outbound-guard.test.ts` fails the test run on one. Relative `fetch('/…')` (browser
+  scripts) is not outbound. No retries: OAuth codes are one-time, so callers decide.
 - `migrations/0029_product_list_index.sql`: the product list indexes.
 
 ## Known gaps

@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
 	import { extractImageFiles, uploadImage } from '$lib/cms/richtext-utils';
+	import { stripMetadata } from '$lib/utils/image-prep';
 
 	export let value = '';
 	export let placeholder = 'https://… or upload';
@@ -12,6 +13,8 @@
 	let fileInput: HTMLInputElement | null = null;
 	let uploading = false;
 	let uploadError = '';
+	/** On by default: re-encode the photo so GPS position and camera details are dropped. */
+	export let stripLocation = true;
 
 	async function handleFilePick(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
@@ -21,7 +24,7 @@
 
 		uploading = true;
 		uploadError = '';
-		const result = await uploadImage(file);
+		const result = await uploadImage(stripLocation ? await stripMetadata(file) : file);
 		if (result.ok) {
 			value = result.url;
 		} else {
@@ -43,6 +46,10 @@
 			{uploading ? 'Uploading…' : 'Upload'}
 		</button>
 	</div>
+	<label class="image-field-strip">
+		<input type="checkbox" bind:checked={stripLocation} />
+		Strip location data from photos
+	</label>
 	{#if uploadError}
 		<p class="image-field-error" role="alert">{uploadError}</p>
 	{/if}
@@ -63,17 +70,17 @@
 	.image-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 	}
 
 	.image-field-row {
 		display: flex;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 	}
 
 	.image-field-row input[type='text'] {
 		flex: 1;
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -82,7 +89,7 @@
 	}
 
 	.image-field-upload {
-		padding: 0.5rem 0.875rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -99,6 +106,14 @@
 	.image-field-upload:disabled {
 		opacity: 0.6;
 		cursor: not-allowed;
+	}
+
+	.image-field-strip {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-sm);
+		font-size: 0.8125rem;
+		color: var(--color-text-secondary, var(--color-text));
 	}
 
 	.image-field-error {

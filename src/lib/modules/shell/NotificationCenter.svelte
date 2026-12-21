@@ -190,7 +190,7 @@
 		inset-block-start: -6px;
 		inset-inline-end: -6px;
 		min-width: 1.25rem;
-		padding: 0 0.3rem;
+		padding: 0 var(--spacing-xs);
 		border-radius: 999px;
 		background: var(--color-danger-solid);
 		color: var(--color-on-solid);
@@ -270,7 +270,7 @@
 	.row__main {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		min-height: 44px;
 		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 0;
@@ -298,7 +298,7 @@
 		height: 0.5rem;
 		margin-inline-end: var(--spacing-xs);
 		border-radius: 50%;
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	.row__body {

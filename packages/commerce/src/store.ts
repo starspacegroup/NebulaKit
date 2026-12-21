@@ -4,7 +4,7 @@
  * no tenant column, because every client has their own NebulaKit site.
  */
 import type { D1Database } from '@cloudflare/workers-types';
-import type { PricedCart } from './cart';
+import { cleanOptions, type PricedCart } from './cart';
 import { canTransition } from './orders';
 import { parseRegionalPricing, type RegionalPricingSettings } from './regional';
 import { EMPTY_GOOGLE, type GoogleAttributes } from './google-listing';
@@ -190,9 +190,19 @@ function toOrder(row: Row, items: OrderItem[], regional: OrderRegionalPricing | 
 		fulfillmentReference: (row.fulfillment_reference as string | null) ?? null,
 		regional,
 		items,
+		wishlistId: (row.wishlist_id as string | null) ?? null,
 		createdAt: row.created_at as string,
 		updatedAt: row.updated_at as string
 	};
+}
+
+function parseOptions(raw: unknown): Record<string, string> {
+	if (typeof raw !== 'string' || !raw) return {};
+	try {
+		return cleanOptions(JSON.parse(raw));
+	} catch {
+		return {};
+	}
 }
 
 function toItem(row: Row): OrderItem {
@@ -200,6 +210,7 @@ function toItem(row: Row): OrderItem {
 		id: row.id as string,
 		productId: (row.product_id as string | null) ?? null,
 		name: row.name as string,
+		options: parseOptions(row.options),
 		unitPriceCents: Number(row.unit_price_cents),
 		quantity: Number(row.quantity),
 		lineTotalCents: Number(row.line_total_cents)
@@ -231,8 +242,13 @@ export async function getProduct(db: D1Database, idOrSlug: string): Promise<Prod
 	return row ? toProduct(row) : null;
 }
 
-export async function createProduct(db: D1Database, input: ProductInput): Promise<Product> {
-	const id = crypto.randomUUID();
+export async function createProduct(
+	db: D1Database,
+	input: ProductInput,
+	/** Only a restore passes one: it puts a deleted product back under its old id. */
+	existingId?: string
+): Promise<Product> {
+	const id = existingId ?? crypto.randomUUID();
 	const columns: [string, unknown][] = [
 		['id', id],
 		['slug', input.slug],
@@ -369,8 +385,8 @@ function itemStatements(db: D1Database, orderId: string, cart: PricedCart) {
 		db
 			.prepare(
 				`INSERT INTO commerce_order_items
-					 (id, order_id, product_id, name, unit_price_cents, quantity, line_total_cents)
-					 VALUES (?, ?, ?, ?, ?, ?, ?)`
+					 (id, order_id, product_id, name, unit_price_cents, quantity, line_total_cents, options)
+					 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
 			)
 			.bind(
 				crypto.randomUUID(),
@@ -379,7 +395,8 @@ function itemStatements(db: D1Database, orderId: string, cart: PricedCart) {
 				line.product.name,
 				line.unitPriceCents,
 				line.quantity,
-				line.lineTotalCents
+				line.lineTotalCents,
+				JSON.stringify(line.options ?? {})
 			)
 	);
 }
@@ -538,7 +555,15 @@ export async function getOrder(db: D1Database, id: string): Promise<Order | null
 		.prepare('SELECT * FROM commerce_order_regional WHERE order_id = ?')
 		.bind(id)
 		.first<Row>();
-	return toOrder(row, results.map(toItem), toRegional(regional));
+	const gift = await db
+		.prepare('SELECT wishlist_id FROM wishlist_orders WHERE order_id = ?')
+		.bind(id)
+		.first<Row>();
+	return toOrder(
+		{ ...row, wishlist_id: gift?.wishlist_id ?? null },
+		results.map(toItem),
+		toRegional(regional)
+	);
 }
 
 /**

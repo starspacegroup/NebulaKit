@@ -6,6 +6,7 @@
 	`value`; it is null while the field is empty.
 -->
 <script lang="ts">
+	import { isImeComposing } from './ime';
 	import { createEventDispatcher } from 'svelte';
 	import Field from './Field.svelte';
 	import { parseNumber, snapToStep, stepNumber } from './form-logic';
@@ -57,6 +58,7 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
+		if (isImeComposing(event)) return;
 		const keys: Record<string, () => void> = {
 			ArrowUp: () => nudge(1),
 			ArrowDown: () => nudge(-1),

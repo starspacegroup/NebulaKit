@@ -118,13 +118,20 @@ function paragraph(text: string): string {
 	return `<p style="margin:0 0 14px">${escapeHtml(text)}</p>`;
 }
 
+/** "Size: M, Color: Black" for a line that carries choices; empty otherwise. */
+function optionsText(item: Order['items'][number]): string {
+	return Object.entries(item.options ?? {})
+		.map(([key, value]) => `${key}: ${value}`)
+		.join(', ');
+}
+
 function orderTable(ctx: Resolved, order: Order): string {
 	const { theme } = ctx;
 	const cell = `padding:8px 0;border-bottom:1px solid ${theme.border}`;
 	const rows = order.items
 		.map(
 			(item) =>
-				`<tr><td style="${cell}">${escapeHtml(item.name)} &times; ${item.quantity}</td><td align="right" style="${cell}">${escapeHtml(formatMoney(item.lineTotalCents, order.currency))}</td></tr>`
+				`<tr><td style="${cell}">${escapeHtml(item.name)}${optionsText(item) ? ` (${escapeHtml(optionsText(item))})` : ''} &times; ${item.quantity}</td><td align="right" style="${cell}">${escapeHtml(formatMoney(item.lineTotalCents, order.currency))}</td></tr>`
 		)
 		.join('');
 	const extra = (label: string, cents: number) =>
@@ -136,7 +143,8 @@ function orderTable(ctx: Resolved, order: Order): string {
 
 function orderLines(order: Order): string[] {
 	const lines = order.items.map(
-		(item) => `${item.name} x ${item.quantity}  ${formatMoney(item.lineTotalCents, order.currency)}`
+		(item) =>
+			`${item.name}${optionsText(item) ? ` (${optionsText(item)})` : ''} x ${item.quantity}  ${formatMoney(item.lineTotalCents, order.currency)}`
 	);
 	if (order.shippingCents > 0)
 		lines.push(`Shipping  ${formatMoney(order.shippingCents, order.currency)}`);
@@ -230,4 +238,44 @@ export function notice(content: NoticeContent, context: EmailContext = {}): Rend
 		`${ctx.siteName} ${ctx.siteUrl}`
 	].join('\n');
 	return { subject: content.subject, html, text };
+}
+
+export interface GiftShippedDetails {
+	/** The list's title. */
+	listTitle: string;
+	/** Who sent it, when the buyer chose to say and the owner has surprise mode off. */
+	fromName?: string | null;
+	reference?: string | null;
+	trackingUrl?: string | null;
+}
+
+/**
+ * Told to a wishlist's owner when a gift for them ships. It carries no buyer email, no prices and
+ * no item names: the owner's list is the place to see what was bought, and only when they turned
+ * surprise mode off.
+ */
+export function giftShipped(
+	details: GiftShippedDetails,
+	context: EmailContext = {}
+): RenderedEmail {
+	const ctx = resolve(context);
+	const subject = `A gift from your ${ctx.siteName} wishlist is on its way`;
+	const intro = details.fromName
+		? `A gift from ${details.fromName} is on its way to you from your wishlist "${details.listTitle}".`
+		: `A gift from your wishlist "${details.listTitle}" is on its way to you.`;
+	const parts = [paragraph(intro)];
+	const textLines = [intro];
+	if (details.reference) {
+		parts.push(paragraph(`Tracking reference: ${details.reference}`));
+		textLines.push(`Tracking reference: ${details.reference}`);
+	}
+	const href = details.trackingUrl ? safeHref(details.trackingUrl) : null;
+	if (href) textLines.push(`Track it: ${href}`);
+	const html = layout(ctx, {
+		preheader: intro,
+		heading: 'A gift is on its way',
+		body: parts.join(''),
+		cta: href ? { label: 'Track the delivery', href } : undefined
+	});
+	return { subject, html, text: [...textLines, '', `${ctx.siteName} ${ctx.siteUrl}`].join('\n') };
 }

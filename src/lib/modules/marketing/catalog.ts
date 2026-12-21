@@ -74,7 +74,7 @@ export const marketingModules: ModuleEntry[] = [
 		group: 'Marketing',
 		summary: 'Email, consent and a honeypot, with idle, submitting, success and error states.',
 		a11y: 'Invalid input shows errors tied to the field with aria-invalid and aria-describedby, and focus moves to the first. Outcomes are announced by a status live region and focus moves to it on success. The honeypot is hidden from people and assistive technology.',
-		code: "import { NewsletterSignup } from '$lib/modules';\n\n<NewsletterSignup status={status} message={note} on:subscribe={(e) => save(e.detail.email)} />"
+		code: 'import { NewsletterSignup } from \'$lib/modules\';\n\n<NewsletterSignup status={status} message={note} on:subscribe={(e) => save(e.detail.email)} />\n\n// or let it post for you (needs /admin/subscribers switched on):\n<NewsletterSignup endpoint="/api/subscribe" source="/blog" />'
 	},
 	{
 		id: 'contact-form',

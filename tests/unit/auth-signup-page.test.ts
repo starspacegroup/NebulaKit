@@ -62,7 +62,8 @@ describe('Auth Signup Page Server', () => {
 		expect(result).toEqual({
 			configuredProviders: {
 				github: true,
-				discord: false
+				discord: false,
+				google: false
 			},
 			simulatedProviders: {
 				github: false,
@@ -98,7 +99,8 @@ describe('Auth Signup Page Server', () => {
 		expect(result).toEqual({
 			configuredProviders: {
 				github: false,
-				discord: true
+				discord: true,
+				google: false
 			},
 			simulatedProviders: {
 				github: false,
@@ -124,7 +126,8 @@ describe('Auth Signup Page Server', () => {
 		expect(result).toEqual({
 			configuredProviders: {
 				github: false,
-				discord: false
+				discord: false,
+				google: false
 			},
 			simulatedProviders: {
 				github: true,

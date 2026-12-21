@@ -822,6 +822,8 @@ describe('CMS API /api/cms/[type]/[id] - Branch Coverage', () => {
 			mockDB._firstQueue.push(mockContentTypeRow);
 			// PUT: prior item, to detect a first publish
 			mockDB._firstQueue.push(mockContentItemRow);
+			// PUT: the revisions setting (off)
+			mockDB._firstQueue.push(null);
 			// updateContentItem: get existing
 			mockDB._firstQueue.push(mockContentItemRow);
 			// updateContentItem: content type lookup for publish-lock evaluation

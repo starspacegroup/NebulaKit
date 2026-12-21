@@ -7,10 +7,11 @@ import {
 	oauthStateCookieOptions
 } from '$lib/utils/oauth-state';
 import { findValidSession } from '$lib/utils/db';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { RequestHandler } from './$types';
 
 // GET - Redirect to GitHub OAuth
-export const GET: RequestHandler = async ({ platform, url, cookies, locals }) => {
+export const GET: RequestHandler = async ({ platform, url, cookies, locals, request }) => {
 	const { clientId } = await getAuthProviderCredentials(platform, 'github');
 
 	// Check if GitHub OAuth is configured
@@ -54,11 +55,11 @@ export const GET: RequestHandler = async ({ platform, url, cookies, locals }) =>
 		boundSessionToken || undefined,
 		platform?.env?.SESSION_SECRET
 	);
-	cookies.set(oauthStateCookieName('github'), cookie, oauthStateCookieOptions('github', url));
+	cookies.set(oauthStateCookieName('github', url), cookie, oauthStateCookieOptions('github', url));
 
 	const params = new URLSearchParams({
 		client_id: clientId,
-		redirect_uri: `${url.origin}/api/auth/github/callback`,
+		redirect_uri: `${publicOrigin(url, request?.headers)}/api/auth/github/callback`,
 		scope: 'read:user user:email',
 		state
 	});

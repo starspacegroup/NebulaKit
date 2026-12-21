@@ -42,7 +42,11 @@
 	$: canSimulateProviders = data.user.isPretend && (data.devAuthSimulationEnabled ?? false);
 
 	// Filter providers to only show configured ones
-	$: configuredProviders = data.configuredProviders || { github: false, discord: false };
+	$: configuredProviders = data.configuredProviders || {
+		github: false,
+		discord: false,
+		google: false
+	};
 
 	// Available providers (all defined, filtered in template based on configuration)
 	const allProviders = [
@@ -55,12 +59,19 @@
 			id: 'discord',
 			name: 'Discord',
 			icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`
+		},
+		{
+			id: 'google',
+			name: 'Google',
+			icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.08 1.08-2.77 2.25-5.71 2.25-4.53 0-8.07-3.65-8.07-8.18s3.54-8.18 8.07-8.18c2.44 0 4.29.96 5.6 2.2l2.31-2.31C18.78 1.17 16.1 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.26-1.17 8.36-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05z"/></svg>`
 		}
 	];
 
 	// Only show providers that are configured
 	$: providers = allProviders.filter(
-		(p) => configuredProviders[p.id as keyof typeof configuredProviders] || canSimulateProviders
+		(p) =>
+			configuredProviders[p.id as keyof typeof configuredProviders] ||
+			(canSimulateProviders && p.id !== 'google')
 	);
 
 	onMount(() => {
@@ -183,13 +194,13 @@
 
 <SharingMeta title="Profile" noindex={true} />
 
-<div class="profile-container">
+<div class="profile-container page-fill">
 	<div class="profile-card">
 		<div class="profile-header">
 			{#if data.user.avatarUrl}
 				<img src={data.user.avatarUrl} alt={data.user.name || data.user.login} class="avatar" />
 			{:else}
-				<div class="avatar-placeholder" aria-label="Default avatar">
+				<div class="avatar-placeholder" role="img" aria-label="Default avatar">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
 						viewBox="0 0 24 24"
@@ -224,28 +235,8 @@
 			canEdit={true}
 		/>
 
-		<div class="profile-details">
-			<div class="detail-item">
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="icon"
-				>
-					<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-					<polyline points="22,6 12,13 2,6" />
-				</svg>
-				<div class="detail-content">
-					<span class="detail-label">Email</span>
-					<span class="detail-value">{data.user.email}</span>
-				</div>
-			</div>
-
-			{#if githubProfileLogin}
+		<div class="profile-sections fit-grid">
+			<div class="profile-details">
 				<div class="detail-item">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -257,23 +248,66 @@
 						stroke-linejoin="round"
 						class="icon"
 					>
-						<path
-							d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
-						/>
+						<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+						<polyline points="22,6 12,13 2,6" />
 					</svg>
 					<div class="detail-content">
-						<span class="detail-label">GitHub</span>
-						<a
-							href="https://github.com/{githubProfileLogin}"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="detail-value link"
+						<span class="detail-label">Email</span>
+						<span class="detail-value">{data.user.email}</span>
+					</div>
+				</div>
+
+				{#if githubProfileLogin}
+					<div class="detail-item">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							class="icon"
 						>
-							github.com/{githubProfileLogin}
-						</a>
+							<path
+								d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+							/>
+						</svg>
+						<div class="detail-content">
+							<span class="detail-label">GitHub</span>
+							<a
+								href="https://github.com/{githubProfileLogin}"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="detail-value link"
+							>
+								github.com/{githubProfileLogin}
+							</a>
+						</div>
 					</div>
-				</div>
-			{:else}
+				{:else}
+					<div class="detail-item">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							class="icon"
+						>
+							<path d="M18 20V10" />
+							<path d="M12 20V4" />
+							<path d="M6 20v-6" />
+						</svg>
+						<div class="detail-content">
+							<span class="detail-label">Login</span>
+							<span class="detail-value">@{data.user.login}</span>
+						</div>
+					</div>
+				{/if}
+
 				<div class="detail-item">
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -285,194 +319,178 @@
 						stroke-linejoin="round"
 						class="icon"
 					>
-						<path d="M18 20V10" />
-						<path d="M12 20V4" />
-						<path d="M6 20v-6" />
+						<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+						<circle cx="12" cy="7" r="4" />
 					</svg>
 					<div class="detail-content">
-						<span class="detail-label">Login</span>
-						<span class="detail-value">@{data.user.login}</span>
+						<span class="detail-label">User ID</span>
+						<span class="detail-value mono">{data.user.id}</span>
 					</div>
-				</div>
-			{/if}
-
-			<div class="detail-item">
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					class="icon"
-				>
-					<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-					<circle cx="12" cy="7" r="4" />
-				</svg>
-				<div class="detail-content">
-					<span class="detail-label">User ID</span>
-					<span class="detail-value mono">{data.user.id}</span>
 				</div>
 			</div>
-		</div>
 
-		<div class="account-management-section">
-			<h2>Password Login</h2>
-			<p class="section-description">
-				Manage password access and merged email aliases for this account.
-			</p>
-
-			<div class="account-method-card">
-				<div class="method-header">
-					<div>
-						<h3>Password Login</h3>
-						<p class="method-status">{hasPassword ? 'Configured' : 'Not configured yet'}</p>
-					</div>
-				</div>
-
-				{#if passwordError}
-					<div class="alert alert-error">{passwordError}</div>
-				{/if}
-				{#if passwordSuccess}
-					<div class="alert alert-success">{passwordSuccess}</div>
-				{/if}
-
-				<div class="auth-email-list">
-					<span class="detail-label">Login Emails</span>
-					<div class="email-chips">
-						{#each loginEmails as loginEmail}
-							<span class="email-chip">{loginEmail}</span>
-						{/each}
-					</div>
-				</div>
-
-				<div class="form-grid">
-					<div class="form-field">
-						<label for={newPasswordField}>New Password</label>
-						<input
-							id={newPasswordField}
-							name={newPasswordField}
-							type="password"
-							bind:value={newPassword}
-							autocomplete="new-password"
-						/>
-					</div>
-					<div class="form-field">
-						<label for={confirmNewPasswordField}>Confirm New Password</label>
-						<input
-							id={confirmNewPasswordField}
-							name={confirmNewPasswordField}
-							type="password"
-							bind:value={confirmNewPassword}
-							autocomplete="new-password"
-						/>
-					</div>
-				</div>
-
-				<button class="btn btn-primary" on:click={savePassword} disabled={passwordSaving}>
-					{#if passwordSaving}
-						Saving...
-					{:else if hasPassword}
-						Update Password
-					{:else}
-						Set Password
-					{/if}
-				</button>
-			</div>
-
-			<div class="account-method-card">
-				<h3>Merge Another Account</h3>
+			<div class="account-management-section">
+				<h2>Password Login</h2>
 				<p class="section-description">
-					Bring another email/password account into this one and keep its login email as an alias.
+					Manage password access and merged email aliases for this account.
 				</p>
 
-				{#if mergeError}
-					<div class="alert alert-error">{mergeError}</div>
-				{/if}
-				{#if mergeSuccess}
-					<div class="alert alert-success">{mergeSuccess}</div>
-				{/if}
+				<div class="account-method-card">
+					<div class="method-header">
+						<div>
+							<h3>Password Login</h3>
+							<p class="method-status">{hasPassword ? 'Configured' : 'Not configured yet'}</p>
+						</div>
+					</div>
 
-				<div class="form-grid">
-					<div class="form-field">
-						<label for={mergeEmailField}>Account Email to Merge</label>
-						<input
-							id={mergeEmailField}
-							name={mergeEmailField}
-							type="email"
-							bind:value={mergeEmail}
-							autocomplete="email"
-						/>
+					{#if passwordError}
+						<div class="alert alert-error">{passwordError}</div>
+					{/if}
+					{#if passwordSuccess}
+						<div class="alert alert-success">{passwordSuccess}</div>
+					{/if}
+
+					<div class="auth-email-list">
+						<span class="detail-label">Login Emails</span>
+						<div class="email-chips">
+							{#each loginEmails as loginEmail}
+								<span class="email-chip">{loginEmail}</span>
+							{/each}
+						</div>
 					</div>
-					<div class="form-field">
-						<label for={mergePasswordField}>Account Password to Merge</label>
-						<input
-							id={mergePasswordField}
-							name={mergePasswordField}
-							type="password"
-							bind:value={mergePassword}
-							autocomplete="current-password"
-						/>
+
+					<div class="form-grid">
+						<div class="form-field">
+							<label for={newPasswordField}>New Password</label>
+							<input
+								id={newPasswordField}
+								name={newPasswordField}
+								type="password"
+								bind:value={newPassword}
+								autocomplete="new-password"
+							/>
+						</div>
+						<div class="form-field">
+							<label for={confirmNewPasswordField}>Confirm New Password</label>
+							<input
+								id={confirmNewPasswordField}
+								name={confirmNewPasswordField}
+								type="password"
+								bind:value={confirmNewPassword}
+								autocomplete="new-password"
+							/>
+						</div>
 					</div>
+
+					<button class="btn btn-primary" on:click={savePassword} disabled={passwordSaving}>
+						{#if passwordSaving}
+							Saving...
+						{:else if hasPassword}
+							Update Password
+						{:else}
+							Set Password
+						{/if}
+					</button>
 				</div>
 
-				<button class="btn btn-outline" on:click={mergeAccount} disabled={mergeSaving}>
-					{#if mergeSaving}
-						Merging...
-					{:else}
-						Merge Account
+				<div class="account-method-card">
+					<h3>Merge Another Account</h3>
+					<p class="section-description">
+						Bring another email/password account into this one and keep its login email as an alias.
+					</p>
+
+					{#if mergeError}
+						<div class="alert alert-error">{mergeError}</div>
 					{/if}
-				</button>
-			</div>
-		</div>
+					{#if mergeSuccess}
+						<div class="alert alert-success">{mergeSuccess}</div>
+					{/if}
 
-		<!-- Connected Accounts Section -->
-		<div class="connected-accounts-section">
-			<h2>Connected Accounts</h2>
-			<p class="section-description">
-				Link your social accounts to enable additional login methods.
-			</p>
-
-			{#if linkError}
-				<div class="alert alert-error">{linkError}</div>
-			{/if}
-			{#if linkSuccess}
-				<div class="alert alert-success">{linkSuccess}</div>
-			{/if}
-
-			<div class="accounts-list">
-				{#each providers as provider}
-					<div class="account-item">
-						<div class="account-info">
-							<span class="account-icon">{@html provider.icon}</span>
-							<span class="account-name">{provider.name}</span>
-							{#if connectedProviderIds.has(provider.id)}
-								<span class="connected-badge">Connected</span>
-							{/if}
+					<div class="form-grid">
+						<div class="form-field">
+							<label for={mergeEmailField}>Account Email to Merge</label>
+							<input
+								id={mergeEmailField}
+								name={mergeEmailField}
+								type="email"
+								bind:value={mergeEmail}
+								autocomplete="email"
+							/>
 						</div>
-						<div class="account-actions">
-							{#if connectedProviderIds.has(provider.id)}
-								<button
-									class="btn btn-outline btn-sm"
-									on:click={() => unlinkAccount(provider.id)}
-									disabled={unlinkingProvider === provider.id || !canDisconnect}
-									title={!canDisconnect ? 'You need at least one connected account to log in' : ''}
-								>
-									{#if unlinkingProvider === provider.id}
-										Unlinking...
-									{:else}
-										Disconnect
-									{/if}
-								</button>
-							{:else}
-								<button class="btn btn-primary btn-sm" on:click={() => connectAccount(provider.id)}>
-									Connect
-								</button>
-							{/if}
+						<div class="form-field">
+							<label for={mergePasswordField}>Account Password to Merge</label>
+							<input
+								id={mergePasswordField}
+								name={mergePasswordField}
+								type="password"
+								bind:value={mergePassword}
+								autocomplete="current-password"
+							/>
 						</div>
 					</div>
-				{/each}
+
+					<button class="btn btn-outline" on:click={mergeAccount} disabled={mergeSaving}>
+						{#if mergeSaving}
+							Merging...
+						{:else}
+							Merge Account
+						{/if}
+					</button>
+				</div>
+			</div>
+
+			<!-- Connected Accounts Section -->
+			<div class="connected-accounts-section">
+				<h2>Connected Accounts</h2>
+				<p class="section-description">
+					Link your social accounts to enable additional login methods.
+				</p>
+
+				{#if linkError}
+					<div class="alert alert-error">{linkError}</div>
+				{/if}
+				{#if linkSuccess}
+					<div class="alert alert-success">{linkSuccess}</div>
+				{/if}
+
+				<div class="accounts-list">
+					{#each providers as provider}
+						<div class="account-item">
+							<div class="account-info">
+								<span class="account-icon">{@html provider.icon}</span>
+								<span class="account-name">{provider.name}</span>
+								{#if connectedProviderIds.has(provider.id)}
+									<span class="connected-badge">Connected</span>
+								{/if}
+							</div>
+							<div class="account-actions">
+								{#if connectedProviderIds.has(provider.id)}
+									<button
+										class="btn btn-outline btn-sm"
+										on:click={() => unlinkAccount(provider.id)}
+										disabled={unlinkingProvider === provider.id || !canDisconnect}
+										title={!canDisconnect
+											? 'You need at least one connected account to log in'
+											: ''}
+									>
+										{#if unlinkingProvider === provider.id}
+											Unlinking...
+										{:else}
+											Disconnect
+										{/if}
+									</button>
+								{:else}
+									<button
+										class="btn btn-primary btn-sm"
+										on:click={() => connectAccount(provider.id)}
+									>
+										Connect
+									</button>
+								{/if}
+							</div>
+						</div>
+					{/each}
+				</div>
 			</div>
 		</div>
 	</div>
@@ -480,9 +498,12 @@
 
 <style>
 	.profile-container {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: var(--spacing-xl);
+		padding-block: var(--spacing-xl);
+	}
+
+	.profile-sections {
+		--fit-min: 28rem;
+		gap: var(--spacing-xl);
 	}
 
 	.profile-card {
@@ -554,8 +575,8 @@
 	}
 
 	.owner-badge {
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -582,7 +603,7 @@
 		height: 1.25rem;
 		color: var(--color-text-secondary);
 		flex-shrink: 0;
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 	}
 
 	.detail-content {
@@ -734,13 +755,13 @@
 	}
 
 	.alert-error {
-		background-color: rgba(239, 68, 68, 0.1);
+		background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
 		border: 1px solid var(--color-error);
 		color: var(--color-error);
 	}
 
 	.alert-success {
-		background-color: rgba(34, 197, 94, 0.1);
+		background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
 		border: 1px solid var(--color-success);
 		color: var(--color-success);
 	}
@@ -781,7 +802,7 @@
 
 	.connected-badge {
 		padding: var(--spacing-xs) var(--spacing-sm);
-		background-color: rgba(34, 197, 94, 0.1);
+		background-color: color-mix(in srgb, var(--color-success) 10%, transparent);
 		border: 1px solid var(--color-success);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
@@ -813,13 +834,13 @@
 	}
 
 	.btn-primary {
-		background-color: var(--color-primary);
-		color: var(--color-background);
+		background-color: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
 	.btn-primary:hover {
-		background-color: var(--color-primary-hover);
+		background-color: var(--color-primary-solid-hover);
 	}
 
 	.btn-outline {
