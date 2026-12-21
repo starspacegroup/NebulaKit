@@ -78,7 +78,8 @@ async function measure(page: Page) {
 				if (hit && !el.contains(hit) && !hit.contains(el)) continue;
 			}
 			let clipped = false;
-			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+			// Start at the element itself: text cut off with an ellipsis is clipped by its own box.
+			for (let p: Element | null = el; p && p !== document.body; p = p.parentElement) {
 				const o = getComputedStyle(p);
 				if (o.overflowX !== 'visible' || o.overflowY !== 'visible') {
 					const pr = p.getBoundingClientRect();
