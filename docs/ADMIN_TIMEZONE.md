@@ -66,7 +66,9 @@ split into zone days, but UTC hours can be regrouped.
 The Dashboard load reads the layout's zone on every request, so two admins with different zones
 get different buckets and "today" from the same counters (`tests/unit/admin-timezone.test.ts`).
 
-`/api/stats/summary` (external dashboards) is unchanged: it buckets in UTC.
+`/api/stats/summary` (external dashboards) buckets in UTC unless it is given `?tz=<IANA zone>`. Then
+`bucketZone` names that zone and, for windows over a day, `traffic.hourly` covers the window so the
+reader can build days from it, as the admin chart does. An invalid zone is ignored.
 
 ## Tests
 
