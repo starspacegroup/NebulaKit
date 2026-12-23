@@ -51,6 +51,10 @@ the architecture.
   the page. Add each new section to the `groups` list in the page script.
 - Keep these surfaces accurate: robots, sitemap, API catalog, agent skills, `auth.md`, Markdown
   negotiation, and WebMCP. Add each public page to `SITEMAP_ROUTES`, or exclude it explicitly.
+- **Never list unpublished content.** Drafts and future-dated (scheduled) items stay out of the
+  sitemap, feeds, `llms.txt`, menus, search, lists and public APIs. A scheduled item has
+  `status = 'published'`, so every public query must also use `liveSql()` from
+  `src/lib/cms/schedule.ts`. `tests/unit/cms-no-unpublished-leak.test.ts` enforces this.
   NebulaKit is an OAuth client. It is not an OAuth server and not an MCP server. Keep the folder name
   `[x+2e]well-known`. The escape keeps the folder in the TypeScript build.
 - A screenshot of another website ships as a pair: one capture in the light mode of that site and one
