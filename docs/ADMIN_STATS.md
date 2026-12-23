@@ -287,7 +287,7 @@ An external dashboard — the StarSpace Dashboard's NebulaKit widget, or anythin
 else you trust — can read the admin dashboard's numbers as JSON:
 
 ```
-GET /api/stats/summary?window=7
+GET /api/stats/summary?window=7&tz=America/Phoenix
 Authorization: Bearer nks_…
 ```
 
