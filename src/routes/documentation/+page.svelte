@@ -1102,6 +1102,14 @@ bun run deploy`;
 					that open inline.
 				</li>
 			</ul>
+			<h3 id="new-versions">New versions</h3>
+			<p>
+				After a deploy, open pages move to the new build by themselves: on the next page change, or
+				on return after 30 seconds away. A page with unsaved work, an upload, an open dialog or
+				playing media is never reloaded; it shows an "Update now" notice instead. Declare state no
+				element shows with <code>holdUpdate</code> from <code>src/lib/updates/guards.ts</code>. See
+				<code>docs/UPDATES.md</code>.
+			</p>
 			<h3 id="offline-mode">Offline mode (off by default)</h3>
 			<p>
 				Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the

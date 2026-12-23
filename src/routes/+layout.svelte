@@ -9,6 +9,7 @@
 	import ImpersonationBanner from '$lib/components/ImpersonationBanner.svelte';
 	import GoogleAnalytics from '$lib/components/GoogleAnalytics.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
+	import UpdateWatcher from '$lib/components/UpdateWatcher.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { focusAfterNavigation } from '$lib/utils/a11y';
 	import { syncThemeColor } from '$lib/utils/theme-color';
@@ -158,6 +159,9 @@
 
 	<!-- Toasts raised anywhere with toast.*() from $lib/ui. -->
 	<Toaster />
+
+	<!-- A new deploy is taken at a safe moment (docs/UPDATES.md). -->
+	<UpdateWatcher />
 
 	<!-- confirmDialog() / promptDialog() / alertDialog() from $lib/ui render here. -->
 	<DialogHost />

@@ -686,7 +686,7 @@
 	<title>AI Chat - NebulaKit</title>
 </svelte:head>
 
-<div class="chat-interface">
+<div class="chat-interface" data-unsaved={isLoading || isVoiceActive}>
 	<!-- Messages container -->
 	<div class="chat-messages" bind:this={chatContainer} role="region" aria-label="Chat messages">
 		{#each messages as message (message.id)}

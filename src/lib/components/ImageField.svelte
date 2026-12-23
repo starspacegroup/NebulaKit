@@ -34,7 +34,7 @@
 	}
 </script>
 
-<div class="image-field">
+<div class="image-field" data-unsaved={uploading}>
 	<div class="image-field-row">
 		<input type="text" bind:value {placeholder} aria-label="Image URL" />
 		<button

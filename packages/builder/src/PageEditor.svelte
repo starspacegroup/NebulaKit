@@ -360,7 +360,13 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="pe" class:pe--wide={wide} bind:this={root} onkeydown={onKeydown}>
+<div
+	class="pe"
+	class:pe--wide={wide}
+	bind:this={root}
+	onkeydown={onKeydown}
+	data-unsaved={dirty || saving}
+>
 	<div class="pe__toolbar" role="toolbar" aria-label="Page editor">
 		<div class="pe__group">
 			<button type="button" disabled={!canUndo(history)} onclick={doUndo}>Undo</button>
