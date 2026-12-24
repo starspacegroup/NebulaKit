@@ -103,6 +103,7 @@ the architecture.
 
 ## Load-Bearing Invariants
 
+- Name a `static/` file with `asset()` from `$lib/asset`, never by bare path (`docs/CACHING.md`).
 - Runtime bindings come from `event.platform.env`. Do not assume a writable filesystem, global
   bindings, or a long-lived process.
 - Keep `sequence(usageHandler, agentDiscoveryHandler, authHandler, pageViewsHandler)` in

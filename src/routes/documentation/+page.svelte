@@ -1110,6 +1110,12 @@ bun run deploy`;
 				element shows with <code>holdUpdate</code> from <code>src/lib/updates/guards.ts</code>. See
 				<code>docs/UPDATES.md</code>.
 			</p>
+			<p>
+				Files in <code>static/</code> are named with <code>asset()</code> from
+				<code>src/lib/asset.ts</code>, which adds a content hash (<code>?v=</code>), so a changed
+				icon or image is fetched at once. HTML is revalidated on each use. See
+				<code>docs/CACHING.md</code>.
+			</p>
 			<h3 id="offline-mode">Offline mode (off by default)</h3>
 			<p>
 				Set <code>offline: true</code> in <code>src/lib/site.config.ts</code> to register the

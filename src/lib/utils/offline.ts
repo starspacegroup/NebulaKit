@@ -30,7 +30,7 @@ export interface RequestInfo {
 	/** `request.mode`. */
 	mode: string;
 	hasAuthorization: boolean;
-	/** Pathnames of everything precached. */
+	/** Everything precached: path plus query, as the pages ask for it. */
 	precached: ReadonlySet<string>;
 }
 
@@ -51,7 +51,7 @@ export function routeRequest(req: RequestInfo): RouteDecision {
 	if (url.origin !== req.origin) return 'bypass';
 	if (req.hasAuthorization) return 'bypass';
 	if (isNeverCachedPath(url.pathname)) return 'bypass';
-	if (req.precached.has(url.pathname)) return 'precache';
+	if (req.precached.has(url.pathname + url.search)) return 'precache';
 	if (req.mode === 'navigate') return 'network-first';
 	return 'bypass';
 }

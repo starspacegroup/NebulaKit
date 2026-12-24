@@ -138,6 +138,7 @@ Numbering is the part that actually goes wrong here, twice now. An earlier state
 | JSON-LD structured data (`SharingMeta` graph)                         | `STRUCTURED_DATA.md`                                        |
 | Google product feed, listing rules, Merchant API sync                 | `GOOGLE_LISTINGS.md`                                        |
 | Open pages taking a new deploy safely (`src/lib/updates/`)            | `UPDATES.md`                                                |
+| Cache headers and `?v=` asset addresses (`src/lib/asset.ts`)          | `CACHING.md`                                                |
 | Chat / voice surfaces                                                 | `UNIFIED_CHAT_INTERFACE.md`, `VOICE_CHAT_IMPLEMENTATION.md` |
 
 ### Test topology

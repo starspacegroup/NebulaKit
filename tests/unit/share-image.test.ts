@@ -1,3 +1,4 @@
+import { asset } from '$lib/asset';
 import { describe, expect, it } from 'vitest';
 import {
 	FALLBACK_SHARE_IMAGE,
@@ -101,7 +102,7 @@ describe('resolveShareImage', () => {
 			{ src: '/logo.svg', alt: '', width: 0, height: 0 }
 		]) {
 			const r = resolveShareImage({ title: 'Page', origin }, broken);
-			expect(r.src).toBe('https://shop.example/og-image.png');
+			expect(r.src).toBe(`https://shop.example${asset('/og-image.png')}`);
 			expect(r.isDefault).toBe(true);
 			expect(r.alt).toBe('Page');
 		}

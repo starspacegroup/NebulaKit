@@ -20,6 +20,7 @@
  *
  * Dependency-free apart from site.config, so tests and routes can import it.
  */
+import { asset } from '$lib/asset';
 import { site } from '$lib/site.config';
 
 /** One schema.org node. Values are whatever schema.org allows there. */
@@ -171,8 +172,8 @@ export function organizationNode(): JsonLdNode {
 		logo: {
 			'@type': 'ImageObject',
 			'@id': LOGO_ID,
-			url: absoluteUrl('/icon-512.png'),
-			contentUrl: absoluteUrl('/icon-512.png'),
+			url: absoluteUrl(asset('/icon-512.png')),
+			contentUrl: absoluteUrl(asset('/icon-512.png')),
 			width: 512,
 			height: 512,
 			caption: site.name

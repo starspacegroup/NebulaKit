@@ -1,5 +1,6 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteTesting } from '@testing-library/svelte/vite';
+import { assetVersionsPlugin } from './scripts/lib/asset-versions.mjs';
 import { defineConfig } from 'vitest/config';
 import { site } from './src/lib/site.config.ts';
 
@@ -34,7 +35,7 @@ function staleDepsFix() {
 }
 
 export default defineConfig({
-	plugins: [staleDepsFix(), sveltekit(), svelteTesting()],
+	plugins: [staleDepsFix(), assetVersionsPlugin(), sveltekit(), svelteTesting()],
 	// Preview (vite preview) reuses the dev port so local URLs stay stable.
 	preview: {
 		port: site.devPort,

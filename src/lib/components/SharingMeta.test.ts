@@ -1,3 +1,4 @@
+import { asset } from '$lib/asset';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it, beforeEach } from 'vitest';
 import SharingMeta from './SharingMeta.svelte';
@@ -98,9 +99,9 @@ describe('SharingMeta', () => {
 			props: { title: 'Test' }
 		});
 		const ogImage = document.querySelector('meta[property="og:image"]');
-		expect(ogImage?.getAttribute('content')).toBe('http://localhost/og-image.png');
+		expect(ogImage?.getAttribute('content')).toBe(`http://localhost${asset('/og-image.png')}`);
 		expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
-			'http://localhost/og-image.png'
+			`http://localhost${asset('/og-image.png')}`
 		);
 		// the default's own size and description, not the page's
 		expect(document.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe(
@@ -125,10 +126,10 @@ describe('SharingMeta', () => {
 	])('falls back to the site default for %s', (_name, image) => {
 		render(SharingMeta, { props: { title: 'Test', image } });
 		expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
-			'http://localhost/og-image.png'
+			`http://localhost${asset('/og-image.png')}`
 		);
 		expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
-			'http://localhost/og-image.png'
+			`http://localhost${asset('/og-image.png')}`
 		);
 	});
 
@@ -165,7 +166,7 @@ describe('SharingMeta', () => {
 			document.head.querySelector('script[type="application/ld+json"]')?.textContent ?? '{}'
 		);
 		const images = (ld['@graph'] as Array<Record<string, unknown>>).filter(
-			(n) => n['@type'] === 'ImageObject' && n.url === 'http://localhost/og-image.png'
+			(n) => n['@type'] === 'ImageObject' && n.url === `http://localhost${asset('/og-image.png')}`
 		);
 		expect(images.length).toBeGreaterThan(0);
 	});

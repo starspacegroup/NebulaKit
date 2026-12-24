@@ -14,6 +14,7 @@
  *
  * Pure: no `$app`, no DOM. `SharingMeta.svelte` is the only caller that emits tags.
  */
+import { assetIfStatic } from '$lib/asset';
 import { site } from '$lib/site.config';
 
 export interface ShareImage {
@@ -58,7 +59,8 @@ export function usableImageUrl(candidate: unknown, origin: string): string | nul
 	if (value.startsWith('//')) return null;
 	let url: URL;
 	try {
-		url = new URL(value, origin);
+		// A static/ file named by path (the default card, a CMS field) gets its `?v=`.
+		url = new URL(assetIfStatic(value), origin);
 	} catch {
 		return null;
 	}
@@ -88,7 +90,7 @@ export function resolveShareImage(
 	const fallback =
 		usableImageUrl(defaults.src, input.origin) ??
 		usableImageUrl(FALLBACK_SHARE_IMAGE.src, input.origin) ??
-		new URL(FALLBACK_SHARE_IMAGE.src, input.origin).href;
+		new URL(assetIfStatic(FALLBACK_SHARE_IMAGE.src), input.origin).href;
 	return {
 		src: fallback,
 		alt: defaults.alt || input.title,
