@@ -14,8 +14,9 @@ losing anything. It is on in every app: `<UpdateWatcher />` is in the root layou
 ## How it works
 
 SvelteKit writes a build name into `_app/version.json`. The watcher calls `updated.check()` each
-minute while the page is visible, when the page returns, and when the network returns. There is
-nothing to set on the server. Cloudflare serves the file with `Cache-Control: no-cache`. In
+minute while the page is visible, when the page returns, and when the network returns. The build
+name is the commit (`CF_PAGES_COMMIT_SHA` or `GITHUB_SHA`), else the build time
+(`svelte.config.js`). There is nothing to set on the server. Cloudflare serves the file with `Cache-Control: no-cache`. In
 `vite dev` the check always answers "no".
 
 | File                                      | What it holds                                        |
@@ -23,6 +24,7 @@ nothing to set on the server. Cloudflare serves the file with `Cache-Control: no
 | `src/lib/updates/policy.ts`               | When to reload. Pure, with property tests.           |
 | `src/lib/updates/guards.ts`               | Whether a reload would lose something.               |
 | `src/lib/updates/updater.ts`              | The rules tied to a page, with everything passed in. |
+| `src/lib/updates/chunk.ts`                | A script that will not load: reload once.            |
 | `src/lib/updates/retry.ts`                | `fetchRetryingReads`: GET and HEAD retry only.       |
 | `src/lib/components/UpdateWatcher.svelte` | The browser and SvelteKit wiring.                    |
 
@@ -51,4 +53,5 @@ A deploy swaps the Worker at once, and open pages still run the old build for a 
 - The API must accept requests from the previous build. Add fields; remove them a deploy later.
 - Apply D1 migrations before the deploy, and keep them compatible with the code that is live
   (add first, remove later).
-- If an old page asks for a script that the deploy removed, SvelteKit loads the page in full.
+- If an old page asks for a script that the deploy removed, the page is loaded again, once in five
+  minutes at most. With unsaved work it offers the update instead.

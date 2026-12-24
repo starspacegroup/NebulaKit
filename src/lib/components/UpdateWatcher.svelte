@@ -9,6 +9,7 @@
 	import { confirmDialog } from '$lib/ui/dialogs';
 	import { toast } from '$lib/ui/toast';
 	import { isHeld, trackEdits } from '$lib/updates/guards';
+	import { handleChunkError } from '$lib/updates/chunk';
 	import { createUpdater } from '$lib/updates/updater';
 
 	/** How often a visible page asks. */
@@ -48,15 +49,25 @@
 		});
 		const onVisibility = () => void updater.visibility(document.hidden);
 		const onOnline = () => void updater.poll();
+		const onPreloadError = (event: Event) =>
+			handleChunkError(event, {
+				held: () => isHeld(document),
+				online: () => navigator.onLine,
+				storage: () => window.sessionStorage,
+				reload: () => reload(),
+				offer: () => updater.setReady()
+			});
 		const timer = setInterval(() => {
 			if (!document.hidden) void updater.poll();
 		}, intervalMs);
 		document.addEventListener('visibilitychange', onVisibility);
 		window.addEventListener('online', onOnline);
+		window.addEventListener('vite:preloadError', onPreloadError);
 		return () => {
 			clearInterval(timer);
 			document.removeEventListener('visibilitychange', onVisibility);
 			window.removeEventListener('online', onOnline);
+			window.removeEventListener('vite:preloadError', onPreloadError);
 			unsubscribe();
 			stopTracking();
 		};

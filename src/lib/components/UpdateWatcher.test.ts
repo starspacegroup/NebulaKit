@@ -66,4 +66,16 @@ describe('UpdateWatcher', () => {
 		expect(reload).toHaveBeenCalled();
 		view.unmount();
 	});
+
+	it('reloads once when a script of this build will not load', () => {
+		sessionStorage.clear();
+		const reload = vi.fn();
+		const view = render(UpdateWatcher, { props: { reload } });
+		const first = new Event('vite:preloadError', { cancelable: true });
+		window.dispatchEvent(first);
+		window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
+		expect(reload).toHaveBeenCalledTimes(1);
+		expect(first.defaultPrevented).toBe(true);
+		view.unmount();
+	});
 });
