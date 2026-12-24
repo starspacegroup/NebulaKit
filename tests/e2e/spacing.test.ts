@@ -105,7 +105,12 @@ async function measure(page: Page) {
 				const lh = parseFloat(cs.lineHeight);
 				const h = Number.isFinite(lh) && lh < line.height ? lh : line.height;
 				const top = line.top + (line.height - h) / 2;
-				blocks.push({ el, r: new DOMRect(line.left, top, line.width, h) });
+				// Text cut off by the element's own overflow (an ellipsis) is not drawn past its box.
+				const box = cs.overflowX === 'visible' ? null : el.getBoundingClientRect();
+				const left = box ? Math.max(line.left, box.left) : line.left;
+				const right = box ? Math.min(line.right, box.right) : line.right;
+				if (right <= left) continue;
+				blocks.push({ el, r: new DOMRect(left, top, right - left, h) });
 			}
 		}
 		for (let i = 0; i < blocks.length; i++) {
