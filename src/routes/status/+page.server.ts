@@ -6,7 +6,7 @@ import type { PageServerLoad } from './$types';
  * all-clear, because "we could not look" is not "nothing is wrong".
  */
 export const load: PageServerLoad = async ({ platform, setHeaders }) => {
-	setHeaders({ 'cache-control': 'public, max-age=30' });
+	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=30' });
 	const db = platform?.env?.DB;
 	if (!db) return { snapshot: null };
 	try {

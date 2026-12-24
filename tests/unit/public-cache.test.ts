@@ -77,7 +77,7 @@ describe('cacheHeadersFor', () => {
 	it('caches an anonymous 200 page of an enabled class', () => {
 		expect(cacheHeadersFor(ON, anon, html)).toEqual(publicPageCache({ sMaxAge: 60, swr: 300 }));
 		expect(cacheHeadersFor(ON, { ...anon, method: 'HEAD' }, html)?.['cache-control']).toMatch(
-			/^public, s-maxage=60/
+			/^public, max-age=0, s-maxage=60/
 		);
 	});
 	it('does nothing for a class that is not switched on, and by default', () => {
@@ -165,7 +165,10 @@ describe('publicCacheHandler', () => {
 	});
 	it('caches an anonymous page when switched on', async () => {
 		const r = await run({ env: { PUBLIC_PAGE_CACHE: 'home:60' } });
-		expect(r.headers.get('cache-control')).toBe('public, s-maxage=60, stale-while-revalidate=300');
+		expect(r.headers.get('cache-control')).toBe('public, max-age=0, s-maxage=60');
+		expect(r.headers.get('cdn-cache-control')).toBe(
+			'public, s-maxage=60, stale-while-revalidate=300'
+		);
 	});
 	it('keeps a signed-in page out of every cache', async () => {
 		const r = await run({ env: { PUBLIC_PAGE_CACHE: 'home:60' }, user: { id: 'u' } });
@@ -188,7 +191,10 @@ describe('publicCacheHandler', () => {
 			}
 		});
 		const r = await run({ env: { PUBLIC_PAGE_CACHE: 'home:60' }, res: html });
-		expect(r.headers.get('cache-control')).toBe('public, s-maxage=60, stale-while-revalidate=300');
+		expect(r.headers.get('cache-control')).toBe('public, max-age=0, s-maxage=60');
+		expect(r.headers.get('cdn-cache-control')).toBe(
+			'public, s-maxage=60, stale-while-revalidate=300'
+		);
 		expect(res.status).toBe(302);
 	});
 });
