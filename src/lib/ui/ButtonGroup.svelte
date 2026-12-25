@@ -18,6 +18,11 @@
 		max-width: 100%;
 	}
 
+	/* Wraps on a narrow screen instead of pushing the page sideways. */
+	.button-group--horizontal {
+		flex-wrap: wrap;
+	}
+
 	.button-group--vertical {
 		flex-direction: column;
 	}

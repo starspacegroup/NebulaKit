@@ -43,9 +43,9 @@ export function fitSize(w: number, h: number, max: number): { width: number; hei
 export function safeDownloadName(name: string, fallback = 'download'): string {
 	const cleaned = name
 		.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+/g, '_')
-		.replace(/^\.+/, '')
-		.trim()
-		.slice(0, 120);
+		.replace(/^[\s.]+/, '')
+		.slice(0, 120)
+		.trimEnd();
 	return /[^_.\s]/.test(cleaned) ? cleaned : fallback;
 }
 

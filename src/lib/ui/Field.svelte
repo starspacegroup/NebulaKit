@@ -35,6 +35,8 @@
 <style>
 	.field {
 		display: grid;
+		/* A wide control may not stretch the field past its container. */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--spacing-xs);
 	}
 
