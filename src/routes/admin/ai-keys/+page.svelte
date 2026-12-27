@@ -57,7 +57,7 @@
 		{
 			value: 'anthropic',
 			label: 'Anthropic',
-			models: ['claude-3-opus', 'claude-3-sonnet', 'claude-3-haiku']
+			models: ['claude-fable-5-2', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5']
 		},
 		{ value: 'google', label: 'Google (Gemini)', models: ['gemini-pro', 'gemini-pro-vision'] },
 		{
