@@ -616,6 +616,7 @@ describe('Password Auth APIs', () => {
 
 		const runMock = vi.fn().mockResolvedValue({ success: true });
 		const mockEvent = {
+			cookies: { get: () => 'token' },
 			locals: {
 				user: { id: 'user-1', email: 'user@example.com' }
 			},
@@ -625,7 +626,7 @@ describe('Password Auth APIs', () => {
 						prepare: vi.fn().mockImplementation(() => ({
 							bind: vi.fn().mockReturnValue({
 								run: runMock,
-								first: vi.fn().mockResolvedValue({ password_hash: null })
+								first: vi.fn().mockResolvedValue({ password_hash: null, age: 5 })
 							})
 						}))
 					}

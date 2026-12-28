@@ -29,7 +29,7 @@ describe('POST /api/chat/stream - Text Chat Streaming', () => {
 		};
 
 		const platform = { env: { KV: mockKV } };
-		const locals = { user: { id: 'user1', isAdmin: false } };
+		const locals = { user: { id: 'user1', isOwner: true } };
 
 		// Mock request
 		const request = new Request('http://localhost/api/chat/stream', {
@@ -76,7 +76,7 @@ describe('POST /api/chat/stream - Text Chat Streaming', () => {
 			body: JSON.stringify({ messages: 'invalid' })
 		});
 
-		const locals = { user: { id: 'user1' } };
+		const locals = { user: { id: 'user1', isOwner: true } };
 		const platform = { env: { KV: {} } };
 
 		const module = await import('$lib/../routes/api/chat/stream/+server');
@@ -102,7 +102,7 @@ describe('POST /api/chat/stream - Text Chat Streaming', () => {
 			})
 		});
 
-		const locals = { user: { id: 'user1' } };
+		const locals = { user: { id: 'user1', isOwner: true } };
 		const platform = { env: { KV: mockKV } };
 
 		const module = await import('$lib/../routes/api/chat/stream/+server');
@@ -151,7 +151,7 @@ describe('POST /api/chat/voice/session - Voice Chat Session', () => {
 		};
 
 		const platform = { env: { KV: mockKV } };
-		const locals = { user: { id: 'user1', isAdmin: false } };
+		const locals = { user: { id: 'user1', isOwner: true } };
 
 		const request = new Request('http://localhost/api/chat/voice/session', {
 			method: 'POST',
@@ -194,7 +194,7 @@ describe('POST /api/chat/voice/session - Voice Chat Session', () => {
 			method: 'POST'
 		});
 
-		const locals = { user: { id: 'user1' } };
+		const locals = { user: { id: 'user1', isOwner: true } };
 		const platform = { env: { KV: mockKV } };
 
 		const module = await import('$lib/../routes/api/chat/voice/session/+server');

@@ -920,6 +920,18 @@ bun run deploy`;
 				configured. The main routes are <code>/setup</code>, <code>/auth/login</code>,
 				<code>/auth/signup</code>, and <code>/reset</code>.
 			</p>
+			<p>
+				Changing a password asks for the current one and signs out your other sessions. An account
+				with no password yet must have signed in within the last 15 minutes to set one.
+			</p>
+			<p>
+				The owner uses AI chat and voice without limit. Because sign-up is open by default, every
+				other account is limited: 20 chat messages in ten minutes and 100 a day, and 300 a day for
+				all of them together; 3 voice sessions in ten minutes and 10 a day, and 30 a day together. A
+				request keeps only the newest 48,000 characters of a conversation. Change the numbers in
+				<code>src/lib/server/ai-spend.ts</code>. Voice length is not limited, so set a spending
+				limit with your AI provider too.
+			</p>
 			<div class="callout-grid">
 				<div class="callout-card">
 					<h3>1. Configure</h3>

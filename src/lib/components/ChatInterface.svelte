@@ -27,6 +27,10 @@
 
 	let isLoading = false;
 	let streamingContent = '';
+	let chatNotice = '';
+
+	/** The server said why it refused; show that instead of a general error. */
+	class ChatRefusal extends Error {}
 
 	let input = '';
 	let chatContainer: HTMLDivElement;
@@ -143,6 +147,7 @@
 		});
 
 		input = '';
+		chatNotice = '';
 		isLoading = true;
 		autoResizeTextarea();
 		scrollToBottom();
@@ -156,7 +161,8 @@
 			});
 
 			if (!response.ok) {
-				throw new Error('Failed to send message');
+				const failure = await response.json().catch(() => null);
+				throw new ChatRefusal(failure?.message);
 			}
 
 			const reader = response.body?.getReader();
@@ -180,6 +186,9 @@
 
 						try {
 							const parsed = JSON.parse(data);
+							if (parsed.notice) {
+								chatNotice = parsed.notice;
+							}
 							if (parsed.content) {
 								assistantContent += parsed.content;
 								streamingContent = assistantContent;
@@ -209,10 +218,11 @@
 			streamingContent = '';
 		} catch (err) {
 			console.error('Send message error:', err);
+			const reason = err instanceof ChatRefusal ? err.message : '';
 			// Show error message
 			chatHistoryStore.addMessage(conversationId, {
 				role: 'assistant',
-				content: 'Sorry, I encountered an error. Please try again.'
+				content: reason || 'Sorry, I encountered an error. Please try again.'
 			});
 		} finally {
 			isLoading = false;
@@ -254,6 +264,8 @@
 					);
 					return;
 				}
+				const failure = await response.json().catch(() => null);
+				if (failure?.message) void alertDialog(failure.message);
 				throw new Error('Failed to create voice session');
 			}
 
@@ -786,6 +798,10 @@
 			</div>
 		{/if}
 
+		{#if chatNotice}
+			<p class="chat-notice" role="status">{chatNotice}</p>
+		{/if}
+
 		{#if isLoading && !streamingContent}
 			<div
 				class="message assistant"
@@ -932,6 +948,13 @@
 		height: 100%;
 		background: var(--color-background);
 		position: relative;
+	}
+
+	.chat-notice {
+		margin: 0;
+		padding: var(--spacing-xs) var(--spacing-sm);
+		color: var(--color-text-secondary);
+		text-align: center;
 	}
 
 	.chat-messages {

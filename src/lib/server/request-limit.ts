@@ -9,7 +9,8 @@ import type { D1Database } from '@cloudflare/workers-types';
  * the same moment cannot both read "one left". The address is stored only as a SHA-256.
  *
  * This is a guard on cost, not an authorisation boundary: if the table cannot be reached the request
- * is allowed, because a broken counter must never stop a real customer from paying.
+ * is allowed, because a broken counter must never stop a real customer from paying. A caller that
+ * spends the owner's money passes `onError: 'refuse'` instead.
  */
 export interface RequestLimit {
 	/** Names what is being limited; part of the row's key. */
@@ -63,7 +64,8 @@ export async function hitLimits(
 	db: D1Database,
 	limits: readonly RequestLimit[],
 	address: string,
-	nowMs = Date.now()
+	nowMs = Date.now(),
+	onError: 'allow' | 'refuse' = 'allow'
 ): Promise<LimitResult> {
 	try {
 		const who = await sha256(address);
@@ -84,8 +86,8 @@ export async function hitLimits(
 		}
 		return { allowed: retryAfter === 0, retryAfter };
 	} catch (err) {
-		console.error('request limit unavailable, allowing the request:', err);
-		return { allowed: true, retryAfter: 0 };
+		console.error(`request limit unavailable (${onError}):`, err);
+		return { allowed: onError === 'allow', retryAfter: 0 };
 	}
 }
 
