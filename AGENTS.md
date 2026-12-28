@@ -12,6 +12,11 @@ Changes that exist before you start belong to the user. Do not discard them. Do 
 not stage them. Use Bun for all commands. `CLAUDE.md` has the command list, the repository map, and
 the architecture.
 
+## Guides
+
+Before you build or change a feature, read https://guides.starspace.group/llms.txt. If a guide
+applies, follow its "Must" list and say which guides you used.
+
 ## Release Rules
 
 - Write focused tests for every feature, fix, and refactor. `bun run test:coverage` must keep lines,
