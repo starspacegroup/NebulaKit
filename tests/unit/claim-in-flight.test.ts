@@ -214,4 +214,19 @@ describe('a request still running when the address is claimed', () => {
 		).rejects.toMatchObject({ status: 409 });
 		expect(await count(db, 'sessions')).toBe(0);
 	});
+
+	it('gets no replacement for a session the claim ended', async () => {
+		const { db, session } = await account();
+		await claimByEmail(db, 'first', EMAIL);
+		const response = await finalizeOAuthLogin({
+			db,
+			platform: { env: { DB: db } } as never,
+			url: new URL('http://localhost/'),
+			userId: 'first',
+			currentSessionToken: session,
+			linkedProvider: 'github'
+		});
+		expect(response.headers.get('Set-Cookie')).toBeNull();
+		expect(await count(db, 'sessions')).toBe(0);
+	});
 });

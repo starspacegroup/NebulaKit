@@ -83,13 +83,17 @@ export async function finalizeOAuthLogin({
 	const sessionToken = currentSessionToken
 		? await replaceAuthSession(db, payload, currentSessionToken, 7)
 		: await createAuthSession(db, payload, 7);
-	// After the session exists, so a claim from here on ends it like any other.
-	if (login && (await shutOut(db, userId, login.provider, login.providerAccountId))) {
-		await deleteSession(db, sessionToken);
-		return new Response(null, {
+	const refused = () =>
+		new Response(null, {
 			status: 302,
 			headers: { Location: new URL('/auth/login?error=oauth_failed', url.origin).toString() }
 		});
+	// The session being replaced was ended while we were with the provider.
+	if (!sessionToken) return refused();
+	// After the session exists, so a claim from here on ends it like any other.
+	if (login && (await shutOut(db, userId, login.provider, login.providerAccountId))) {
+		await deleteSession(db, sessionToken);
+		return refused();
 	}
 	if (method && !linkedProvider)
 		await trackSignIn(platform, request, { method, success: true, userId });
