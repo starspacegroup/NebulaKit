@@ -19,6 +19,11 @@ export function emailJoin(primary: boolean, confirmed: boolean): EmailJoin {
 	return RESULTS[result.toNumber()];
 }
 
+/** Whether an account may still be found by its own id, with no stored provider link. */
+export function idOpens(confirmed: boolean): boolean {
+	return core.IdOpens(confirmed);
+}
+
 /**
  * Settle a match on `email`, which the provider has confirmed. Returns false when the sign-in must
  * not join this account: the match was an extra login email, which nothing ever confirmed. That
@@ -38,6 +43,13 @@ export async function claimByEmail(
 		account?.email.toLowerCase() === address,
 		Boolean(account?.email_verified_at)
 	);
+	if (decision !== 'refuse') {
+		// The same address as an extra login email elsewhere was never proven there.
+		await db
+			.prepare('DELETE FROM user_login_aliases WHERE user_id != ? AND lower(email) = ?')
+			.bind(userId, address)
+			.run();
+	}
 	if (decision === 'join') return true;
 	if (decision === 'refuse') {
 		await db

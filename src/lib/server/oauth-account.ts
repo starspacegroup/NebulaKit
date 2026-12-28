@@ -1,4 +1,4 @@
-import { claimByEmail, markEmailConfirmed } from '$lib/server/email-claim';
+import { claimByEmail, idOpens, markEmailConfirmed } from '$lib/server/email-claim';
 import { mergeAccounts } from '$lib/services/account-merge';
 import { findUserByEmailOrAlias } from '$lib/utils/auth-identity';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
@@ -92,10 +92,14 @@ async function reconcile({
 		if (linkedUser) return { userId: linkedUser.id };
 	}
 
-	const [emailUser, legacyUser] = await Promise.all([
+	const [emailUser, idUser] = await Promise.all([
 		findUserByEmailOrAlias(db, email),
-		db.prepare('SELECT id FROM users WHERE id = ?').bind(legacyUserId).first<{ id: string }>()
+		db
+			.prepare('SELECT id, email_verified_at FROM users WHERE id = ?')
+			.bind(legacyUserId)
+			.first<{ id: string; email_verified_at?: string | null }>()
 	]);
+	const legacyUser = idUser && idOpens(Boolean(idUser.email_verified_at)) ? idUser : null;
 	// Before anything is merged in, so only what was on the account already is removed.
 	const matchedUser =
 		emailUser && (await claimByEmail(db, emailUser.id, email!)) ? emailUser : null;
@@ -115,7 +119,9 @@ async function reconcile({
 		return { userId: legacyUser.id };
 	}
 
-	await createUser(legacyUserId);
-	await ensureOAuthAccount(db, legacyUserId, provider, providerAccountId);
-	return { userId: legacyUserId };
+	// The id belongs to an account this sign-in may not open: make another.
+	const userId = idUser ? crypto.randomUUID() : legacyUserId;
+	await createUser(userId);
+	await ensureOAuthAccount(db, userId, provider, providerAccountId);
+	return { userId };
 }

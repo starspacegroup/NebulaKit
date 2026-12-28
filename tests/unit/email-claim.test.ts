@@ -183,3 +183,63 @@ describe('which addresses count as confirmed', () => {
 		);
 	});
 });
+
+describe('an account named after a provider id', () => {
+	const squatter = async (id: string, confirmed = false) => {
+		const db = createSqliteD1();
+		await run(
+			db,
+			'INSERT INTO users (id, email, email_verified_at) VALUES (?, ?, ?)',
+			id,
+			VICTIM,
+			confirmed ? '2026-01-01' : null
+		);
+		return db;
+	};
+	const squatterSignsIn = (db: D1Database, email: string | null) =>
+		reconcileOAuthAccount({
+			db,
+			provider: 'discord',
+			providerAccountId: '999',
+			legacyUserId: 'discord_999',
+			email,
+			createUser: (id) =>
+				run(db, 'INSERT INTO users (id, email) VALUES (?, ?)', id, `${id}@discord.local`),
+			updateUser: async () => {}
+		});
+
+	it('cannot be reached by that id once the address owner has claimed it', async () => {
+		const db = await squatter('discord_999');
+		await signIn(db, VICTIM);
+		const back = await squatterSignsIn(db, null);
+		expect(back.userId).not.toBe('discord_999');
+		expect((await waysIn(db, 'discord_999')).providers).toBe(1);
+	});
+
+	it('is not merged into another account through that id either', async () => {
+		const db = await squatter('discord_999', true);
+		await run(db, "INSERT INTO users (id, email) VALUES ('mine', 'squatter@example.com')");
+		await expect(squatterSignsIn(db, 'squatter@example.com')).resolves.toEqual({
+			userId: 'mine'
+		});
+		expect(await account(db, 'discord_999')).not.toBeNull();
+	});
+
+	it('still opens by id while nobody has confirmed an address', async () => {
+		const db = await squatter('discord_999');
+		await expect(squatterSignsIn(db, null)).resolves.toEqual({ userId: 'discord_999' });
+	});
+});
+
+describe('the same address on two accounts', () => {
+	it('goes to the one that holds it as its own, and drops the extra copy', async () => {
+		const db = await planted('attacker@example.com', true);
+		await run(
+			db,
+			"INSERT INTO users (id, email, email_verified_at) VALUES ('real', ?, '2026-01-01')",
+			'other@example.com'
+		);
+		await expect(signIn(db, 'other@example.com')).resolves.toEqual({ userId: 'real' });
+		expect((await waysIn(db, 'first')).aliases).toBe(0);
+	});
+});

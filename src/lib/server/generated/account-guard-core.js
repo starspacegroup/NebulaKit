@@ -1258,6 +1258,9 @@ let AccountGuardCore = (function() {
         return before;
       }
     };
+    static IdOpens(confirmed) {
+      return !(confirmed);
+    };
     static get FreshSignInSeconds() {
       return new BigNumber(900);
     };

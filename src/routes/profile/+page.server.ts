@@ -34,7 +34,8 @@ export const load: PageServerLoad = async ({ locals, platform, url, cookies }) =
 
 			if (!hasGitHubConnection && canRestoreLegacyGithubLink) {
 				const userRecord = await platform.env.DB.prepare(
-					'SELECT github_login FROM users WHERE id = ?'
+					// Not once the address is confirmed: the id may be whoever made the account.
+					'SELECT github_login FROM users WHERE id = ? AND email_verified_at IS NULL'
 				)
 					.bind(locals.user.id)
 					.first<{ github_login: string | null }>();

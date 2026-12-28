@@ -5,7 +5,8 @@ vi.mock('$lib/services/account-merge', () => ({ mergeAccounts: vi.fn() }));
 vi.mock('$lib/utils/auth-identity', () => ({ findUserByEmailOrAlias: vi.fn() }));
 
 // The claim rule has its own tests on a real database (email-claim.test.ts).
-vi.mock('$lib/server/email-claim', () => ({
+vi.mock('$lib/server/email-claim', async (original) => ({
+	...(await original<object>()),
 	claimByEmail: vi.fn(async () => true),
 	markEmailConfirmed: vi.fn()
 }));

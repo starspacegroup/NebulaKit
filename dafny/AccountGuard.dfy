@@ -69,6 +69,15 @@ module AccountGuardCore {
     ensures planted !in Joined(true, confirmed, before, provider)
   {}
 
+  // An account made by a provider sign-in has that provider's id as its own, and old accounts
+  // with no stored link are found by it. Only an unconfirmed account may be found that way.
+  function IdOpens(confirmed: bool): bool { !confirmed }
+
+  // Joining by email leaves the account confirmed, so whoever made it cannot get back by id.
+  lemma ClaimedIdIsShut(confirmed: bool)
+    ensures !IdOpens(confirmed || EmailJoin(true, confirmed) == 1)
+  {}
+
   lemma ExtraEmailNeverJoins(confirmed: bool, before: set<string>, provider: string)
     ensures Joined(false, confirmed, before, provider) == before
   {}
