@@ -4,6 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('$lib/services/account-merge', () => ({ mergeAccounts: vi.fn() }));
 vi.mock('$lib/utils/auth-identity', () => ({ findUserByEmailOrAlias: vi.fn() }));
 
+// The claim rule has its own tests on a real database (email-claim.test.ts).
+vi.mock('$lib/server/email-claim', () => ({
+	claimByEmail: vi.fn(async () => true),
+	markEmailConfirmed: vi.fn()
+}));
+
 import { mergeAccounts } from '$lib/services/account-merge';
 import { findUserByEmailOrAlias } from '$lib/utils/auth-identity';
 import { reconcileOAuthAccount } from '../../src/lib/server/oauth-account';

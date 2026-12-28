@@ -44,4 +44,32 @@ module AccountGuardCore {
       OneAccountIsBounded(n - 1, userHits + 1, if userHits + 1 <= userMax then site + 1 else site, userMax);
     }
   }
+
+  // ---- A provider-confirmed email that matches an account nobody has linked it to ----
+
+  // 0 join the account, 1 remove every way into it and then join, 2 do not join.
+  // primary: the email is the account's own, not one of its extra login emails.
+  // confirmed: a provider has confirmed the account's own email before now.
+  function EmailJoin(primary: bool, confirmed: bool): int {
+    if !primary then 2
+    else if confirmed then 0
+    else 1
+  }
+
+  // The ways into an account afterwards: what was there, or nothing, plus the new provider.
+  function Joined(primary: bool, confirmed: bool, before: set<string>, provider: string): set<string> {
+    match EmailJoin(primary, confirmed)
+    case 0 => before + {provider}
+    case 1 => {provider}
+    case _ => before
+  }
+
+  lemma NothingPlantedSurvives(confirmed: bool, before: set<string>, planted: string, provider: string)
+    requires !confirmed && planted != provider
+    ensures planted !in Joined(true, confirmed, before, provider)
+  {}
+
+  lemma ExtraEmailNeverJoins(confirmed: bool, before: set<string>, provider: string)
+    ensures Joined(false, confirmed, before, provider) == before
+  {}
 }

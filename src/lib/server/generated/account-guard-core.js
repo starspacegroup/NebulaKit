@@ -1233,6 +1233,31 @@ let AccountGuardCore = (function() {
         }
       }
     };
+    static EmailJoin(primary, confirmed) {
+      if (!(primary)) {
+        return new BigNumber(2);
+      } else if (confirmed) {
+        return _dafny.ZERO;
+      } else {
+        return _dafny.ONE;
+      }
+    };
+    static Joined(primary, confirmed, before, provider) {
+      let _source0 = AccountGuardCore.__default.EmailJoin(primary, confirmed);
+      {
+        if ((_source0).isEqualTo(_dafny.ZERO)) {
+          return (before).Union(_dafny.Set.fromElements(provider));
+        }
+      }
+      {
+        if ((_source0).isEqualTo(_dafny.ONE)) {
+          return _dafny.Set.fromElements(provider);
+        }
+      }
+      {
+        return before;
+      }
+    };
     static get FreshSignInSeconds() {
       return new BigNumber(900);
     };

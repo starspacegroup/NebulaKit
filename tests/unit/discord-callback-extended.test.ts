@@ -69,6 +69,12 @@ vi.spyOn(console, 'log').mockImplementation(() => {});
 vi.spyOn(console, 'warn').mockImplementation(() => {});
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
+// The claim rule has its own tests on a real database (email-claim.test.ts).
+vi.mock('$lib/server/email-claim', () => ({
+	claimByEmail: vi.fn(async () => true),
+	markEmailConfirmed: vi.fn()
+}));
+
 describe('Discord Callback Server - Extended Coverage', () => {
 	let mockFetch: ReturnType<typeof vi.fn>;
 

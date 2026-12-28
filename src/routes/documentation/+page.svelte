@@ -1145,6 +1145,13 @@ bun run deploy`;
 				sign-in within the last 15 minutes.
 			</p>
 			<p>
+				A password sign-up does not prove the email address. When GitHub or Discord later confirms
+				that address and finds an account that was never confirmed, everything that could get into
+				the account before is removed: the password, other connected providers, extra login emails
+				and open sessions. The person can set a new password in their profile. An extra login email
+				is never enough to join an account.
+			</p>
+			<p>
 				The owner uses AI chat and voice without limit. Because sign-up is open by default, every
 				other account is limited: 20 chat messages in ten minutes and 100 a day, and 300 a day for
 				all of them together; 3 voice sessions in ten minutes and 10 a day, and 30 a day together. A

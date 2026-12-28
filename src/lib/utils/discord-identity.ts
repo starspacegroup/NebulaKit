@@ -71,12 +71,13 @@ export interface DiscordEmailPolicy {
 /** One place that decides how much to trust the address Discord sent. */
 export function discordEmailPolicy(user: DiscordUser): DiscordEmailPolicy {
 	const email = text(user.email)?.toLowerCase() ?? null;
-	const verified = user.verified === true && email !== null && !isPlaceholderEmail(email);
+	const confirmed = user.verified === true && !isPlaceholderEmail(email) ? email : null;
 	const username = text(user.username) ?? text(user.id) ?? 'user';
 	return {
-		matchEmail: verified ? email : null,
-		newAccountEmail: email ?? `${username}@${DISCORD_PLACEHOLDER_DOMAIN}`,
-		verified,
-		replacementEmail: verified ? email : null
+		matchEmail: confirmed,
+		// An unconfirmed address is not stored: it could be somebody else's.
+		newAccountEmail: confirmed ?? `${username}@${DISCORD_PLACEHOLDER_DOMAIN}`,
+		verified: confirmed !== null,
+		replacementEmail: confirmed
 	};
 }

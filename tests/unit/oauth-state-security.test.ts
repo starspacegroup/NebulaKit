@@ -25,6 +25,9 @@ function importOAuthCallback(provider: OAuthProvider) {
 		: import('../../src/routes/api/auth/discord/callback/+server');
 }
 
+// GitHub's address list is taken as confirming the profile address (email-claim.test.ts).
+vi.mock('$lib/utils/github-identity', () => ({ confirmedGitHubEmail: (email: string) => email }));
+
 describe('OAuth state security', () => {
 	beforeEach(() => {
 		vi.resetModules();
@@ -108,6 +111,8 @@ describe('OAuth state security', () => {
 			await import('../../src/lib/utils/oauth-state');
 		const first = vi
 			.fn()
+			// The email list.
+			.mockResolvedValue({ ok: true, json: async () => [] })
 			.mockResolvedValueOnce({ intent: 'login', user_id: null, session_id: null })
 			.mockResolvedValueOnce(null);
 		const prepare = vi.fn((sql: string) => ({
@@ -546,6 +551,8 @@ describe('OAuth state security', () => {
 				'fetch',
 				vi
 					.fn()
+					// The email list.
+					.mockResolvedValue({ ok: true, json: async () => [] })
 					.mockResolvedValueOnce({
 						ok: true,
 						json: vi.fn().mockResolvedValue({ access_token: 'provider-token' })

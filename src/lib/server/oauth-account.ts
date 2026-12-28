@@ -1,3 +1,4 @@
+import { claimByEmail, markEmailConfirmed } from '$lib/server/email-claim';
 import { mergeAccounts } from '$lib/services/account-merge';
 import { findUserByEmailOrAlias } from '$lib/utils/auth-identity';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
@@ -8,6 +9,7 @@ interface ReconcileOAuthAccountOptions {
 	provider: OAuthProvider;
 	providerAccountId: string;
 	legacyUserId: string;
+	/** Only an address the provider has confirmed. Pass nothing otherwise. */
 	email?: string | null;
 	linkingUserId?: string;
 	createUser(userId: string): Promise<void>;
@@ -52,7 +54,15 @@ async function ensureOAuthAccount(
 		.run();
 }
 
-export async function reconcileOAuthAccount({
+export async function reconcileOAuthAccount(
+	options: ReconcileOAuthAccountOptions
+): Promise<ReconciledOAuthAccount> {
+	const result = await reconcile(options);
+	await markEmailConfirmed(options.db, result.userId, options.email);
+	return result;
+}
+
+async function reconcile({
 	db,
 	provider,
 	providerAccountId,
@@ -82,10 +92,13 @@ export async function reconcileOAuthAccount({
 		if (linkedUser) return { userId: linkedUser.id };
 	}
 
-	const [matchedUser, legacyUser] = await Promise.all([
+	const [emailUser, legacyUser] = await Promise.all([
 		findUserByEmailOrAlias(db, email),
 		db.prepare('SELECT id FROM users WHERE id = ?').bind(legacyUserId).first<{ id: string }>()
 	]);
+	// Before anything is merged in, so only what was on the account already is removed.
+	const matchedUser =
+		emailUser && (await claimByEmail(db, emailUser.id, email!)) ? emailUser : null;
 
 	if (matchedUser) {
 		if (legacyUser && legacyUser.id !== matchedUser.id) {

@@ -1,0 +1,185 @@
+import { webcrypto } from 'node:crypto';
+import type { D1Database } from '@cloudflare/workers-types';
+import fc from 'fast-check';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { emailJoin, markEmailConfirmed } from '../../src/lib/server/email-claim';
+import { reconcileOAuthAccount } from '../../src/lib/server/oauth-account';
+import { discordEmailPolicy } from '../../src/lib/utils/discord-identity';
+import { confirmedGitHubEmail } from '../../src/lib/utils/github-identity';
+import { createSqliteD1 } from '../helpers/sqlite-d1';
+
+const VICTIM = 'victim@example.com';
+
+beforeEach(() => {
+	vi.stubGlobal('crypto', webcrypto as Crypto);
+});
+
+async function run(db: D1Database, sql: string, ...values: unknown[]) {
+	await db
+		.prepare(sql)
+		.bind(...values)
+		.run();
+}
+
+const account = (db: D1Database, id: string) =>
+	db
+		.prepare('SELECT email, password_hash, email_verified_at, github_login FROM users WHERE id = ?')
+		.bind(id)
+		.first<Record<string, string | null>>();
+
+async function waysIn(db: D1Database, id: string) {
+	const count = async (table: string) =>
+		(await db
+			.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE user_id = ?`)
+			.bind(id)
+			.first<{ n: number }>())!.n;
+	return {
+		password: (await account(db, id))!.password_hash !== null,
+		providers: await count('oauth_accounts'),
+		aliases: await count('user_login_aliases'),
+		sessions: await count('sessions')
+	};
+}
+
+/** Somebody signs up with an address and adds every other way in that they can. */
+async function planted(email = VICTIM, confirmed = false) {
+	const db = createSqliteD1();
+	await run(
+		db,
+		'INSERT INTO users (id, email, password_hash, github_login, email_verified_at) VALUES (?, ?, ?, ?, ?)',
+		'first',
+		email,
+		'hash',
+		'attacker',
+		confirmed ? '2026-01-01' : null
+	);
+	await run(
+		db,
+		"INSERT INTO oauth_accounts (id, user_id, provider, provider_account_id) VALUES ('o', 'first', 'discord', '999')"
+	);
+	await run(
+		db,
+		"INSERT INTO user_login_aliases (id, user_id, email) VALUES ('a', 'first', 'other@example.com')"
+	);
+	await run(
+		db,
+		"INSERT INTO sessions (id, user_id, expires_at) VALUES ('s', 'first', '2099-01-01')"
+	);
+	return db;
+}
+
+function signIn(db: D1Database, email: string | null, providerAccountId = '1') {
+	return reconcileOAuthAccount({
+		db,
+		provider: 'github',
+		providerAccountId,
+		legacyUserId: providerAccountId,
+		email,
+		createUser: (id) =>
+			run(db, 'INSERT INTO users (id, email) VALUES (?, ?)', id, email ?? `${id}@github.local`),
+		updateUser: async () => {}
+	});
+}
+
+describe('a confirmed email that matches an unconfirmed account', () => {
+	it('removes every earlier way in, then joins', async () => {
+		const db = await planted();
+		await expect(signIn(db, VICTIM)).resolves.toEqual({ userId: 'first' });
+		expect(await waysIn(db, 'first')).toEqual({
+			password: false,
+			providers: 1,
+			aliases: 0,
+			sessions: 0
+		});
+		const row = (await account(db, 'first'))!;
+		expect(row.github_login).toBeNull();
+		expect(row.email_verified_at).not.toBeNull();
+		const link = await db
+			.prepare('SELECT provider FROM oauth_accounts')
+			.first<{ provider: string }>();
+		expect(link!.provider).toBe('github');
+	});
+
+	it('leaves a confirmed account as it was', async () => {
+		const db = await planted(VICTIM, true);
+		await signIn(db, VICTIM);
+		expect(await waysIn(db, 'first')).toEqual({
+			password: true,
+			providers: 2,
+			aliases: 1,
+			sessions: 1
+		});
+	});
+
+	it('does nothing without a confirmed email', async () => {
+		const db = await planted();
+		await expect(signIn(db, null)).resolves.toEqual({ userId: '1' });
+		expect((await waysIn(db, 'first')).password).toBe(true);
+	});
+
+	it('never joins through an extra login email, even on a confirmed account', async () => {
+		const db = await planted('attacker@example.com', true);
+		await expect(signIn(db, 'other@example.com')).resolves.toEqual({ userId: '1' });
+		expect(await waysIn(db, 'first')).toEqual({
+			password: true,
+			providers: 1,
+			aliases: 0,
+			sessions: 1
+		});
+		expect((await account(db, '1'))!.email).toBe('other@example.com');
+	});
+
+	it('does not touch the account on the next sign-in', async () => {
+		const db = await planted();
+		await signIn(db, VICTIM);
+		await run(db, "UPDATE users SET password_hash = 'mine' WHERE id = 'first'");
+		await signIn(db, VICTIM);
+		expect((await account(db, 'first'))!.password_hash).toBe('mine');
+	});
+
+	it('joins only the own address, and keeps what was there only if confirmed', () => {
+		fc.assert(
+			fc.property(fc.boolean(), fc.boolean(), (primary, confirmed) => {
+				const result = emailJoin(primary, confirmed);
+				expect(result !== 'refuse').toBe(primary);
+				expect(result === 'join').toBe(primary && confirmed);
+			})
+		);
+	});
+});
+
+describe('which addresses count as confirmed', () => {
+	it('marks only the address the account holds', async () => {
+		const db = await planted();
+		await markEmailConfirmed(db, 'first', 'someone@else.com');
+		expect((await account(db, 'first'))!.email_verified_at).toBeNull();
+		await markEmailConfirmed(db, 'first', ' Victim@Example.com ');
+		expect((await account(db, 'first'))!.email_verified_at).not.toBeNull();
+	});
+
+	it('takes a GitHub address only when the list says it is verified', () => {
+		fc.assert(
+			fc.property(
+				fc.array(fc.record({ email: fc.constantFrom(VICTIM, 'b@c.de'), verified: fc.boolean() })),
+				(emails) => {
+					expect(confirmedGitHubEmail(VICTIM, emails) === VICTIM).toBe(
+						emails.some((e) => e.email === VICTIM && e.verified)
+					);
+				}
+			)
+		);
+		for (const junk of [null, undefined, {}, 'x', [null], [{ verified: true }]]) {
+			expect(confirmedGitHubEmail(VICTIM, junk)).toBeNull();
+		}
+	});
+
+	it('never stores an unconfirmed Discord address', () => {
+		fc.assert(
+			fc.property(fc.emailAddress(), (email) => {
+				const policy = discordEmailPolicy({ id: '12345678', username: 'ada', email });
+				expect(policy.newAccountEmail).toBe('ada@discord.local');
+				expect(policy.matchEmail).toBeNull();
+			})
+		);
+	});
+});
