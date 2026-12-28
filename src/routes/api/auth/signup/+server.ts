@@ -5,7 +5,7 @@ import { readJsonObject } from '$lib/server/request-body';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { createAuthSession } from '$lib/utils/db';
 import { hashPassword, validatePassword } from '$lib/utils/passwords';
-import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import { publicSignInEnabled } from '$lib/public-sign-in';
 import { site } from '$lib/site.config';
 import { error, json } from '@sveltejs/kit';
@@ -83,7 +83,7 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 		isOwner: false
 	});
 
-	const sessionId = await createAuthSession(platform.env.DB, sessionUser);
+	const sessionId = await createAuthSession(platform.env.DB, justSignedIn(sessionUser));
 	await trackSignIn(platform, request, { method: 'signup', success: true, userId });
 
 	return json(

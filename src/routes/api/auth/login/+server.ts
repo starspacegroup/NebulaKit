@@ -11,7 +11,7 @@ import { getConfiguredAuthProviders } from '$lib/utils/auth-provider-config';
 import { verifyPassword } from '$lib/utils/passwords';
 import { trackSignIn } from '$lib/server/sign-ins';
 import { createAuthSession } from '$lib/utils/db';
-import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -104,7 +104,7 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	});
 
 	const redirectTo = sessionUser.isAdmin ? '/admin' : '/';
-	const sessionId = await createAuthSession(platform.env.DB, sessionUser);
+	const sessionId = await createAuthSession(platform.env.DB, justSignedIn(sessionUser));
 	await trackSignIn(platform, request, { method: 'password', success: true, userId: user.id });
 
 	return json(

@@ -14,7 +14,8 @@ import {
 	isAuthProvider
 } from '../../src/lib/utils/auth-provider-config';
 import { createOAuthTransaction } from '../../src/lib/utils/oauth-state';
-import { createSession } from '../../src/lib/utils/db';
+import { createAuthSession } from '../../src/lib/utils/db';
+import { createSessionUser, justSignedIn } from '../../src/lib/utils/session';
 import { GET as begin } from '../../src/routes/api/auth/google/+server';
 import { GET as callback } from '../../src/routes/api/auth/google/callback/+server';
 
@@ -340,14 +341,18 @@ describe('GET /api/auth/google/callback', () => {
 		await db
 			.prepare("INSERT INTO users (id, email, name) VALUES ('u1', 'u1@example.com', 'U1')")
 			.run();
-		const session = await createSession(db, 'u1');
-		const cookies = jar({ session: session.token });
+		// Linking needs a recent sign-in, so the session must record one.
+		const token = await createAuthSession(
+			db,
+			justSignedIn(createSessionUser({ id: 'u1', email: 'u1@example.com' }))
+		);
+		const cookies = jar({ session: token });
 		const { state, cookie } = await createOAuthTransaction(
 			db,
 			'google',
 			'link',
 			'u1',
-			session.token,
+			token,
 			SECRET
 		);
 		cookies.set('__Host-oauth_state_google', cookie);

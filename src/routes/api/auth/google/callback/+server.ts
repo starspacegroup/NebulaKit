@@ -1,4 +1,5 @@
 import { fetchWithTimeout } from '$lib/server/outbound';
+import { mayAddLogin } from '$lib/server/password-change';
 import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
@@ -63,6 +64,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 	const existingUser = pending.intent === 'link' ? locals.user : null;
 	if (pending.intent === 'link' && existingUser?.id !== pending.userId) {
 		throw redirect(302, '/auth/login?error=invalid_state');
+	}
+	// Checked again here: the recent sign-in may have run out while at the provider.
+	if (pending.intent === 'link' && !(await mayAddLogin(db, currentSessionToken || undefined))) {
+		throw redirect(302, '/profile?error=sign_in_again');
 	}
 
 	try {

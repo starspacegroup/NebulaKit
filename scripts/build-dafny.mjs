@@ -31,6 +31,11 @@ export const MODULES = [
 		source: 'dafny/LoginThrottle.dfy',
 		module: 'LoginThrottleCore',
 		out: 'src/lib/server/generated/login-throttle-core.js'
+	},
+	{
+		source: 'dafny/AccountGuard.dfy',
+		module: 'AccountGuardCore',
+		out: 'src/lib/server/generated/account-guard-core.js'
 	}
 ];
 

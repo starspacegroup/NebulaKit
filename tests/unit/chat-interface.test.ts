@@ -394,4 +394,26 @@ describe('ChatInterface Component', () => {
 			}).not.toThrow();
 		});
 	});
+
+	describe('Server refusals', () => {
+		async function send(response: Response) {
+			const { default: ChatInterface } = await import('$lib/components/ChatInterface.svelte');
+			vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+			render(ChatInterface);
+			const input = screen.getByPlaceholderText(/message ai assistant/i);
+			await fireEvent.input(input, { target: { value: 'Hello' } });
+			await fireEvent.keyDown(input, { key: 'Enter' });
+		}
+
+		it('shows why the server refused', async () => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			await send(new Response(JSON.stringify({ message: 'Limit reached.' }), { status: 429 }));
+			expect(await screen.findByText('Limit reached.')).toBeTruthy();
+		});
+
+		it('says when old messages were left out', async () => {
+			await send(new Response('data: {"notice":"Oldest not sent."}\n\ndata: [DONE]\n\n'));
+			expect(await screen.findByText('Oldest not sent.')).toBeTruthy();
+		});
+	});
 });

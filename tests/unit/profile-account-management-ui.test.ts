@@ -106,6 +106,55 @@ describe('Profile Account Management UI', () => {
 		});
 	});
 
+	it('sends the current password when the account has one', async () => {
+		const ProfilePage = (await import('../../src/routes/profile/+page.svelte')).default;
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ success: true, hasPassword: true }), { status: 200 })
+			);
+		vi.stubGlobal('fetch', fetchMock);
+
+		render(ProfilePage, {
+			props: {
+				data: {
+					...layoutData,
+					user: {
+						id: 'user-1',
+						login: 'user',
+						email: 'primary@example.com',
+						name: 'User',
+						isOwner: false,
+						isAdmin: false
+					},
+					connectedAccounts: [],
+					configuredProviders: { github: true, discord: false },
+					hasPassword: true,
+					loginEmails: ['primary@example.com']
+				}
+			}
+		});
+
+		await fireEvent.input(screen.getByLabelText(/current password/i), {
+			target: { value: 'OldPass123!' }
+		});
+		await fireEvent.input(screen.getByLabelText(/^new password$/i), {
+			target: { value: 'UpdatedPass123!' }
+		});
+		await fireEvent.input(screen.getByLabelText(/confirm new password/i), {
+			target: { value: 'UpdatedPass123!' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: /update password/i }));
+
+		await waitFor(() => {
+			expect(fetchMock).toHaveBeenCalledWith(
+				'/api/auth/password',
+				expect.objectContaining({ method: 'POST' })
+			);
+			expect(JSON.parse(fetchMock.mock.calls[0][1].body).currentPassword).toBe('OldPass123!');
+		});
+	});
+
 	it('merges another account from the profile page', async () => {
 		const ProfilePage = (await import('../../src/routes/profile/+page.svelte')).default;
 		const fetchMock = vi.fn().mockResolvedValueOnce(

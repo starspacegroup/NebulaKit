@@ -57,6 +57,13 @@ vi.mock('$lib/services/account-merge', async () => {
 
 import { mergeAccounts } from '$lib/services/account-merge';
 
+// These tests are about the flow itself: treat the session as recently signed in.
+// The gate has its own tests in recent-sign-in.test.ts.
+vi.mock('../../src/lib/server/password-change', async (original) => ({
+	...(await original<typeof import('../../src/lib/server/password-change')>()),
+	mayAddLogin: async () => true
+}));
+
 // Mock console to avoid noise
 vi.spyOn(console, 'log').mockImplementation(() => {});
 vi.spyOn(console, 'warn').mockImplementation(() => {});
