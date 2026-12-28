@@ -11,6 +11,7 @@ import { createSessionUser, justSignedIn } from '../../src/lib/utils/session';
 import { POST as login } from '../../src/routes/api/auth/login/+server';
 import { POST as merge } from '../../src/routes/api/auth/merge/+server';
 import { POST as password } from '../../src/routes/api/auth/password/+server';
+import { POST as signup } from '../../src/routes/api/auth/signup/+server';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
 
 const EMAIL = 'victim@example.com';
@@ -151,6 +152,66 @@ describe('a request still running when the address is claimed', () => {
 			login: { provider: 'discord', providerAccountId: '999' }
 		});
 		expect(response.headers.get('Set-Cookie')).toBeNull();
+		expect(await count(db, 'sessions')).toBe(0);
+	});
+
+	it('cannot merge the claimed account into a second one', async () => {
+		const { db } = await account();
+		await db.prepare("INSERT INTO users (id, email) VALUES ('other', 'b@example.com')").run();
+		const other = createSessionUser({ id: 'other', email: 'b@example.com' });
+		const session = await createAuthSession(db, justSignedIn(other));
+		const late = new Proxy(db, {
+			get(target, key) {
+				const value = Reflect.get(target, key);
+				if (key !== 'batch') {
+					return typeof value === 'function' ? value.bind(target) : value;
+				}
+				return async (statements: never[]) => {
+					await claimByEmail(db, 'first', EMAIL);
+					return target.batch(statements);
+				};
+			}
+		});
+		const request = event(late, session, { email: EMAIL, password: OLD }) as {
+			locals: unknown;
+		};
+		request.locals = { user: other };
+		await expect(merge(request as never)).rejects.toThrow();
+		expect(await count(db, "users WHERE id = 'first'")).toBe(1);
+	});
+
+	it('gets no session from a sign-up', async () => {
+		const db = createSqliteD1();
+		const late = new Proxy(db, {
+			get(target, key) {
+				const value = Reflect.get(target, key);
+				if (key !== 'prepare') {
+					return typeof value === 'function' ? value.bind(target) : value;
+				}
+				return (sql: string) => {
+					const statement = target.prepare(sql);
+					if (!sql.includes('INSERT INTO sessions')) return statement;
+					return {
+						bind: (...args: unknown[]) => ({
+							run: async () => {
+								await db.prepare('UPDATE users SET password_hash = NULL').run();
+								return statement.bind(...args).run();
+							}
+						})
+					};
+				};
+			}
+		});
+		await expect(
+			signup(
+				event(late, '', {
+					name: 'A',
+					email: EMAIL,
+					password: OLD,
+					confirmPassword: OLD
+				})
+			)
+		).rejects.toMatchObject({ status: 409 });
 		expect(await count(db, 'sessions')).toBe(0);
 	});
 });

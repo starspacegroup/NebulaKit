@@ -97,15 +97,18 @@ export async function markEmailConfirmed(
  * gives access therefore checks, in the database, that what allowed the request still holds.
  */
 
-/** A batch statement that fails, and so undoes the batch, once this session has ended. */
-export function requireSession(db: D1Database, userId: string, sessionId: string) {
+/** A batch statement that fails, and so undoes the batch, unless `exists` still finds a row. */
+export function requireStill(db: D1Database, exists: string, ...values: unknown[]) {
+	// A NULL user_id is refused by the table, which is what stops the batch.
 	return db
 		.prepare(
 			`INSERT INTO sessions (id, user_id, expires_at) SELECT NULL, NULL, NULL
-			 WHERE NOT EXISTS (SELECT 1 FROM sessions WHERE id = ? AND user_id = ?)`
+			 WHERE NOT EXISTS (${exists})`
 		)
-		.bind(sessionId, userId);
+		.bind(...values);
 }
+
+export const SESSION_EXISTS = 'SELECT 1 FROM sessions WHERE id = ? AND user_id = ?';
 
 /** True when the account has been confirmed and this provider login is not one of its own. */
 export async function shutOut(

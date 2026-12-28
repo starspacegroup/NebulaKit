@@ -67,7 +67,7 @@ describe('OAuth account reconciliation', () => {
 			linkedProvider: 'discord',
 			login: { provider: 'discord', providerAccountId: 'provider-2' }
 		});
-		expect(mergeAccounts).toHaveBeenCalledWith(db, 'old-user', 'current-user', []);
+		expect(mergeAccounts).toHaveBeenCalledWith(db, 'old-user', 'current-user', expect.any(Array));
 		expect(updateUser).toHaveBeenCalledWith('current-user', 'link');
 	});
 

@@ -1,4 +1,10 @@
-import { claimByEmail, idOpens, markEmailConfirmed, requireSession } from '$lib/server/email-claim';
+import {
+	claimByEmail,
+	idOpens,
+	markEmailConfirmed,
+	requireStill,
+	SESSION_EXISTS
+} from '$lib/server/email-claim';
 import { mergeAccounts } from '$lib/services/account-merge';
 import { findUserByEmailOrAlias } from '$lib/utils/auth-identity';
 import { hashSessionToken } from '$lib/utils/db';
@@ -45,12 +51,12 @@ async function ensureOAuthAccount(
 	providerAccountId: string,
 	/** SQL that must still find a row, so a claim in between stops the link. */
 	while_?: { exists: string; values: string[] }
-): Promise<void> {
+): Promise<boolean> {
 	const existing = await db
 		.prepare('SELECT id FROM oauth_accounts WHERE user_id = ? AND provider = ?')
 		.bind(userId, provider)
 		.first<{ id: string }>();
-	if (existing) return;
+	if (existing) return false;
 
 	await db
 		.prepare(
@@ -62,6 +68,7 @@ async function ensureOAuthAccount(
 		)
 		.bind(crypto.randomUUID(), userId, provider, providerAccountId, ...(while_?.values ?? []))
 		.run();
+	return true;
 }
 
 export async function reconcileOAuthAccount(
@@ -90,26 +97,31 @@ async function reconcile({
 		const sessionId = linkingSessionToken && (await hashSessionToken(linkingSessionToken));
 		let stored = linkedUserId !== null;
 		if (linkedUserId && linkedUserId !== linkingUserId) {
-			await mergeAccounts(
-				db,
-				linkedUserId,
-				linkingUserId,
-				sessionId ? [requireSession(db, linkingUserId, sessionId)] : []
-			);
+			// Only while this session lasts and the login still belongs to the account being merged.
+			await mergeAccounts(db, linkedUserId, linkingUserId, [
+				...(sessionId ? [requireStill(db, SESSION_EXISTS, sessionId, linkingUserId)] : []),
+				requireStill(
+					db,
+					'SELECT 1 FROM oauth_accounts WHERE user_id = ? AND provider = ? AND provider_account_id = ?',
+					linkedUserId,
+					provider,
+					providerAccountId
+				)
+			]);
 		} else if (!linkedUserId) {
-			await ensureOAuthAccount(
+			// False when the account already has another login of this provider.
+			stored = await ensureOAuthAccount(
 				db,
 				linkingUserId,
 				provider,
 				providerAccountId,
 				sessionId
 					? {
-							exists: 'SELECT 1 FROM sessions WHERE id = ? AND user_id = ?',
+							exists: SESSION_EXISTS,
 							values: [sessionId, linkingUserId]
 						}
 					: undefined
 			);
-			stored = true;
 		}
 		await updateUser(linkingUserId, 'link');
 		return { userId: linkingUserId, linkedProvider: provider, ...(stored && { login }) };
@@ -137,7 +149,13 @@ async function reconcile({
 
 	if (matchedUser) {
 		if (legacyUser && legacyUser.id !== matchedUser.id) {
-			await mergeAccounts(db, legacyUser.id, matchedUser.id);
+			await mergeAccounts(db, legacyUser.id, matchedUser.id, [
+				requireStill(
+					db,
+					'SELECT 1 FROM users WHERE id = ? AND email_verified_at IS NULL',
+					legacyUser.id
+				)
+			]);
 		}
 		await ensureOAuthAccount(db, matchedUser.id, provider, providerAccountId);
 		await updateUser(matchedUser.id, 'email');

@@ -1,4 +1,4 @@
-import { requireSession } from '$lib/server/email-claim';
+import { requireStill, SESSION_EXISTS } from '$lib/server/email-claim';
 import { hashSessionToken } from '$lib/utils/db';
 import { mergeAccounts } from '$lib/services/account-merge';
 import {
@@ -80,10 +80,17 @@ export const POST: RequestHandler = async ({ cookies, locals, platform, request 
 
 	await clearFailures(kv, ip, email);
 
-	// Fails as a whole if this session was ended while the other password was being checked.
+	// Fails as a whole if, while the other password was being checked, this session ended or that
+	// password was removed: either means the account it belonged to has been claimed.
 	const sessionId = await hashSessionToken(cookies.get('session')!);
 	await mergeAccounts(platform.env.DB as any, sourceUser.id, locals.user.id, [
-		requireSession(platform.env.DB, locals.user.id, sessionId) as never
+		requireStill(platform.env.DB, SESSION_EXISTS, sessionId, locals.user.id) as never,
+		requireStill(
+			platform.env.DB,
+			'SELECT 1 FROM users WHERE id = ? AND password_hash = ?',
+			sourceUser.id,
+			sourceUser.password_hash
+		) as never
 	]);
 
 	const authState = await getUserAuthState(

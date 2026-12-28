@@ -243,3 +243,20 @@ describe('the same address on two accounts', () => {
 		expect((await waysIn(db, 'first')).aliases).toBe(0);
 	});
 });
+
+describe('linking a second login of the same provider', () => {
+	it('does not end the session of a confirmed account', async () => {
+		const db = await planted(VICTIM, true);
+		await expect(
+			reconcileOAuthAccount({
+				db,
+				provider: 'discord',
+				providerAccountId: '1000',
+				legacyUserId: 'discord_1000',
+				linkingUserId: 'first',
+				createUser: async () => {},
+				updateUser: async () => {}
+			})
+		).resolves.toEqual({ userId: 'first', linkedProvider: 'discord' });
+	});
+});

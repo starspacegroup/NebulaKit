@@ -3,7 +3,7 @@ import { clientAddress } from '$lib/server/login-throttle';
 import { hitLimits, SIGNUP_LIMITS } from '$lib/server/request-limit';
 import { readJsonObject } from '$lib/server/request-body';
 import { trackSignIn } from '$lib/server/sign-ins';
-import { createAuthSession } from '$lib/utils/db';
+import { createAuthSession, deleteSession } from '$lib/utils/db';
 import { hashPassword, validatePassword } from '$lib/utils/passwords';
 import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import { publicSignInEnabled } from '$lib/public-sign-in';
@@ -84,6 +84,16 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	});
 
 	const sessionId = await createAuthSession(platform.env.DB, justSignedIn(sessionUser));
+	// The address owner can claim it between the two writes above.
+	const after = await platform.env.DB.prepare(
+		'SELECT 1 AS changed FROM users u WHERE u.id = ? AND u.password_hash IS NOT ?'
+	)
+		.bind(userId, passwordHash)
+		.first<{ changed?: number }>();
+	if (after?.changed) {
+		await deleteSession(platform.env.DB, sessionId);
+		throw error(409, 'An account with that email already exists.');
+	}
 	await trackSignIn(platform, request, { method: 'signup', success: true, userId });
 
 	return json(
