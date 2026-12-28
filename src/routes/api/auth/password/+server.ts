@@ -78,10 +78,17 @@ export const POST: RequestHandler = async ({ cookies, locals, platform, request 
 
 	const passwordHash = await hashPassword(password);
 
-	await db
-		.prepare('UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-		.bind(passwordHash, userId)
+	// Only while this session still exists: it can be ended while the password is being hashed.
+	const written = await db
+		.prepare(
+			`UPDATE users SET password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
+			 AND EXISTS (SELECT 1 FROM sessions WHERE id = ? AND user_id = ?)`
+		)
+		.bind(passwordHash, userId, sessionId, userId)
 		.run();
+	if (written?.meta?.changes === 0) {
+		throw error(401, 'Unauthorized');
+	}
 	// Every other session of this account ends with the old password.
 	await db
 		.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?')

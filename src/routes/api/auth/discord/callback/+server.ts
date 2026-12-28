@@ -107,7 +107,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const providerUserId = `discord_${discordUser.id}`;
 		const emailPolicy = discordEmailPolicy(discordUser);
 
-		const { userId, linkedProvider } = await reconcileOAuthAccount({
+		const { userId, linkedProvider, login } = await reconcileOAuthAccount({
 			db,
 			provider: 'discord',
 			providerAccountId: discordUser.id,
@@ -117,6 +117,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			// email take that account over, so only a verified address may match.
 			email: emailPolicy.matchEmail,
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
+			linkingSessionToken: currentSessionToken || undefined,
 			createUser: async (id) => {
 				// Discord cannot bootstrap ownership; privilege comes from a canonical linked account.
 				await redirectUnlessSignupAllowed(platform, {
@@ -150,7 +151,8 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			method: 'discord',
 			userId,
 			currentSessionToken: linkedProvider ? currentSessionToken || undefined : undefined,
-			linkedProvider
+			linkedProvider,
+			login
 		});
 	} catch (error) {
 		if (isRedirect(error)) throw error;

@@ -1,3 +1,5 @@
+import { requireSession } from '$lib/server/email-claim';
+import { hashSessionToken } from '$lib/utils/db';
 import { mergeAccounts } from '$lib/services/account-merge';
 import {
 	clearFailures,
@@ -78,7 +80,11 @@ export const POST: RequestHandler = async ({ cookies, locals, platform, request 
 
 	await clearFailures(kv, ip, email);
 
-	await mergeAccounts(platform.env.DB as any, sourceUser.id, locals.user.id);
+	// Fails as a whole if this session was ended while the other password was being checked.
+	const sessionId = await hashSessionToken(cookies.get('session')!);
+	await mergeAccounts(platform.env.DB as any, sourceUser.id, locals.user.id, [
+		requireSession(platform.env.DB, locals.user.id, sessionId) as never
+	]);
 
 	const authState = await getUserAuthState(
 		platform.env.DB as any,

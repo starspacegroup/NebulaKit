@@ -39,7 +39,10 @@ describe('OAuth account reconciliation', () => {
 				createUser,
 				updateUser
 			})
-		).resolves.toEqual({ userId: 'canonical-user' });
+		).resolves.toEqual({
+			userId: 'canonical-user',
+			login: { provider: 'github', providerAccountId: 'provider-1' }
+		});
 		expect(createUser).not.toHaveBeenCalled();
 		expect(updateUser).not.toHaveBeenCalled();
 	});
@@ -59,8 +62,12 @@ describe('OAuth account reconciliation', () => {
 				createUser: vi.fn(),
 				updateUser
 			})
-		).resolves.toEqual({ userId: 'current-user', linkedProvider: 'discord' });
-		expect(mergeAccounts).toHaveBeenCalledWith(db, 'old-user', 'current-user');
+		).resolves.toEqual({
+			userId: 'current-user',
+			linkedProvider: 'discord',
+			login: { provider: 'discord', providerAccountId: 'provider-2' }
+		});
+		expect(mergeAccounts).toHaveBeenCalledWith(db, 'old-user', 'current-user', []);
 		expect(updateUser).toHaveBeenCalledWith('current-user', 'link');
 	});
 

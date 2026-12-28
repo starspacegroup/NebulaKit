@@ -45,7 +45,9 @@ interface D1Result<T = unknown> {
 export async function mergeAccounts(
 	db: D1Database,
 	sourceUserId: string,
-	targetUserId: string
+	targetUserId: string,
+	/** Run first in the same transaction; a failing one undoes the whole merge. */
+	guards: D1PreparedStatement[] = []
 ): Promise<void> {
 	console.log(`[Account Merge] Merging user ${sourceUserId} into ${targetUserId}`);
 
@@ -72,7 +74,7 @@ export async function mergeAccounts(
 	const sourceIsAdmin = sourceUser?.is_admin === 1;
 
 	// Prepare batch statements for atomic transfer of all data
-	const statements: D1PreparedStatement[] = [];
+	const statements: D1PreparedStatement[] = [...guards];
 
 	// Transfer oauth_accounts (except for ones that would cause duplicates)
 	// We update user_id where it won't conflict with existing links

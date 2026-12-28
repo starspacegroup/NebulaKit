@@ -91,3 +91,36 @@ export async function markEmailConfirmed(
 		// A sign-in must not fail on this; the account only stays unconfirmed.
 	}
 }
+
+/*
+ * A claim can land while a request from the account's maker is still running. Each write that
+ * gives access therefore checks, in the database, that what allowed the request still holds.
+ */
+
+/** A batch statement that fails, and so undoes the batch, once this session has ended. */
+export function requireSession(db: D1Database, userId: string, sessionId: string) {
+	return db
+		.prepare(
+			`INSERT INTO sessions (id, user_id, expires_at) SELECT NULL, NULL, NULL
+			 WHERE NOT EXISTS (SELECT 1 FROM sessions WHERE id = ? AND user_id = ?)`
+		)
+		.bind(sessionId, userId);
+}
+
+/** True when the account has been confirmed and this provider login is not one of its own. */
+export async function shutOut(
+	db: D1Database,
+	userId: string,
+	provider: string,
+	providerAccountId: string
+): Promise<boolean> {
+	const row = await db
+		.prepare(
+			`SELECT 1 AS shut_out FROM users WHERE id = ? AND email_verified_at IS NOT NULL
+			 AND NOT EXISTS (SELECT 1 FROM oauth_accounts
+			 WHERE user_id = ? AND provider = ? AND provider_account_id = ?)`
+		)
+		.bind(userId, userId, provider, providerAccountId)
+		.first<{ shut_out?: number }>();
+	return Boolean(row?.shut_out);
+}

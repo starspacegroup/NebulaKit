@@ -227,7 +227,7 @@ describe('an account named after a provider id', () => {
 
 	it('still opens by id while nobody has confirmed an address', async () => {
 		const db = await squatter('discord_999');
-		await expect(squatterSignsIn(db, null)).resolves.toEqual({ userId: 'discord_999' });
+		await expect(squatterSignsIn(db, null)).resolves.toMatchObject({ userId: 'discord_999' });
 	});
 });
 

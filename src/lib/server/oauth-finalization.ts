@@ -1,4 +1,10 @@
-import { createAuthSession, getAuthSession, replaceAuthSession } from '$lib/utils/db';
+import { shutOut } from '$lib/server/email-claim';
+import {
+	createAuthSession,
+	deleteSession,
+	getAuthSession,
+	replaceAuthSession
+} from '$lib/utils/db';
 import { resolveOwnerStatus, type AuthIdentityRecord } from '$lib/utils/auth-identity';
 import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import { publicOrigin } from '$lib/utils/public-origin';
@@ -18,6 +24,8 @@ interface FinalizeOAuthLoginOptions {
 	userId: string;
 	currentSessionToken?: string;
 	linkedProvider?: OAuthProvider;
+	/** The provider login to check once the session exists; see shutOut. */
+	login?: { provider: OAuthProvider; providerAccountId: string };
 }
 
 /**
@@ -35,7 +43,8 @@ export async function finalizeOAuthLogin({
 	method,
 	userId,
 	currentSessionToken,
-	linkedProvider
+	linkedProvider,
+	login
 }: FinalizeOAuthLoginOptions): Promise<Response> {
 	const user = await db
 		.prepare(
@@ -74,6 +83,14 @@ export async function finalizeOAuthLogin({
 	const sessionToken = currentSessionToken
 		? await replaceAuthSession(db, payload, currentSessionToken, 7)
 		: await createAuthSession(db, payload, 7);
+	// After the session exists, so a claim from here on ends it like any other.
+	if (login && (await shutOut(db, userId, login.provider, login.providerAccountId))) {
+		await deleteSession(db, sessionToken);
+		return new Response(null, {
+			status: 302,
+			headers: { Location: new URL('/auth/login?error=oauth_failed', url.origin).toString() }
+		});
+	}
 	if (method && !linkedProvider)
 		await trackSignIn(platform, request, { method, success: true, userId });
 	if (isOwner && platform.env.KV) {

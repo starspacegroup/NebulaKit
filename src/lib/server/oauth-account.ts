@@ -1,6 +1,7 @@
-import { claimByEmail, idOpens, markEmailConfirmed } from '$lib/server/email-claim';
+import { claimByEmail, idOpens, markEmailConfirmed, requireSession } from '$lib/server/email-claim';
 import { mergeAccounts } from '$lib/services/account-merge';
 import { findUserByEmailOrAlias } from '$lib/utils/auth-identity';
+import { hashSessionToken } from '$lib/utils/db';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
 import type { D1Database } from '@cloudflare/workers-types';
 
@@ -12,6 +13,8 @@ interface ReconcileOAuthAccountOptions {
 	/** Only an address the provider has confirmed. Pass nothing otherwise. */
 	email?: string | null;
 	linkingUserId?: string;
+	/** With linkingUserId: the session doing the linking. It must still exist at the write. */
+	linkingSessionToken?: string;
 	createUser(userId: string): Promise<void>;
 	updateUser(userId: string, match: 'link' | 'email' | 'legacy'): Promise<void>;
 }
@@ -19,6 +22,8 @@ interface ReconcileOAuthAccountOptions {
 interface ReconciledOAuthAccount {
 	userId: string;
 	linkedProvider?: OAuthProvider;
+	/** Set when the provider login must still be good after the session is made (shutOut). */
+	login?: { provider: OAuthProvider; providerAccountId: string };
 }
 
 async function findLinkedUserId(
@@ -37,7 +42,9 @@ async function ensureOAuthAccount(
 	db: D1Database,
 	userId: string,
 	provider: OAuthProvider,
-	providerAccountId: string
+	providerAccountId: string,
+	/** SQL that must still find a row, so a claim in between stops the link. */
+	while_?: { exists: string; values: string[] }
 ): Promise<void> {
 	const existing = await db
 		.prepare('SELECT id FROM oauth_accounts WHERE user_id = ? AND provider = ?')
@@ -47,10 +54,13 @@ async function ensureOAuthAccount(
 
 	await db
 		.prepare(
-			`INSERT INTO oauth_accounts (id, user_id, provider, provider_account_id, created_at)
-			 VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`
+			while_
+				? `INSERT INTO oauth_accounts (id, user_id, provider, provider_account_id, created_at)
+				   SELECT ?, ?, ?, ?, CURRENT_TIMESTAMP WHERE EXISTS (${while_.exists})`
+				: `INSERT INTO oauth_accounts (id, user_id, provider, provider_account_id, created_at)
+				   VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`
 		)
-		.bind(crypto.randomUUID(), userId, provider, providerAccountId)
+		.bind(crypto.randomUUID(), userId, provider, providerAccountId, ...(while_?.values ?? []))
 		.run();
 }
 
@@ -69,19 +79,40 @@ async function reconcile({
 	legacyUserId,
 	email,
 	linkingUserId,
+	linkingSessionToken,
 	createUser,
 	updateUser
 }: ReconcileOAuthAccountOptions): Promise<ReconciledOAuthAccount> {
+	const login = { provider, providerAccountId };
 	const linkedUserId = await findLinkedUserId(db, provider, providerAccountId);
 
 	if (linkingUserId) {
+		const sessionId = linkingSessionToken && (await hashSessionToken(linkingSessionToken));
+		let stored = linkedUserId !== null;
 		if (linkedUserId && linkedUserId !== linkingUserId) {
-			await mergeAccounts(db, linkedUserId, linkingUserId);
+			await mergeAccounts(
+				db,
+				linkedUserId,
+				linkingUserId,
+				sessionId ? [requireSession(db, linkingUserId, sessionId)] : []
+			);
 		} else if (!linkedUserId) {
-			await ensureOAuthAccount(db, linkingUserId, provider, providerAccountId);
+			await ensureOAuthAccount(
+				db,
+				linkingUserId,
+				provider,
+				providerAccountId,
+				sessionId
+					? {
+							exists: 'SELECT 1 FROM sessions WHERE id = ? AND user_id = ?',
+							values: [sessionId, linkingUserId]
+						}
+					: undefined
+			);
+			stored = true;
 		}
 		await updateUser(linkingUserId, 'link');
-		return { userId: linkingUserId, linkedProvider: provider };
+		return { userId: linkingUserId, linkedProvider: provider, ...(stored && { login }) };
 	}
 
 	if (linkedUserId) {
@@ -89,7 +120,7 @@ async function reconcile({
 			.prepare('SELECT id FROM users WHERE id = ?')
 			.bind(linkedUserId)
 			.first<{ id: string }>();
-		if (linkedUser) return { userId: linkedUser.id };
+		if (linkedUser) return { userId: linkedUser.id, login };
 	}
 
 	const [emailUser, idUser] = await Promise.all([
@@ -114,9 +145,12 @@ async function reconcile({
 	}
 
 	if (legacyUser) {
-		await ensureOAuthAccount(db, legacyUser.id, provider, providerAccountId);
+		await ensureOAuthAccount(db, legacyUser.id, provider, providerAccountId, {
+			exists: 'SELECT 1 FROM users WHERE id = ? AND email_verified_at IS NULL',
+			values: [legacyUser.id]
+		});
 		await updateUser(legacyUser.id, 'legacy');
-		return { userId: legacyUser.id };
+		return { userId: legacyUser.id, login };
 	}
 
 	// The id belongs to an account this sign-in may not open: make another.

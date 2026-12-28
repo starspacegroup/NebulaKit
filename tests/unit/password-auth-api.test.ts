@@ -411,8 +411,8 @@ describe('Password Auth APIs', () => {
 		const payload = await response.json();
 
 		expect(payload.redirectTo).toBe('/admin');
-		// One prepare for the user lookup, one for the server-side session INSERT.
-		expect(prepare).toHaveBeenCalledTimes(2);
+		// The user lookup, the session INSERT, and the check that the password is still the same.
+		expect(prepare).toHaveBeenCalledTimes(3);
 	});
 
 	it('logs in as owner when the numeric owner id matches the linked github account', async () => {
@@ -824,7 +824,9 @@ describe('Password Auth APIs', () => {
 		expect(mergeAccounts).toHaveBeenCalledWith(
 			mockEvent.platform.env.DB,
 			'source-user',
-			'target-user'
+			'target-user',
+			// The guard that undoes the merge if this session has ended.
+			expect.any(Array)
 		);
 	});
 

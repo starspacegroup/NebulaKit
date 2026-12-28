@@ -124,13 +124,14 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			confirmedEmail = confirmedGitHubEmail(githubUser.email, await emailsResponse.json());
 		}
 
-		const { userId, linkedProvider } = await reconcileOAuthAccount({
+		const { userId, linkedProvider, login } = await reconcileOAuthAccount({
 			db,
 			provider: 'github',
 			providerAccountId,
 			legacyUserId: providerAccountId,
 			email: confirmedEmail,
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
+			linkingSessionToken: currentSessionToken || undefined,
 			createUser: async (id) => {
 				const isOwner = await resolveOwnerStatus(platform, {
 					id,
@@ -183,7 +184,8 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			method: 'github',
 			userId,
 			currentSessionToken: linkedProvider ? currentSessionToken || undefined : undefined,
-			linkedProvider
+			linkedProvider,
+			login
 		});
 	} catch (error) {
 		if (isRedirect(error)) throw error;
