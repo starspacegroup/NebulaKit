@@ -1,3 +1,4 @@
+import { mayAddLogin } from '$lib/server/password-change';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
@@ -51,6 +52,13 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 	const existingUser = pendingTransaction.intent === 'link' ? locals.user : null;
 	if (pendingTransaction.intent === 'link' && existingUser?.id !== pendingTransaction.userId) {
 		throw redirect(302, '/auth/login?error=invalid_state');
+	}
+	// Checked again here: the recent sign-in may have run out while at the provider.
+	if (
+		pendingTransaction.intent === 'link' &&
+		!(await mayAddLogin(db, currentSessionToken || undefined))
+	) {
+		throw redirect(302, '/profile?error=sign_in_again');
 	}
 
 	try {

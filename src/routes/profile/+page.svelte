@@ -78,6 +78,10 @@
 			}
 		}
 
+		if ($page.url.searchParams.get('error') === 'sign_in_again') {
+			linkError = 'To connect an account, sign out and sign in again first.';
+		}
+
 		// Note: account_already_linked error is no longer possible as accounts are now merged automatically
 	});
 

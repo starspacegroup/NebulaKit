@@ -22,6 +22,13 @@ vi.mock('@sveltejs/kit', async () => {
 
 import { GET } from '../../src/routes/api/auth/github/+server';
 
+// These tests are about the flow itself: treat the session as recently signed in.
+// The gate has its own tests in recent-sign-in.test.ts.
+vi.mock('../../src/lib/server/password-change', async (original) => ({
+	...(await original<typeof import('../../src/lib/server/password-change')>()),
+	mayAddLogin: async () => true
+}));
+
 describe('GitHub OAuth Initiation - Extended Coverage', () => {
 	let mockKVGet: ReturnType<typeof vi.fn>;
 

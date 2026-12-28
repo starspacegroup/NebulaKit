@@ -26,21 +26,29 @@ function kv() {
 	};
 }
 
-async function account(options: { password?: string; ageSeconds?: number } = {}) {
+async function account(
+	options: { password?: string; ageSeconds?: number | null; impersonatorId?: string } = {}
+) {
 	const db = createSqliteD1();
 	const hash = options.password ? await hashPassword(options.password) : null;
 	await db
 		.prepare('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)')
 		.bind('u1', 'u1@example.com', hash)
 		.run();
-	const age = options.ageSeconds ?? 0;
+	const age = options.ageSeconds === undefined ? 0 : options.ageSeconds;
+	const data = {
+		id: 'u1',
+		email: 'u1@example.com',
+		signedInAt: age === null ? undefined : Math.floor(Date.now() / 1000) - age,
+		impersonatorId: options.impersonatorId
+	};
 	for (const token of ['mine', 'other']) {
 		await db
 			.prepare(
-				`INSERT INTO sessions (id, user_id, expires_at, created_at)
-				 VALUES (?, 'u1', datetime('now', '+1 day'), datetime('now', ?))`
+				`INSERT INTO sessions (id, user_id, expires_at, data)
+				 VALUES (?, 'u1', datetime('now', '+1 day'), ?)`
 			)
-			.bind(await hashSessionToken(token), `-${age} seconds`)
+			.bind(await hashSessionToken(token), JSON.stringify(data))
 			.run();
 	}
 	return { db, env: { DB: db, KV: kv() } };
@@ -112,13 +120,17 @@ describe('POST /api/auth/password', () => {
 		expect(await stored(fresh.db)).not.toBeNull();
 	});
 
-	it('refuses while signed in as someone else', async () => {
-		const { env } = await account({ password: OLD });
-		const user = { id: 'u1', email: 'u1@example.com', impersonator: { id: 'boss', login: 'boss' } };
-		await expect(change(env, OLD, user)).rejects.toMatchObject({ status: 403 });
-		await expect(
-			call(merge, env, { email: 'x@example.com', password: OLD }, user)
-		).rejects.toMatchObject({ status: 403 });
+	it('treats a session with no sign-in time as old, however new its row is', async () => {
+		const { env } = await account({ ageSeconds: null });
+		await expect(change(env)).rejects.toMatchObject({ status: 403 });
+		await expect(call(merge, env, { email: 'x@example.com', password: OLD })).rejects.toMatchObject(
+			{ status: 403 }
+		);
+	});
+
+	it('refuses an impersonation session even if the request does not say so', async () => {
+		const { env } = await account({ password: OLD, impersonatorId: 'boss' });
+		await expect(change(env, OLD)).rejects.toMatchObject({ status: 403 });
 	});
 
 	it('answers 404 for a session with no account', async () => {

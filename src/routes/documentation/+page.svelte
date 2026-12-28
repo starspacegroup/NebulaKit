@@ -921,8 +921,9 @@ bun run deploy`;
 				<code>/auth/signup</code>, and <code>/reset</code>.
 			</p>
 			<p>
-				Changing a password asks for the current one and signs out your other sessions. An account
-				with no password yet must have signed in within the last 15 minutes to set one.
+				Changing a password asks for the current one and signs out your other sessions. Adding a way
+				to sign in (a first password, a connected provider, or another account merged in) needs a
+				sign-in within the last 15 minutes.
 			</p>
 			<p>
 				The owner uses AI chat and voice without limit. Because sign-up is open by default, every

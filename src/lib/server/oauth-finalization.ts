@@ -1,6 +1,6 @@
-import { createAuthSession, replaceAuthSession } from '$lib/utils/db';
+import { createAuthSession, getAuthSession, replaceAuthSession } from '$lib/utils/db';
 import { resolveOwnerStatus, type AuthIdentityRecord } from '$lib/utils/auth-identity';
-import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
 import { trackSignIn } from '$lib/server/sign-ins';
@@ -58,9 +58,18 @@ export async function finalizeOAuthLogin({
 		isOwner,
 		isAdmin: user.is_admin === 1 || isOwner
 	});
+	// Linking a provider is not a sign-in: the new session keeps the old sign-in time.
+	const payload = linkedProvider
+		? {
+				...sessionUser,
+				signedInAt: currentSessionToken
+					? (await getAuthSession(db, currentSessionToken))?.signedInAt
+					: undefined
+			}
+		: justSignedIn(sessionUser);
 	const sessionToken = currentSessionToken
-		? await replaceAuthSession(db, sessionUser, currentSessionToken, 7)
-		: await createAuthSession(db, sessionUser, 7);
+		? await replaceAuthSession(db, payload, currentSessionToken, 7)
+		: await createAuthSession(db, payload, 7);
 	if (method && !linkedProvider)
 		await trackSignIn(platform, request, { method, success: true, userId });
 	if (isOwner && platform.env.KV) {

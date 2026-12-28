@@ -1,3 +1,4 @@
+import { mayAddLogin } from '$lib/server/password-change';
 import { error, redirect } from '@sveltejs/kit';
 import { isDevAuthSimulationEnabled } from '$lib/utils/dev-auth';
 import { getAuthProviderCredentials } from '$lib/utils/auth-provider-config';
@@ -45,6 +46,9 @@ export const GET: RequestHandler = async ({ platform, url, cookies, locals }) =>
 		rawSessionToken && (await findValidSession(db, rawSessionToken)) ? rawSessionToken : undefined;
 	if (linking && !boundSessionToken) {
 		throw redirect(302, '/auth/login?error=authentication_required');
+	}
+	if (linking && !(await mayAddLogin(db, boundSessionToken || undefined))) {
+		throw redirect(302, '/profile?error=sign_in_again');
 	}
 	const { state, cookie } = await createOAuthTransaction(
 		db,

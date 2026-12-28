@@ -4,7 +4,7 @@ import {
 	isThrottled,
 	recordFailure
 } from '$lib/server/login-throttle';
-import { mayChangePassword } from '$lib/server/password-change';
+import { mayChangePassword, readSignIn } from '$lib/server/password-change';
 import { readJsonObject } from '$lib/server/request-body';
 import { hashSessionToken } from '$lib/utils/db';
 import { hashPassword, validatePassword } from '$lib/utils/passwords';
@@ -48,13 +48,7 @@ export const POST: RequestHandler = async ({ cookies, locals, platform, request 
 	if (!account) {
 		throw error(404, 'Account not found.');
 	}
-	const session = await db
-		.prepare(
-			`SELECT CAST(strftime('%s', 'now') AS INTEGER) - CAST(strftime('%s', created_at) AS INTEGER) AS age
-			 FROM sessions WHERE id = ? AND user_id = ?`
-		)
-		.bind(sessionId, userId)
-		.first<{ age: number | null }>();
+	const signIn = await readSignIn(db, cookies.get('session'));
 
 	// The current password can be guessed here too, so it shares the sign-in brake.
 	const kv = platform.env.KV;
@@ -65,10 +59,10 @@ export const POST: RequestHandler = async ({ cookies, locals, platform, request 
 	}
 
 	const decision = await mayChangePassword({
-		impersonating: Boolean(locals.user.impersonator),
+		impersonating: signIn.impersonating,
 		passwordHash: account.password_hash ?? null,
 		currentPassword: typeof body.currentPassword === 'string' ? body.currentPassword : '',
-		sessionAgeSeconds: session?.age ?? null
+		sessionAgeSeconds: signIn.ageSeconds
 	});
 	if (decision === 'impersonating') {
 		throw error(403, 'You cannot change the password while you are signed in as someone else.');

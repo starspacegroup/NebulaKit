@@ -1,9 +1,12 @@
 /**
- * Who may set the password of the signed-in account. An account that has a password must give it.
- * One that has none (provider sign-in only) must have signed in recently, so an old borrowed session
- * cannot add a password login. The rule is proved in dafny/AccountGuard.dfy.
+ * Who may change how the signed-in account is signed in to. Setting a new password needs the current
+ * one. Adding a login (a first password, a provider, a merged account) needs a recent sign-in, so an
+ * old borrowed session cannot add one. Neither is allowed while signed in as someone else. The rule
+ * is proved in dafny/AccountGuard.dfy.
  */
+import { getAuthSession } from '$lib/utils/db';
 import { verifyPassword } from '$lib/utils/passwords';
+import type { D1Database } from '@cloudflare/workers-types';
 import BigNumber from 'bignumber.js';
 import { AccountGuardCore } from './generated/account-guard-core.js';
 
@@ -34,4 +37,37 @@ export async function mayChangePassword(input: {
 		new BigNumber(sessionAgeSeconds ?? -1)
 	);
 	return RESULTS[decision.toNumber()];
+}
+
+export interface SignIn {
+	impersonating: boolean;
+	/** Seconds since the person last signed in; null when unknown. */
+	ageSeconds: number | null;
+}
+
+/** What the stored session says about how this person signed in. */
+export async function readSignIn(
+	db: D1Database,
+	sessionToken: string | undefined
+): Promise<SignIn> {
+	const session = sessionToken ? await getAuthSession(db, sessionToken) : null;
+	return {
+		impersonating: Boolean(session?.impersonatorId),
+		ageSeconds: session?.signedInAt ? Math.floor(Date.now() / 1000) - session.signedInAt : null
+	};
+}
+
+/** Whether this session may add a way to sign in to its account. */
+export async function mayAddLogin(
+	db: D1Database,
+	sessionToken: string | undefined
+): Promise<boolean> {
+	const { impersonating, ageSeconds } = await readSignIn(db, sessionToken);
+	const decision = await mayChangePassword({
+		impersonating,
+		passwordHash: null,
+		currentPassword: '',
+		sessionAgeSeconds: ageSeconds
+	});
+	return decision === 'ok';
 }

@@ -33,6 +33,8 @@ export const AI_LIMITS: Record<AiKind, { user: RequestLimit[]; site: RequestLimi
 
 /** Most text one request from a visitor may send to the provider. */
 export const MAX_CONVERSATION_CHARS = 48_000;
+/** Most messages in one such request: empty ones cost tokens too. */
+export const MAX_CONVERSATION_MESSAGES = 100;
 
 export type SpendResult =
 	{ allowed: true } | { allowed: false; status: 429 | 503; message: string; retryAfter: number };
@@ -77,7 +79,11 @@ export function boundConversation<T extends { content: string }>(
 ): { messages: T[]; dropped: number } | null {
 	let used = 0;
 	let start = messages.length;
-	while (start > 0 && used + messages[start - 1].content.length <= MAX_CONVERSATION_CHARS) {
+	while (
+		start > 0 &&
+		messages.length - start < MAX_CONVERSATION_MESSAGES &&
+		used + messages[start - 1].content.length <= MAX_CONVERSATION_CHARS
+	) {
 		used += messages[--start].content.length;
 	}
 	if (start === messages.length) return null;

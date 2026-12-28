@@ -265,7 +265,7 @@
 					return;
 				}
 				const failure = await response.json().catch(() => null);
-				if (failure?.message) void alertDialog(failure.message);
+				if (failure?.message) alert(failure.message);
 				throw new Error('Failed to create voice session');
 			}
 

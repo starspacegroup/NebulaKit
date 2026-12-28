@@ -1,6 +1,13 @@
 import { webcrypto } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// These tests are about the flow itself: treat the session as recently signed in.
+// The gate has its own tests in recent-sign-in.test.ts.
+vi.mock('../../src/lib/server/password-change', async (original) => ({
+	...(await original<typeof import('../../src/lib/server/password-change')>()),
+	mayAddLogin: async () => true
+}));
+
 const mockError = vi.fn((status: number, message: string) => {
 	const err = new Error(message) as Error & { status: number; body: { message: string } };
 	err.status = status;
@@ -626,7 +633,10 @@ describe('Password Auth APIs', () => {
 						prepare: vi.fn().mockImplementation(() => ({
 							bind: vi.fn().mockReturnValue({
 								run: runMock,
-								first: vi.fn().mockResolvedValue({ password_hash: null, age: 5 })
+								first: vi.fn().mockResolvedValue({
+									password_hash: null,
+									data: JSON.stringify({ signedInAt: Math.floor(Date.now() / 1000) })
+								})
 							})
 						}))
 					}
@@ -768,6 +778,7 @@ describe('Password Auth APIs', () => {
 		const passwordHash = await hashPassword('MergePass123!');
 
 		const mockEvent = {
+			cookies: { get: () => 'token' },
 			locals: {
 				user: { id: 'target-user', email: 'target@example.com' }
 			},
@@ -825,6 +836,7 @@ describe('Password Auth APIs', () => {
 
 		await expect(
 			POST({
+				cookies: { get: () => 'token' },
 				locals: { user: { id: 'target-user', email: 'target@example.com' } },
 				platform: {
 					env: {
@@ -862,6 +874,7 @@ describe('Password Auth APIs', () => {
 
 		await expect(
 			POST({
+				cookies: { get: () => 'token' },
 				locals: { user: { id: 'target-user', email: 'target@example.com' } },
 				platform: {
 					env: {
@@ -888,6 +901,7 @@ describe('Password Auth APIs', () => {
 
 		await expect(
 			POST({
+				cookies: { get: () => 'token' },
 				locals: {},
 				platform: { env: { DB: { prepare: vi.fn() } } },
 				request: new Request('http://localhost/api/auth/merge', {
@@ -903,6 +917,7 @@ describe('Password Auth APIs', () => {
 
 		await expect(
 			POST({
+				cookies: { get: () => 'token' },
 				locals: { user: { id: 'target-user', email: 'target@example.com' } },
 				platform: {},
 				request: new Request('http://localhost/api/auth/merge', {
@@ -918,6 +933,7 @@ describe('Password Auth APIs', () => {
 
 		await expect(
 			POST({
+				cookies: { get: () => 'token' },
 				locals: { user: { id: 'target-user', email: 'target@example.com' } },
 				platform: { env: { DB: { prepare: vi.fn() } } },
 				request: new Request('http://localhost/api/auth/merge', {
@@ -936,6 +952,7 @@ describe('Password Auth APIs', () => {
 
 		await expect(
 			POST({
+				cookies: { get: () => 'token' },
 				locals: { user: { id: 'target-user', email: 'target@example.com' } },
 				platform: { env: { DB: { prepare: vi.fn() } } },
 				request: new Request('http://localhost/api/auth/merge', {

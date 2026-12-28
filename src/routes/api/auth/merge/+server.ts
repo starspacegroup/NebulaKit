@@ -5,6 +5,7 @@ import {
 	isThrottled,
 	recordFailure
 } from '$lib/server/login-throttle';
+import { mayAddLogin } from '$lib/server/password-change';
 import { readJsonObject } from '$lib/server/request-body';
 import { verifyPassword } from '$lib/utils/passwords';
 import { getUserAuthState } from '$lib/utils/user-auth-state';
@@ -21,7 +22,7 @@ interface MergeUserRecord {
 	password_hash: string | null;
 }
 
-export const POST: RequestHandler = async ({ locals, platform, request }) => {
+export const POST: RequestHandler = async ({ cookies, locals, platform, request }) => {
 	if (!locals.user) {
 		throw error(401, 'Unauthorized');
 	}
@@ -30,8 +31,9 @@ export const POST: RequestHandler = async ({ locals, platform, request }) => {
 		throw error(500, 'Database not available');
 	}
 
-	if (locals.user.impersonator) {
-		throw error(403, 'You cannot merge accounts while you are signed in as someone else.');
+	// Merging brings the other account's password and providers into this one.
+	if (!(await mayAddLogin(platform.env.DB, cookies.get('session')))) {
+		throw error(403, 'Sign out, sign in again, and then merge the account.');
 	}
 
 	const body = await readJsonObject(request);

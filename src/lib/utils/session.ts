@@ -15,6 +15,12 @@ export interface SessionUser {
 	isSuperAdmin?: boolean;
 	githubLogin?: string;
 	isPretend?: boolean;
+	/** Epoch seconds of the sign-in that proved who this is. Set only by sign-in itself and
+	 *  carried over when a session is replaced; a session without it counts as old. */
+	signedInAt?: number;
+	/** The real actor of a session opened as someone else. Server-written, never read from a
+	 *  request; such a session may not change how the account signs in. */
+	impersonatorId?: string;
 	simulatedConnections?: string[];
 }
 
@@ -36,6 +42,11 @@ export function deriveLoginIdentifier(email: string, githubLogin?: string | null
 
 	const [localPart] = email.split('@');
 	return localPart || email;
+}
+
+/** Mark a session payload as coming from a sign-in that happened now. */
+export function justSignedIn(user: SessionUser): SessionUser {
+	return { ...user, signedInAt: Math.floor(Date.now() / 1000) };
 }
 
 export function createSessionUser(input: SessionUserInput): SessionUser {

@@ -5,6 +5,7 @@ import {
 	AI_LIMITS,
 	boundConversation,
 	MAX_CONVERSATION_CHARS,
+	MAX_CONVERSATION_MESSAGES,
 	spendAiCall
 } from '../../src/lib/server/ai-spend';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
@@ -82,6 +83,11 @@ describe('AI spending limits', () => {
 			}),
 			{ numRuns: 15 }
 		);
+	});
+
+	it('keeps only so many messages, however short', () => {
+		const empty = Array.from({ length: MAX_CONVERSATION_MESSAGES + 7 }, () => ({ content: '' }));
+		expect(boundConversation(empty)).toMatchObject({ dropped: 7 });
 	});
 
 	it('property: a kept conversation is the newest run that fits', () => {
