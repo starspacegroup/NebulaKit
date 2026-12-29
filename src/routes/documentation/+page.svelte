@@ -1145,13 +1145,14 @@ bun run deploy`;
 				sign-in within the last 15 minutes.
 			</p>
 			<p>
-				A password sign-up does not prove the email address. When GitHub or Discord later confirms
-				that address and finds an account that was never confirmed, everything that could get into
-				the account before is removed: the password, other connected providers, extra login emails
-				and open sessions. The person can set a new password in their profile. An extra login email
-				is never enough to join an account. One effect on very old accounts: a GitHub account with
-				no stored link, confirmed first through Discord, is not found by GitHub again when the
-				GitHub email is private. Connect GitHub from the profile page to bring the two together.
+				A password sign-up does not prove the email address. When GitHub, Discord or Google later
+				confirms that address and finds an account that was never confirmed, everything that could
+				get into the account before is removed: the password, other connected providers, extra login
+				emails, open sessions (also sessions it opened as another user) and API keys it created. The
+				person can set a new password in their profile. An extra login email is never enough to join
+				an account. One effect on very old accounts: a GitHub account with no stored link, confirmed
+				first through Discord, is not found by GitHub again when the GitHub email is private.
+				Connect GitHub from the profile page to bring the two together.
 			</p>
 			<p>
 				The owner uses AI chat and voice without limit. Because sign-up is open by default, every

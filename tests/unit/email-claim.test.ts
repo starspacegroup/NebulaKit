@@ -260,3 +260,32 @@ describe('linking a second login of the same provider', () => {
 		).resolves.toEqual({ userId: 'first', linkedProvider: 'discord' });
 	});
 });
+
+describe('other ways back into a claimed account', () => {
+	it('ends sessions it opened as somebody else and revokes its API keys', async () => {
+		const db = await planted();
+		await run(db, "INSERT INTO users (id, email) VALUES ('them', 'them@example.com')");
+		await run(
+			db,
+			"INSERT INTO sessions (id, user_id, expires_at, data) VALUES ('as', 'them', '2099-01-01', ?)",
+			JSON.stringify({ id: 'them', impersonatorId: 'first' })
+		);
+		await run(
+			db,
+			"INSERT INTO sessions (id, user_id, expires_at, data) VALUES ('own', 'them', '2099-01-01', '{}')"
+		);
+		await run(
+			db,
+			"INSERT INTO api_keys (id, name, prefix, key_hash, scopes, created_by) VALUES ('k1', 'n', 'p', 'h1', 's', 'first'), ('k2', 'n', 'p', 'h2', 's', 'them')"
+		);
+
+		await signIn(db, VICTIM);
+
+		const left = await db.prepare('SELECT id FROM sessions ORDER BY id').all<{ id: string }>();
+		expect(left.results.map((r) => r.id)).toEqual(['own']);
+		const keys = await db
+			.prepare('SELECT id FROM api_keys WHERE revoked_at IS NULL')
+			.all<{ id: string }>();
+		expect(keys.results.map((r) => r.id)).toEqual(['k2']);
+	});
+});

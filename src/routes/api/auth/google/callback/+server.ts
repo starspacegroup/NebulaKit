@@ -113,7 +113,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const emailPolicy = googleEmailPolicy(googleUser);
 		const avatar = googleAvatarUrl(googleUser);
 
-		const { userId, linkedProvider } = await reconcileOAuthAccount({
+		const { userId, linkedProvider, login } = await reconcileOAuthAccount({
 			db,
 			provider: 'google',
 			providerAccountId: sub,
@@ -121,6 +121,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			// Only an address Google verified may match an existing account.
 			email: emailPolicy.matchEmail,
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
+			linkingSessionToken: currentSessionToken || undefined,
 			createUser: async (id) => {
 				// Google cannot bootstrap ownership; privilege comes from a canonical linked account.
 				await redirectUnlessSignupAllowed(platform, {
@@ -152,7 +153,8 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			method: 'google',
 			userId,
 			currentSessionToken: linkedProvider ? currentSessionToken || undefined : undefined,
-			linkedProvider
+			linkedProvider,
+			login
 		});
 	} catch (error) {
 		if (isRedirect(error)) throw error;

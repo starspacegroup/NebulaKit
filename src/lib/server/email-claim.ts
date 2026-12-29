@@ -67,7 +67,20 @@ export async function claimByEmail(
 			.bind(userId),
 		db.prepare('DELETE FROM oauth_accounts WHERE user_id = ?').bind(userId),
 		db.prepare('DELETE FROM user_login_aliases WHERE user_id = ?').bind(userId),
-		db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId)
+		// Its own sessions, and any it opened as somebody else: stopping one of those would hand
+		// its maker a new session here.
+		db
+			.prepare(
+				`DELETE FROM sessions WHERE user_id = ?
+				 OR (json_valid(data) AND json_extract(data, '$.impersonatorId') = ?)`
+			)
+			.bind(userId, userId),
+		db
+			.prepare(
+				`UPDATE api_keys SET revoked_at = datetime('now')
+				 WHERE created_by = ? AND revoked_at IS NULL`
+			)
+			.bind(userId)
 	]);
 	return true;
 }

@@ -235,6 +235,27 @@ describe('GET /api/auth/google/callback', () => {
 		);
 	});
 
+	it('clears every earlier way into an unconfirmed account it claims', async () => {
+		await db
+			.prepare(
+				"INSERT INTO users (id, email, name, password_hash) VALUES ('u1', 'ada@example.com', 'Ada', 'planted')"
+			)
+			.run();
+		await db
+			.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES ('s', 'u1', '2099-01-01')")
+			.run();
+		google(PROFILE);
+		const s = await start();
+		await run(s.state, s.cookies);
+		const user = await db
+			.prepare('SELECT password_hash, email_verified_at FROM users WHERE id = ?')
+			.bind('u1')
+			.first<any>();
+		expect(user.password_hash).toBeNull();
+		expect(user.email_verified_at).toBeTruthy();
+		expect(await db.prepare("SELECT id FROM sessions WHERE id = 's'").first()).toBeNull();
+	});
+
 	it('merges onto the account that owns a verified address', async () => {
 		await db
 			.prepare("INSERT INTO users (id, email, name) VALUES ('u1', 'ada@example.com', 'Ada')")
