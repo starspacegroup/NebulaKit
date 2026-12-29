@@ -93,7 +93,16 @@ export async function mergeAccounts(
 
 	// Drop the source's sessions instead of moving them: a browser still signed in
 	// as the source would otherwise wake up holding the target's privileges.
-	statements.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(sourceUserId));
+	// Also the ones it opened as somebody else: a request still running in one of those must not
+	// go on to write under the source's name.
+	statements.push(
+		db
+			.prepare(
+				`DELETE FROM sessions WHERE user_id = ?
+				 OR (json_valid(data) AND json_extract(data, '$.impersonatorId') = ?)`
+			)
+			.bind(sourceUserId, sourceUserId)
+	);
 
 	// Keep the source's content attributed to someone. author_id is ON DELETE SET
 	// NULL, so deleting the source would silently orphan every item it wrote.

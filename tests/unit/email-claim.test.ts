@@ -304,4 +304,21 @@ describe('other ways back into a claimed account', () => {
 		const live = await db.prepare('SELECT id FROM api_keys WHERE revoked_at IS NULL').all();
 		expect(live.results).toEqual([]);
 	});
+
+	it('ends sessions an account merged away had opened as somebody else', async () => {
+		const db = await planted();
+		await run(
+			db,
+			"INSERT INTO users (id, email) VALUES ('src', 'src@example.com'), ('them', 't@x.co')"
+		);
+		await run(
+			db,
+			"INSERT INTO sessions (id, user_id, expires_at, data) VALUES ('as', 'them', '2099-01-01', ?)",
+			JSON.stringify({ id: 'them', impersonatorId: 'src' })
+		);
+
+		await mergeAccounts(db, 'src', 'first');
+
+		expect(await db.prepare("SELECT id FROM sessions WHERE id = 'as'").first()).toBeNull();
+	});
 });
