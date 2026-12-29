@@ -81,13 +81,7 @@
 
 	function handleSSOSignup(provider: 'github' | 'discord' | 'google') {
 		isLoading = true;
-
-		if (provider === 'github') {
-			window.location.assign('/api/auth/github');
-			return;
-		}
-
-		window.location.assign('/api/auth/discord');
+		window.location.assign(`/api/auth/${provider}`);
 	}
 </script>
 
