@@ -2181,6 +2181,8 @@ bun run test:a11y:unit`}
 		border-radius: var(--radius-lg);
 		text-decoration: none;
 		transition: all var(--transition-fast);
+		/* A wide font must wrap "Troubleshooting", not push the page sideways. */
+		overflow-wrap: anywhere;
 	}
 
 	.docs-tile span {

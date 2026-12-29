@@ -134,6 +134,15 @@ async function measure(page: Page) {
 	}, MIN_EDGE);
 }
 
+// Fonts differ between machines: a label that just fits here can overflow on CI.
+// Extra letter spacing stands in for a wider font, so it fails on every machine.
+test('/documentation at 360px holds up in a wider font', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 740 });
+	await page.goto('/documentation', { waitUntil: 'networkidle' });
+	await page.addStyleTag({ content: 'body * { letter-spacing: 0.06em !important; }' });
+	expect((await measure(page)).overflow, 'page scrolls sideways').toBeLessThanOrEqual(0);
+});
+
 for (const vp of VIEWPORTS) {
 	test.describe(`spacing at ${vp.name} (${vp.width}px)`, () => {
 		test.use({ viewport: { width: vp.width, height: vp.height } });
