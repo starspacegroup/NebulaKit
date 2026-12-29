@@ -113,7 +113,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		// The profile does not say the address is confirmed; the address list does.
 		let confirmedEmail: string | null = null;
 		if (githubUser.email) {
-			const emailsResponse = await fetch('https://api.github.com/user/emails', {
+			const emailsResponse = await fetchWithTimeout('https://api.github.com/user/emails', {
 				headers: {
 					Authorization: `Bearer ${accessToken}`,
 					Accept: 'application/vnd.github.v3+json',
