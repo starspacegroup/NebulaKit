@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { emailJoin, markEmailConfirmed } from '../../src/lib/server/email-claim';
 import { reconcileOAuthAccount } from '../../src/lib/server/oauth-account';
+import { mergeAccounts } from '../../src/lib/services/account-merge';
 import { discordEmailPolicy } from '../../src/lib/utils/discord-identity';
 import { confirmedGitHubEmail } from '../../src/lib/utils/github-identity';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
@@ -287,5 +288,20 @@ describe('other ways back into a claimed account', () => {
 			.prepare('SELECT id FROM api_keys WHERE revoked_at IS NULL')
 			.all<{ id: string }>();
 		expect(keys.results.map((r) => r.id)).toEqual(['k2']);
+	});
+
+	it('revokes the keys of an account merged into it earlier', async () => {
+		const db = await planted();
+		await run(db, "INSERT INTO users (id, email) VALUES ('src', 'src@example.com')");
+		await run(
+			db,
+			"INSERT INTO api_keys (id, name, prefix, key_hash, scopes, created_by) VALUES ('k', 'n', 'p', 'h', 's', 'src')"
+		);
+		await mergeAccounts(db, 'src', 'first');
+
+		await signIn(db, VICTIM);
+
+		const live = await db.prepare('SELECT id FROM api_keys WHERE revoked_at IS NULL').all();
+		expect(live.results).toEqual([]);
 	});
 });

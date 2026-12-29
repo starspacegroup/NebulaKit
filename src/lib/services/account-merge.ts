@@ -103,6 +103,13 @@ export async function mergeAccounts(
 			.bind(targetUserId, sourceUserId)
 	);
 
+	// API keys follow their maker, so that revoking the target's keys reaches them.
+	statements.push(
+		db
+			.prepare('UPDATE api_keys SET created_by = ? WHERE created_by = ?')
+			.bind(targetUserId, sourceUserId)
+	);
+
 	// Transfer existing aliases to the target account.
 	statements.push(
 		db
