@@ -205,3 +205,8 @@ export function validateCheckoutInput(body: unknown): Validated<CheckoutInput> {
 		? { ok: false, errors }
 		: { ok: true, value: { email, lines, shippingAddress, onSite, checkoutKey } };
 }
+
+/** Whether text looks like an email address (the same loose check the checkout uses). */
+export function isEmail(value: unknown): value is string {
+	return typeof value === 'string' && EMAIL.test(value);
+}

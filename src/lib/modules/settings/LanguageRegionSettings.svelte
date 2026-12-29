@@ -232,7 +232,7 @@
 	.preview__list div {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.125rem;
+		gap: var(--spacing-2xs);
 	}
 
 	.preview__list dt {

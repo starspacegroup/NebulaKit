@@ -9,6 +9,7 @@
 export { default as Accordion } from './Accordion.svelte';
 export { default as Alert } from './Alert.svelte';
 export { default as AlertDialog } from './AlertDialog.svelte';
+export { default as DialogHost } from './DialogHost.svelte';
 export { default as AspectRatio } from './AspectRatio.svelte';
 export { default as Avatar } from './Avatar.svelte';
 export { default as AvatarGroup } from './AvatarGroup.svelte';
@@ -55,6 +56,7 @@ export { default as ScrollArea } from './ScrollArea.svelte';
 export { default as Select } from './Select.svelte';
 export { default as Separator } from './Separator.svelte';
 export { default as Sheet } from './Sheet.svelte';
+export { default as ShortcutHelp } from './ShortcutHelp.svelte';
 export { default as Sidebar } from './Sidebar.svelte';
 export { default as Skeleton } from './Skeleton.svelte';
 export { default as Slider } from './Slider.svelte';
@@ -74,8 +76,24 @@ export { default as Toggle } from './Toggle.svelte';
 export { default as ToggleGroup } from './ToggleGroup.svelte';
 export { default as Tooltip } from './Tooltip.svelte';
 export { toast, type Toast, type ToastTone } from './toast';
+export {
+	alertDialog,
+	confirmDialog,
+	promptDialog,
+	type AlertOptions,
+	type ConfirmOptions,
+	type PromptOptions
+} from './dialogs';
 export * from './logic';
 export * from './overlay-logic';
 export * from './form-logic';
 export * from './layout-logic';
 export * from './data-logic';
+export {
+	closeTopLayer,
+	createShortcuts,
+	detectMac,
+	formatKeys,
+	pushLayer,
+	type Shortcut
+} from './shortcuts';

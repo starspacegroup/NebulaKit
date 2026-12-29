@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { alertDialog } from '$lib/ui';
+	import { isImeComposing } from '$lib/ui/ime';
 	import { chatHistoryStore, currentMessages, type MessageCost } from '$lib/stores/chatHistory';
 	import { calculateCost, formatCost, getModelDisplayName } from '$lib/utils/cost';
 	import { onDestroy, onMount } from 'svelte';
@@ -231,6 +233,7 @@
 	}
 
 	function handleKeydown(e: KeyboardEvent) {
+		if (isImeComposing(e)) return;
 		if (e.key === 'Enter' && !e.shiftKey) {
 			e.preventDefault();
 			sendMessage();
@@ -259,13 +262,13 @@
 					const errorData = await response
 						.json()
 						.catch(() => ({ error: 'Voice chat is not enabled' }));
-					alert(
+					void alertDialog(
 						errorData.error || 'Voice chat is not enabled. Please enable it in admin settings.'
 					);
 					return;
 				}
 				const failure = await response.json().catch(() => null);
-				if (failure?.message) alert(failure.message);
+				if (failure?.message) void alertDialog(failure.message);
 				throw new Error('Failed to create voice session');
 			}
 
@@ -529,16 +532,16 @@
 						// Handle various error types
 						if (errorCode === 'session_expired' || errorCode === 'invalid_session') {
 							stopVoiceChat();
-							alert('Voice session expired. Please start again.');
+							void alertDialog('Voice session expired. Please start again.');
 						} else if (errorCode === 'rate_limit_exceeded') {
 							stopVoiceChat();
-							alert('Rate limit exceeded. Please wait a moment and try again.');
+							void alertDialog('Rate limit exceeded. Please wait a moment and try again.');
 						} else if (errorCode === 'invalid_api_key' || errorCode === 'authentication_error') {
 							stopVoiceChat();
-							alert('Authentication error. Please check your API key configuration.');
+							void alertDialog('Authentication error. Please check your API key configuration.');
 						} else if (errorCode === 'model_not_found' || errorCode === 'invalid_model') {
 							stopVoiceChat();
-							alert('Voice model not available. Please check your configuration.');
+							void alertDialog('Voice model not available. Please check your configuration.');
 						} else {
 							// Log but don't necessarily stop for unknown errors
 							console.warn(`Voice chat error (${errorCode}): ${errorMessage}`);
@@ -586,9 +589,11 @@
 		} catch (err) {
 			console.error('Failed to start voice chat:', err);
 			if (err instanceof Error && err.message.includes('Permission denied')) {
-				alert('Microphone permission denied. Please allow microphone access to use voice chat.');
+				void alertDialog(
+					'Microphone permission denied. Please allow microphone access to use voice chat.'
+				);
 			} else if (err instanceof Error) {
-				alert(`Failed to start voice chat: ${err.message}`);
+				void alertDialog(`Failed to start voice chat: ${err.message}`);
 			}
 			stopVoiceChat();
 		}
@@ -1012,7 +1017,7 @@
 	.message.user .message-avatar {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
 		border: none;
-		color: white;
+		color: var(--color-on-solid);
 	}
 
 	.message-bubble {
@@ -1037,7 +1042,7 @@
 
 	.message.user .message-content {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		color: white;
+		color: var(--color-on-solid);
 		border: none;
 	}
 
@@ -1049,10 +1054,10 @@
 	@keyframes pulse {
 		0%,
 		100% {
-			box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 40%, transparent);
 		}
 		50% {
-			box-shadow: 0 0 0 8px rgba(59, 130, 246, 0);
+			box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-primary) 0%, transparent);
 		}
 	}
 
@@ -1091,7 +1096,7 @@
 		background: var(--color-surface);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 2px 6px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		cursor: help;
 	}
 
@@ -1107,7 +1112,7 @@
 
 	.typing-indicator {
 		display: flex;
-		gap: 6px;
+		gap: var(--spacing-sm);
 		padding: var(--spacing-sm);
 	}
 
@@ -1185,7 +1190,7 @@
 	.model-select:focus {
 		outline: none;
 		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
 	}
 
 	.model-select:disabled {
@@ -1216,7 +1221,7 @@
 	.input-container.focused {
 		border-color: var(--color-primary);
 		box-shadow:
-			0 0 0 4px rgba(59, 130, 246, 0.08),
+			0 0 0 4px color-mix(in srgb, var(--color-primary) 8%, transparent),
 			var(--shadow-md);
 	}
 
@@ -1249,7 +1254,7 @@
 	}
 
 	.chat-input.has-send-button {
-		padding-right: 52px;
+		padding-right: var(--spacing-2xl);
 	}
 
 	.chat-input::-webkit-scrollbar {
@@ -1290,7 +1295,7 @@
 		font-size: 0.688rem;
 		color: var(--color-text-secondary);
 		background: var(--color-background);
-		padding: 2px var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-xs);
 		border-radius: var(--radius-sm);
 		pointer-events: none;
 		transition: color var(--transition-fast);
@@ -1327,12 +1332,12 @@
 
 	.send-button-inline.can-send {
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		color: white;
-		box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+		color: var(--color-on-solid);
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent);
 	}
 
 	.send-button-inline.can-send:hover {
-		box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+		box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 40%, transparent);
 		transform: scale(1.08) translateY(-1px);
 	}
 
@@ -1371,7 +1376,7 @@
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 2px 6px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		font-family: var(--font-mono);
 		font-size: 0.688rem;
 		color: var(--color-text);
@@ -1401,7 +1406,7 @@
 		}
 
 		.hint-text kbd {
-			padding: 1px 4px;
+			padding: 1px var(--spacing-xs);
 			font-size: 0.625rem;
 		}
 	}

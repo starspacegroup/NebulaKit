@@ -32,6 +32,7 @@ const pageStore = page as unknown as Writable<{
 }>;
 
 import GoogleAnalytics from '../../src/lib/components/GoogleAnalytics.svelte';
+import { site } from '../../src/lib/site.config';
 import AdminLayout from '../../src/routes/admin/+layout.svelte';
 import AnalyticsPage from '../../src/routes/admin/analytics/+page.svelte';
 import { load } from '../../src/routes/admin/analytics/+page.server';
@@ -69,6 +70,7 @@ const pageData = (
 ) => ({
 	config,
 	statsToken,
+	siteOrigin: 'https://site.example',
 	user: OWNER,
 	hasAIProviders: false,
 	cmsPaletteItems: [],
@@ -84,6 +86,12 @@ const pageData = (
 	canManageAnalytics: true
 });
 
+const ORIGIN = 'https://site.example';
+const REQ = {
+	url: new URL(`${ORIGIN}/admin/analytics`),
+	request: new Request(`${ORIGIN}/admin/analytics`)
+};
+
 function kvWith(value: string | null) {
 	return { env: { KV: { get: vi.fn(async () => value) } } } as never;
 }
@@ -92,15 +100,16 @@ describe('/admin/analytics load', () => {
 	it('hands the saved connection to the owner', async () => {
 		const data = await load({
 			locals: { user: OWNER },
-			platform: kvWith(JSON.stringify(CONNECTED))
+			platform: kvWith(JSON.stringify(CONNECTED)),
+			...REQ
 		} as never);
 
-		expect(data).toEqual({ config: CONNECTED, statsToken: null });
+		expect(data).toEqual({ config: CONNECTED, statsToken: null, siteOrigin: ORIGIN });
 	});
 
 	it('reports no connection when nothing is saved', async () => {
-		const data = await load({ locals: { user: OWNER }, platform: kvWith(null) } as never);
-		expect(data).toEqual({ config: null, statsToken: null });
+		const data = await load({ locals: { user: OWNER }, platform: kvWith(null), ...REQ } as never);
+		expect(data).toEqual({ config: null, statsToken: null, siteOrigin: ORIGIN });
 	});
 
 	it('hands the stats token metadata to the owner, never its hash', async () => {
@@ -113,8 +122,8 @@ describe('/admin/analytics load', () => {
 				}
 			}
 		} as never;
-		const data = await load({ locals: { user: OWNER }, platform: kv } as never);
-		expect(data).toEqual({ config: null, statsToken: TOKEN_META });
+		const data = await load({ locals: { user: OWNER }, platform: kv, ...REQ } as never);
+		expect(data).toEqual({ config: null, statsToken: TOKEN_META, siteOrigin: ORIGIN });
 	});
 
 	// Hidden UI is not authorization, but the route should still not 403 an admin
@@ -357,6 +366,47 @@ describe('Admin analytics page — Dashboard access', () => {
 		expect(card.getByText(/\/api\/stats\/summary/)).toBeInTheDocument();
 		expect(card.getByRole('button', { name: 'Issue token' })).toBeInTheDocument();
 		expect(card.queryByRole('button', { name: 'Revoke' })).not.toBeInTheDocument();
+	});
+
+	it('one-click: issues a read-only token via the existing route, then goes to the dashboard fragment', async () => {
+		const secret = 'nks_' + 'c'.repeat(48);
+		mockFetch.mockResolvedValueOnce({
+			ok: true,
+			json: async () => ({ success: true, secret, meta: { prefix: 'nks_cccccc', createdAt: 'x' } })
+		});
+		const assign = vi.fn();
+		vi.stubGlobal('location', { ...window.location, assign });
+
+		render(AnalyticsPage, { props: { data: pageData(null) } });
+		expect(scoped().getByText(/Read-only traffic and usage numbers/)).toBeInTheDocument();
+		await fireEvent.click(scoped().getByRole('button', { name: 'Add to StarSpace Dashboard' }));
+
+		// Same owner-only route, same (only) scope: a plain POST, nothing broader asked for.
+		expect(mockFetch).toHaveBeenCalledTimes(1);
+		expect(mockFetch).toHaveBeenCalledWith('/api/admin/settings/stats-token', { method: 'POST' });
+		await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+		const url = new URL(assign.mock.calls[0][0] as string);
+		expect(url.origin).toBe('https://dashboard.starspace.group');
+		expect(url.search).toBe('');
+		const params = new URLSearchParams(url.hash.slice(1));
+		expect(params.get('token')).toBe(secret);
+		expect(params.get('site')).toBe('https://site.example');
+		expect(params.get('name')).toBe(site.name);
+		vi.unstubAllGlobals();
+	});
+
+	it('one-click: a failed issue stays on the page and shows the error', async () => {
+		mockFetch.mockResolvedValueOnce({
+			ok: false,
+			json: async () => ({ message: 'Owner access required' })
+		});
+		const assign = vi.fn();
+		vi.stubGlobal('location', { ...window.location, assign });
+		render(AnalyticsPage, { props: { data: pageData(null) } });
+		await fireEvent.click(scoped().getByRole('button', { name: 'Add to StarSpace Dashboard' }));
+		expect(await scoped().findByText('Owner access required')).toBeInTheDocument();
+		expect(assign).not.toHaveBeenCalled();
+		vi.unstubAllGlobals();
 	});
 
 	it('shows an issued token by prefix and date, with rotate and revoke', () => {

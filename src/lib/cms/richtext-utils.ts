@@ -39,3 +39,20 @@ export async function uploadImage(
 		return { ok: false, error: 'Upload failed' };
 	}
 }
+
+/** The word an editor types to say an image is only decoration and needs no description. */
+export const DECORATIVE_ALT = 'decorative';
+
+/**
+ * Alt text for a picture put into rich text (WCAG 1.1.1). An empty answer is refused with a
+ * message; the word "decorative" means an empty `alt`, which tells a screen reader to skip the
+ * image. Anything else is the description, trimmed.
+ */
+export function altTextProblem(input: string): string {
+	return input.trim() ? '' : 'Describe the image, or type "decorative" if it adds nothing.';
+}
+
+export function altTextValue(input: string): string {
+	const text = input.trim();
+	return text.toLowerCase() === DECORATIVE_ALT ? '' : text;
+}

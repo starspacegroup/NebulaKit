@@ -1,9 +1,9 @@
 import { error, fail } from '@sveltejs/kit';
 import { requirePermission } from '$lib/server/auth-guards';
+import { deleteRedirectWithHistory } from '$lib/server/redirect-history';
 import {
 	allowedRedirectHosts,
 	createRedirect,
-	deleteRedirect,
 	listRedirects,
 	updateRedirect,
 	validateRedirect,
@@ -79,12 +79,12 @@ export const actions: Actions = {
 	},
 
 	delete: async ({ locals, platform, request }) => {
-		requirePermission(locals, 'pages');
+		const user = requirePermission(locals, 'pages');
 		const db = platform?.env?.DB;
 		if (!db) throw error(503, 'The site database is not available');
 		const id = Number((await request.formData()).get('id'));
 		if (!Number.isInteger(id)) return fail(400, { action: 'delete', problem: 'Missing redirect.' });
-		await deleteRedirect(db, id);
+		await deleteRedirectWithHistory(db, id, user.id);
 		return { action: 'delete', message: 'Redirect removed.' };
 	}
 };

@@ -58,6 +58,8 @@ export interface OrderItem {
 	id: string;
 	productId: string | null;
 	name: string;
+	/** The choices made for this line (size, colour). Empty for most orders. */
+	options?: Record<string, string>;
 	unitPriceCents: number;
 	quantity: number;
 	lineTotalCents: number;
@@ -92,6 +94,8 @@ export interface Order {
 	/** Null when regional pricing was off for this order. */
 	regional: OrderRegionalPricing | null;
 	items: OrderItem[];
+	/** Set when this order is a gift bought from a wishlist (migration 0038). */
+	wishlistId?: string | null;
 	createdAt: string;
 	updatedAt: string;
 }

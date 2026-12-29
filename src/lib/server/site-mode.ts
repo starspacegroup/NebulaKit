@@ -21,7 +21,10 @@ export type SiteMode = 'off' | 'coming-soon';
  *
  * - sign-in and setup, so an owner cannot lock themselves out;
  * - webhooks and cron, which are machine callers that must never see a page;
- * - health, robots, favicons and the build assets the sign-in page needs.
+ * - health, robots, favicons and the build assets the sign-in page needs;
+ * - the legal pages: OAuth providers review an app by fetching
+ *   its privacy and terms URLs anonymously, and a holding page there fails it.
+ *   The sitemap stays gated: it would list every page the gate is hiding.
  */
 export const GATE_ALLOWLIST: readonly string[] = [
 	'/setup',
@@ -31,12 +34,16 @@ export const GATE_ALLOWLIST: readonly string[] = [
 	'/api/v1/webhooks',
 	'/api/cron',
 	'/api/health',
+	'/api/early-access',
 	'/_app',
 	'/robots.txt',
 	'/favicon.svg',
 	'/favicon-light.svg',
 	'/favicon-dark.svg',
-	'/site.webmanifest'
+	'/site.webmanifest',
+	'/privacy',
+	'/terms',
+	'/accessibility'
 ];
 
 export function isReachableWhileGated(pathname: string): boolean {
@@ -114,6 +121,9 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:syste
 main{padding:2rem;max-width:36rem}
 h1{font-size:2.5rem;margin:0 0 .75rem}
 p{font-size:1.125rem;line-height:1.5;margin:.5rem 0;color:#c4c9d4}
+form{margin-top:1.5rem;display:grid;gap:.5rem}
+input[type=email]{padding:.75rem;font:inherit;border-radius:.5rem;border:1px solid #4a5163;background:#151922;color:#f2f4f8}
+button{padding:.75rem;font:inherit;border-radius:.5rem;border:0;background:#f2f4f8;color:#0b0d12;cursor:pointer}
 </style>
 </head>
 <body>
@@ -121,7 +131,20 @@ p{font-size:1.125rem;line-height:1.5;margin:.5rem 0;color:#c4c9d4}
 <h1>${name}</h1>
 <p>${tagline}</p>
 <p>Coming soon.</p>
+<form id="ea" novalidate>
+<label for="ea-email">Get an email when we open</label>
+<input id="ea-email" type="email" name="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+<input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button type="submit">Notify me</button>
+<p id="ea-msg" role="status"></p>
+</form>
 </main>
+<script>
+document.getElementById('ea').addEventListener('submit',async function(e){e.preventDefault();var f=e.target,m=document.getElementById('ea-msg');m.textContent='';
+try{var r=await fetch('/api/early-access',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:f.email.value,company:f.company.value})});
+if(r.ok){var d=await r.json();m.textContent=d.already?'You are already on the list.':'Thank you. We will write when we open.';f.email.value=''}
+else{var x=await r.json().catch(function(){return{}});m.textContent=x.message||'Could not save that. Try again.'}}catch(_){m.textContent='Could not reach the site. Try again.'}});
+</script>
 </body>
 </html>`;
 }

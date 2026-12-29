@@ -97,7 +97,7 @@
 	.item__body {
 		display: grid;
 		flex: 1;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		min-width: 0;
 	}
 

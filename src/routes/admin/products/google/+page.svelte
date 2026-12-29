@@ -248,7 +248,7 @@
 	.google-page {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p,
@@ -256,13 +256,13 @@
 		color: var(--color-text-secondary);
 	}
 	.card {
-		padding: 1rem;
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	h2,
 	h3 {
@@ -279,7 +279,7 @@
 	.counts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem;
+		gap: var(--spacing-lg);
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -287,20 +287,20 @@
 	.problems {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.problems li {
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 	}
 	.tag {
 		display: inline-block;
-		margin-right: 0.5rem;
-		padding: 0.05rem 0.5rem;
+		margin-right: var(--spacing-sm);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid currentColor;
 		border-radius: 999px;
 		font-size: 0.75rem;
@@ -315,7 +315,7 @@
 	.fields {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	@media (min-width: 40rem) {
 		.fields {
@@ -333,22 +333,22 @@
 	.stack {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.check {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	fieldset.methods {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem;
+		gap: var(--spacing-lg);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 	}
@@ -356,7 +356,7 @@
 	select,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -369,12 +369,12 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	button {
 		align-self: flex-start;
 		min-height: 2.75rem;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-md);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -392,7 +392,7 @@
 	}
 	.error {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--spacing-mdl);
 		color: var(--color-error);
 	}
 </style>

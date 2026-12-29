@@ -381,7 +381,7 @@
 
 	.promo__row :global(.btn) {
 		min-height: 2.75rem;
-		margin-top: 1.6rem;
+		margin-top: var(--spacing-lg);
 	}
 
 	.promo__applied {

@@ -25,6 +25,17 @@ Do this before feature work, bug fixes, or content entry. The repository still c
 - [ ] Confirm `site.slug` is your own slug, so this site's credential field names are unique — see below.
 - [ ] Update [INITIAL_CUSTOMIZATION_STATUS.md](../INITIAL_CUSTOMIZATION_STATUS.md) to `status: complete`.
 
+## Check The Build For Leftovers
+
+After `bun run customize` and `bun run build:ci`, run `bun run check:branding`
+(`scripts/check-branding.mjs`). It scans `build/` and `.svelte-kit/cloudflare/` for
+the template names (`nebulakit`, `starspacegroup`, `cosmic-grade`), fails when the
+prerender produced no HTML pages, and fails when the home page `og:image` is missing
+or relative. It does nothing while `site.slug` in `src/lib/site.config.ts` is still
+`nebulakit`, because the template legitimately says NebulaKit. `CHECK_BRANDING=1`
+forces it on and `CHECK_BRANDING=0` forces it off. `tests/unit/check-branding.test.ts`
+pins the behavior.
+
 ## High-Value Files To Review
 
 ### Branding

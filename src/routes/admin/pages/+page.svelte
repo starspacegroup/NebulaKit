@@ -44,7 +44,7 @@
 	.pages {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p,
@@ -55,28 +55,28 @@
 	.create {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		align-items: flex-end;
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	.slug {
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input {
-		padding: 0.4rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
 		color: var(--color-text);
 	}
 	button {
-		padding: 0.5rem 1rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: none;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -91,12 +91,12 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	li {
 		display: flex;
-		gap: 1rem;
-		padding: 0.75rem;
+		gap: var(--spacing-md);
+		padding: var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

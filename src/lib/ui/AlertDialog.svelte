@@ -16,11 +16,18 @@
 	export let confirmLabel = 'Confirm';
 	export let cancelLabel = 'Cancel';
 	export let tone: 'default' | 'danger' = 'default';
+	/** Hide Cancel for a notice that only needs acknowledging; Escape still closes it. */
+	export let showCancel = true;
+	/** Keep Confirm disabled, e.g. until a name has been typed to confirm a deletion. */
+	export let confirmDisabled = false;
+	/** Leave initial focus to the slot content (an input) instead of Cancel. */
+	export let focusSlot = false;
 
 	const dispatch = createEventDispatcher<{ confirm: void; cancel: void }>();
 	const id = uid('alert-dialog');
 	let dialog: HTMLDialogElement;
-	let cancelButton: HTMLButtonElement;
+	let cancelButton: HTMLButtonElement | undefined;
+	let confirmButton: HTMLButtonElement;
 	let answered = false;
 
 	$: if (dialog) sync(open);
@@ -31,7 +38,7 @@
 			if (typeof dialog.showModal === 'function') dialog.showModal();
 			else dialog.setAttribute('open', '');
 			await tick();
-			cancelButton?.focus();
+			if (!focusSlot) (cancelButton ?? confirmButton)?.focus();
 		} else if (!want && dialog.open) {
 			if (typeof dialog.close === 'function') dialog.close();
 			else dialog.removeAttribute('open');
@@ -71,14 +78,18 @@
 			</p>{/if}
 		{#if $$slots.default}<div class="alert-dialog__body"><slot /></div>{/if}
 		<footer class="alert-dialog__actions">
+			{#if showCancel}
+				<button
+					bind:this={cancelButton}
+					type="button"
+					class="alert-dialog__button alert-dialog__button--cancel"
+					on:click={() => answer('cancel')}>{cancelLabel}</button
+				>
+			{/if}
 			<button
-				bind:this={cancelButton}
+				bind:this={confirmButton}
 				type="button"
-				class="alert-dialog__button alert-dialog__button--cancel"
-				on:click={() => answer('cancel')}>{cancelLabel}</button
-			>
-			<button
-				type="button"
+				disabled={confirmDisabled}
 				class="alert-dialog__button alert-dialog__button--{tone}"
 				on:click={() => answer('confirm')}>{confirmLabel}</button
 			>
@@ -126,7 +137,7 @@
 	}
 
 	.alert-dialog__button {
-		padding: 0.625rem 1.125rem;
+		padding: var(--spacing-smd) var(--spacing-mdl);
 		border: 1px solid transparent;
 		border-radius: var(--radius-md);
 		font: inherit;
@@ -148,6 +159,11 @@
 
 	.alert-dialog__button--cancel:hover {
 		background: var(--color-surface-hover);
+	}
+
+	.alert-dialog__button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 
 	.alert-dialog__button--default {

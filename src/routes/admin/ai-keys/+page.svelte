@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import { fieldName } from '$lib/utils/form-fields';
@@ -371,7 +372,7 @@
 			>
 				<path d="M12 3v18m0-18l-3 3m3-3l3 3M3 12h18M3 12l3-3m-3 3l3 3m12-3l-3-3m3 3l-3 3" />
 			</svg>
-			<h3>No AI provider keys configured</h3>
+			<h2>No AI provider keys configured</h2>
 			<p>Add your first AI provider key to enable AI features.</p>
 		</div>
 	{:else}
@@ -382,7 +383,7 @@
 				<div class="key-card">
 					<div class="key-header">
 						<div class="key-info">
-							<h3>{key.name}</h3>
+							<h2>{key.name}</h2>
 							<div class="key-badges">
 								<span class="key-provider">{key.provider}</span>
 								{#if keyModels.length > 0}
@@ -493,12 +494,8 @@
 </div>
 
 {#if showForm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeForm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal modal-lg" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeForm }}>
+		<div class="modal modal-lg">
 			<div class="modal-header">
 				<h2>{editingKey ? 'Edit AI Key' : 'Add New AI Key'}</h2>
 				<button class="btn-close" on:click={closeForm} aria-label="Close">
@@ -632,22 +629,18 @@
 							{/if}
 							<div class="model-grid">
 								{#each currentProviderModels as model}
-									<button
-										type="button"
-										class="model-card"
-										class:selected={formData.models.includes(model.id)}
-										on:click={() => toggleModel(model.id)}
-									>
+									<label class="model-card" class:selected={formData.models.includes(model.id)}>
 										<div class="model-card-header">
 											<span class="model-name">{model.id}</span>
-											<label class="toggle-switch-sm">
+											<span class="toggle-switch-sm">
 												<input
 													type="checkbox"
+													aria-label="Use {model.id}"
 													checked={formData.models.includes(model.id)}
-													on:click|stopPropagation={() => toggleModel(model.id)}
+													on:change={() => toggleModel(model.id)}
 												/>
 												<span class="slider-sm"></span>
-											</label>
+											</span>
 										</div>
 										{#if model.pricing}
 											<div class="model-pricing">
@@ -664,7 +657,7 @@
 												{/if}
 											</div>
 										{/if}
-									</button>
+									</label>
 								{/each}
 							</div>
 						{/if}
@@ -691,7 +684,11 @@
 							<div class="section-header-actions">
 								<span class="selection-count">{formData.voiceModels.length} selected</span>
 								<label class="toggle-switch">
-									<input type="checkbox" bind:checked={formData.voiceEnabled} />
+									<input
+										type="checkbox"
+										aria-label="Enable voice"
+										bind:checked={formData.voiceEnabled}
+									/>
 									<span class="slider"></span>
 								</label>
 							</div>
@@ -708,22 +705,21 @@
 							{:else}
 								<div class="model-grid">
 									{#each filteredVoiceModels as model}
-										<button
-											type="button"
+										<label
 											class="model-card voice-card"
 											class:selected={formData.voiceModels.includes(model.id)}
-											on:click={() => toggleVoiceModel(model.id)}
 										>
 											<div class="model-card-header">
 												<span class="model-name">{model.id}</span>
-												<label class="toggle-switch-sm">
+												<span class="toggle-switch-sm">
 													<input
 														type="checkbox"
+														aria-label="Use {model.id}"
 														checked={formData.voiceModels.includes(model.id)}
-														on:click|stopPropagation={() => toggleVoiceModel(model.id)}
+														on:change={() => toggleVoiceModel(model.id)}
 													/>
 													<span class="slider-sm"></span>
-												</label>
+												</span>
 											</div>
 											<div class="model-pricing">
 												{#if model.pricing}
@@ -749,7 +745,7 @@
 													</div>
 												{/if}
 											</div>
-										</button>
+										</label>
 									{/each}
 								</div>
 							{/if}
@@ -768,24 +764,20 @@
 						</div>
 						<div class="model-grid">
 							{#each currentProviderModels as model}
-								<button
-									type="button"
-									class="model-card"
-									class:selected={formData.models.includes(model.id)}
-									on:click={() => toggleModel(model.id)}
-								>
+								<label class="model-card" class:selected={formData.models.includes(model.id)}>
 									<div class="model-card-header">
 										<span class="model-name">{model.id}</span>
-										<label class="toggle-switch-sm">
+										<span class="toggle-switch-sm">
 											<input
 												type="checkbox"
+												aria-label="Use {model.id}"
 												checked={formData.models.includes(model.id)}
-												on:click|stopPropagation={() => toggleModel(model.id)}
+												on:change={() => toggleModel(model.id)}
 											/>
 											<span class="slider-sm"></span>
-										</label>
+										</span>
 									</div>
-								</button>
+								</label>
 							{/each}
 						</div>
 					</div>
@@ -818,12 +810,8 @@
 {/if}
 
 {#if showDeleteConfirm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeDeleteConfirm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal modal-sm" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeDeleteConfirm }}>
+		<div class="modal modal-sm">
 			<div class="modal-header">
 				<h2>Confirm Deletion</h2>
 			</div>
@@ -876,8 +864,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover {
@@ -895,12 +883,12 @@
 	}
 
 	.btn-danger {
-		background: #ef4444;
-		color: white;
+		background: var(--color-danger-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover {
-		background: #dc2626;
+		background: var(--color-danger-solid-hover);
 	}
 
 	.btn-icon {
@@ -923,7 +911,7 @@
 	}
 
 	.btn-icon.btn-danger:hover {
-		background: #fef2f2;
+		background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
 		color: var(--color-danger);
 	}
 
@@ -932,7 +920,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: var(--spacing-4xl);
+		padding: var(--spacing-2xl);
 		text-align: center;
 		color: var(--color-text-secondary);
 	}
@@ -942,7 +930,7 @@
 		opacity: 0.5;
 	}
 
-	.empty-state h3 {
+	.empty-state h2 {
 		font-size: 1.25rem;
 		font-weight: 600;
 		color: var(--color-text);
@@ -975,7 +963,7 @@
 		gap: var(--spacing-xs);
 	}
 
-	.key-info h3 {
+	.key-info h2 {
 		font-size: 1.125rem;
 		font-weight: 600;
 		color: var(--color-text);
@@ -992,8 +980,8 @@
 	.key-voice-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
-		padding: 2px 8px;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		text-transform: capitalize;
@@ -1200,8 +1188,8 @@
 		padding: var(--spacing-md);
 		background: linear-gradient(
 			135deg,
-			var(--color-primary-soft, rgba(99, 102, 241, 0.1)),
-			var(--color-secondary-soft, rgba(139, 92, 246, 0.1))
+			color-mix(in srgb, var(--color-primary) 10%, transparent),
+			color-mix(in srgb, var(--color-secondary) 10%, transparent)
 		);
 		border-radius: var(--radius-md);
 		border: 1px solid var(--color-border);
@@ -1253,7 +1241,7 @@
 	}
 
 	input:checked + .slider {
-		background-color: var(--color-primary);
+		background-color: var(--color-primary-solid);
 	}
 
 	input:checked + .slider:before {
@@ -1307,7 +1295,7 @@
 		font-size: 0.813rem;
 		color: var(--color-text-secondary);
 		background: var(--color-background);
-		padding: 2px 8px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 	}
 
@@ -1341,8 +1329,8 @@
 		border-color: var(--color-primary);
 		background: linear-gradient(
 			135deg,
-			var(--color-primary-soft, rgba(99, 102, 241, 0.1)),
-			var(--color-secondary-soft, rgba(139, 92, 246, 0.05))
+			color-mix(in srgb, var(--color-primary) 10%, transparent),
+			color-mix(in srgb, var(--color-secondary) 5%, transparent)
 		);
 	}
 
@@ -1366,7 +1354,7 @@
 	.model-pricing {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 	}
 
 	.price-row {
@@ -1385,23 +1373,23 @@
 	.price-tag {
 		display: inline-flex;
 		align-items: center;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		font-size: 0.688rem;
 		color: var(--color-text-secondary);
 		background: var(--color-surface);
-		padding: 1px 4px;
+		padding: 1px var(--spacing-xs);
 		border-radius: var(--radius-sm);
 		font-family: monospace;
 	}
 
 	.price-tag.cached {
-		background: rgba(16, 185, 129, 0.1);
+		background: color-mix(in srgb, var(--color-success) 10%, transparent);
 		color: var(--color-success);
 	}
 
 	.price-tag.audio {
-		background: rgba(139, 92, 246, 0.1);
-		color: var(--color-secondary, #8b5cf6);
+		background: color-mix(in srgb, var(--color-secondary) 10%, transparent);
+		color: var(--color-secondary);
 	}
 
 	.price-label {
@@ -1448,7 +1436,7 @@
 	}
 
 	.toggle-switch-sm input:checked + .slider-sm {
-		background-color: var(--color-primary);
+		background-color: var(--color-primary-solid);
 	}
 
 	.toggle-switch-sm input:checked + .slider-sm:before {
@@ -1506,7 +1494,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 2px 0;
+		padding: var(--spacing-2xs) 0;
 		font-size: 0.813rem;
 	}
 
@@ -1523,19 +1511,19 @@
 	.submit-error {
 		margin-top: var(--spacing-md);
 		padding: var(--spacing-sm);
-		background: rgba(239, 68, 68, 0.1);
+		background: color-mix(in srgb, var(--color-danger) 10%, transparent);
 		border-radius: var(--radius-md);
 	}
 
 	.key-model-count {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
-		padding: 2px 8px;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		opacity: 0.8;
 	}
 

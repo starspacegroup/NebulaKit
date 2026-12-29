@@ -3,6 +3,7 @@
 -->
 <script lang="ts">
 	import CmsItemEditor from '$lib/components/CmsItemEditor.svelte';
+	import CmsRevisions from '$lib/components/CmsRevisions.svelte';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import type { PageData } from './$types';
 
@@ -12,3 +13,5 @@
 <SharingMeta title="Edit {data.item.title} - {data.contentType.name} - CMS Admin" noindex={true} />
 
 <CmsItemEditor contentType={data.contentType} item={data.item} tags={data.tags} />
+
+<CmsRevisions typeSlug={data.contentType.slug} itemId={data.item.id} timeZone={data.timeZone} />

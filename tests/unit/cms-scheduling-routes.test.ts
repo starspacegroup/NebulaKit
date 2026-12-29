@@ -192,7 +192,7 @@ describe('scheduled publishing in routes', () => {
 				itemRow({ published_at: FUTURE })
 			);
 			expect(res.status).toBe(201);
-			const insert = db.bind.mock.calls.find((c: unknown[]) => c.length === 12);
+			const insert = db.bind.mock.calls.find((c: unknown[]) => c.length === 13);
 			expect(insert![11]).toBe(FUTURE);
 			expect(waitUntil).not.toHaveBeenCalled();
 		});
@@ -211,8 +211,8 @@ describe('scheduled publishing in routes', () => {
 		async function put(existing: Record<string, unknown>, updated: Record<string, unknown>) {
 			const { PUT } = await import('../../src/routes/api/cms/[type]/[id]/+server.js');
 			const db = createMockDB();
-			// type, existing (route), existing (service), type row (service), update
-			db._first.push(typeRow, existing, existing, { fields: '[]', settings: '{}' }, updated);
+			// type, existing (route), revisions setting (off), existing (service), type row (service), update
+			db._first.push(typeRow, existing, null, existing, { fields: '[]', settings: '{}' }, updated);
 			await PUT({
 				params: { type: 'blog', id: 'item-1' },
 				locals: { user: admin },

@@ -23,6 +23,11 @@ export const MODULES = [
 		out: 'packages/commerce/src/generated/payment-core.js'
 	},
 	{
+		source: 'dafny/GiftCore.dfy',
+		module: 'GiftCore',
+		out: 'packages/commerce/src/generated/gift-core.js'
+	},
+	{
 		source: 'dafny/LoginThrottle.dfy',
 		module: 'LoginThrottleCore',
 		out: 'src/lib/server/generated/login-throttle-core.js'

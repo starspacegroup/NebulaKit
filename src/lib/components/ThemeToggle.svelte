@@ -113,13 +113,13 @@
 	}
 
 	.theme-option.active {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
 	.theme-option.active:hover {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 		opacity: 0.9;
 	}
 

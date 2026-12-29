@@ -39,6 +39,7 @@ export interface ContactFormSubmission {
 	email: string;
 	message: string;
 	isResolved: boolean;
+	isSpam?: boolean;
 	/** ISO timestamp string as stored by SQLite (`CURRENT_TIMESTAMP`). */
 	createdAt: string;
 }

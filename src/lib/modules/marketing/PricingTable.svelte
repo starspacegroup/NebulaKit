@@ -170,7 +170,7 @@
 	.switch {
 		display: inline-flex;
 		margin: 0;
-		padding: 0.25rem;
+		padding: var(--spacing-xs);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-xl);
 		background: var(--color-surface);

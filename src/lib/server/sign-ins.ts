@@ -30,7 +30,7 @@ export const SIGN_IN_TRACKING_KEY = 'sign_in_tracking';
 export const SIGN_IN_RETENTION_DAYS = 90;
 export const SESSION_TOUCH_SECONDS = 5 * 60;
 
-export type SignInMethod = 'password' | 'signup' | 'github' | 'discord';
+export type SignInMethod = 'password' | 'signup' | 'github' | 'discord' | 'google';
 
 export interface SignInTrackingSetting {
 	enabled: boolean;

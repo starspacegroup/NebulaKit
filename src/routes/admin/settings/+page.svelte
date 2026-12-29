@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { modal } from '$lib/utils/a11y';
 	import { formatDate as formatZonedDate } from '$lib/utils/timezone';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import SetupSummary from '$lib/components/admin/SetupSummary.svelte';
 	import { TIME_ZONE_SOURCE_LABELS } from '$lib/utils/timezone';
+	import AccessGateSetting from '$lib/components/admin/AccessGateSetting.svelte';
 	import TimeZoneSetting from '$lib/components/admin/TimeZoneSetting.svelte';
 	import { fieldName } from '$lib/utils/form-fields';
 	import type { PageData } from './$types';
@@ -191,6 +193,13 @@
 		canEdit={!!(data.user?.isOwner || data.user?.isSuperAdmin)}
 	/>
 
+	<AccessGateSetting
+		allowSignups={data.access.allowSignups}
+		loginAllowlist={data.access.loginAllowlist.join('\n')}
+		pinned={data.access.pinnedByEnvironment}
+		canEdit={!!(data.user?.isOwner || data.user?.isSuperAdmin)}
+	/>
+
 	<header class="section-header">
 		<h2>Authentication Keys</h2>
 		<p class="page-description">Manage OAuth providers and API keys for authentication services.</p>
@@ -335,12 +344,8 @@
 </div>
 
 {#if showForm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeForm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeForm }}>
+		<div class="modal">
 			<div class="modal-header">
 				<h2>{editingKey ? 'Edit Key' : 'Add New Key'}</h2>
 				<button class="btn-close" on:click={closeForm} aria-label="Close">
@@ -424,12 +429,8 @@
 {/if}
 
 {#if showDeleteConfirm}
-	<!-- svelte-ignore a11y-click-events-have-key-events -->
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div class="modal-overlay" on:click={closeDeleteConfirm}>
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
-		<div class="modal modal-sm" on:click|stopPropagation>
+	<div class="modal-overlay" use:modal={{ onClose: closeDeleteConfirm }}>
+		<div class="modal modal-sm">
 			<div class="modal-header">
 				<h2>Confirm Deletion</h2>
 			</div>
@@ -495,8 +496,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover {
@@ -514,12 +515,12 @@
 	}
 
 	.btn-danger {
-		background: #ef4444;
-		color: white;
+		background: var(--color-danger-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-danger:hover {
-		background: #dc2626;
+		background: var(--color-danger-solid-hover);
 	}
 
 	.btn-icon {
@@ -542,8 +543,8 @@
 	}
 
 	.btn-icon.btn-danger:hover:not(:disabled) {
-		background: #fef2f2;
-		color: #ef4444;
+		background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
+		color: var(--color-danger-solid);
 	}
 
 	.btn-icon:disabled {
@@ -575,7 +576,7 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		padding: var(--spacing-4xl);
+		padding: var(--spacing-2xl);
 		text-align: center;
 		color: var(--color-text-secondary);
 	}
@@ -633,19 +634,19 @@
 
 	.setup-badge {
 		display: inline-block;
-		padding: 2px 8px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.75rem;
 		font-weight: 600;
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
 	}
 
 	.key-provider {
 		display: inline-block;
-		padding: 2px 8px;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.875rem;
 		background: var(--color-background);
@@ -791,14 +792,14 @@
 	}
 
 	.form-group input.error {
-		border-color: #ef4444;
+		border-color: var(--color-danger-solid);
 	}
 
 	.error-message {
 		display: block;
 		margin-top: var(--spacing-xs);
 		font-size: 0.875rem;
-		color: #ef4444;
+		color: var(--color-danger-solid);
 	}
 
 	@media (max-width: 768px) {

@@ -97,7 +97,7 @@
 		justify-content: space-between;
 		width: 100%;
 		min-height: 2.75rem;
-		padding: 0.375rem var(--spacing-md);
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

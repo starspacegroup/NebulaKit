@@ -1,6 +1,8 @@
 <svelte:options accessors={true} />
 
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
+	import { modal } from '$lib/utils/a11y';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { site } from '$lib/site.config';
@@ -12,6 +14,7 @@
 		type ThemePreference
 	} from '$lib/stores/theme';
 	import { onDestroy, tick } from 'svelte';
+	import { pushLayer, closeTopLayer } from '$lib/ui/shortcuts';
 
 	interface CMSCommand {
 		id: string;
@@ -20,12 +23,24 @@
 		href: string;
 	}
 
+	/** A command a page or app adds: a `href` to go to, or an `action` to run. */
+	interface CustomCommand {
+		id: string;
+		label: string;
+		description?: string;
+		icon?: string;
+		href?: string;
+		action?: () => void;
+		badge?: string;
+	}
+
 	interface $$Props {
 		show?: boolean;
 		hasAIProviders?: boolean;
 		isAuthenticated?: boolean;
 		canAccessAdmin?: boolean;
 		cmsCommands?: CMSCommand[];
+		customCommands?: CustomCommand[];
 	}
 
 	export let show = false;
@@ -33,6 +48,8 @@
 	export let isAuthenticated = false;
 	export let canAccessAdmin = false;
 	export let cmsCommands: CMSCommand[] = [];
+	/** Extra commands from the host page or app, listed after the built-in ones. */
+	export let customCommands: CustomCommand[] = [];
 
 	let searchInput: HTMLInputElement;
 	let commandsContainer: HTMLDivElement;
@@ -50,7 +67,22 @@
 	systemTheme.subscribe((value) => (currentSystemTheme = value));
 	resolvedTheme.subscribe((value) => (currentResolvedTheme = value));
 
+	// While open, the palette is a layer Escape can close (see $lib/ui/shortcuts.ts).
+	let removeLayer: (() => void) | null = null;
+	$: if (browser) {
+		if (show && !removeLayer) {
+			removeLayer = pushLayer(() => {
+				endPreview();
+				closeCommandPalette();
+			});
+		} else if (!show && removeLayer) {
+			removeLayer();
+			removeLayer = null;
+		}
+	}
+
 	onDestroy(() => {
+		removeLayer?.();
 		if (browser) {
 			document.body.style.overflow = '';
 		}
@@ -137,6 +169,15 @@
 			action: () => goto(command.href),
 			icon: '📝'
 		})),
+		...customCommands.map((command) => ({
+			id: command.id,
+			label: command.label,
+			description: command.description ?? '',
+			action: () =>
+				command.action ? command.action() : command.href ? goto(command.href) : undefined,
+			icon: command.icon ?? '⚡',
+			badge: command.badge
+		})),
 		...(isAuthenticated
 			? [
 					{
@@ -161,7 +202,11 @@
 						id: 'logout',
 						label: 'Log Out',
 						description: 'Sign out of your account',
-						action: () => goto('/api/auth/logout'),
+						action: () =>
+							goto(
+								'/api/auth/logout?next=' +
+									encodeURIComponent(window.location.pathname + window.location.search)
+							),
 						icon: '↩️'
 					}
 				]
@@ -288,7 +333,7 @@
 				filteredCommands[selectedIndex].onPreview?.();
 			}
 			scrollSelectedIntoView();
-		} else if (e.key === 'Enter') {
+		} else if (e.key === 'Enter' && !isImeComposing(e)) {
 			e.preventDefault();
 			if (filteredCommands.length > 0) {
 				executeCommand(filteredCommands[selectedIndex]);
@@ -296,8 +341,12 @@
 				sendToAIChat();
 			}
 		} else if (e.key === 'Escape') {
+			// A native modal dialog on top owns this Escape.
+			if (document.querySelector('dialog[open]') !== null) return;
 			e.preventDefault();
-			closeCommandPalette();
+			endPreview();
+			// One layer per press: the newest open layer (this palette, normally).
+			if (!closeTopLayer()) closeCommandPalette();
 		}
 	}
 
@@ -312,13 +361,6 @@
 		const trimmedQuery = query.trim();
 		if (trimmedQuery) {
 			goto(`/chat?q=${encodeURIComponent(trimmedQuery)}`);
-			show = false;
-		}
-	}
-
-	function handleBackdropClick(e: MouseEvent) {
-		if (e.target === e.currentTarget) {
-			endPreview();
 			show = false;
 		}
 	}
@@ -341,15 +383,9 @@
 {#if show}
 	<div
 		class="backdrop"
-		on:click={handleBackdropClick}
+		use:modal={{ onClose: closeCommandPalette }}
 		on:wheel|nonpassive={handleBackdropWheel}
 		role="presentation"
-		on:keydown={(e) => {
-			if (e.key === 'Escape') {
-				e.preventDefault();
-				closeCommandPalette();
-			}
-		}}
 	>
 		<div class="palette" role="dialog" aria-label="Command palette">
 			<div class="search-box">
@@ -529,7 +565,7 @@
 
 		.command-badge {
 			font-size: 0.563rem;
-			padding: 0.0625rem 0.25rem;
+			padding: var(--spacing-2xs) var(--spacing-xs);
 		}
 
 		.command-description {
@@ -544,12 +580,12 @@
 
 		.hint {
 			font-size: 0.563rem;
-			gap: 0.188rem;
+			gap: var(--spacing-xs);
 		}
 
 		kbd {
 			font-size: 0.563rem;
-			padding: 0.0625rem 0.188rem;
+			padding: var(--spacing-2xs) var(--spacing-xs);
 		}
 	}
 
@@ -648,7 +684,7 @@
 	.command-label {
 		font-weight: 500;
 		color: var(--color-text);
-		margin-bottom: 0.125rem;
+		margin-bottom: var(--spacing-2xs);
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-sm);
@@ -659,7 +695,7 @@
 		font-weight: 600;
 		color: var(--color-primary);
 		background: var(--color-surface-hover);
-		padding: 0.125rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-md);
 		border: 1px solid var(--color-primary);
 	}
@@ -697,7 +733,7 @@
 		background: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		padding: 0.125rem 0.375rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
 	}

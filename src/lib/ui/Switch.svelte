@@ -2,19 +2,57 @@
 	Switch — an on/off setting that takes effect immediately. A real checkbox
 	with role="switch", so it is a form control, keyboard-operable with Space,
 	and announced as on or off.
+
+	Unsaved changes. The switch always flips at once, so the screen shows what
+	the person chose. When that choice has not been saved yet, say so:
+
+	  <Switch label="Show" bind:checked={show} saved={savedShow} />
+
+	`saved` is the value that is stored. While `checked` differs from it the
+	switch is marked: a dashed ring around the track and a dot on its corner
+	(a shape cue, so colour is not the only one), `title` text, and "Changed,
+	not saved yet" for a screen reader. Set `saved` again after the save and the
+	mark goes. Where you do not track the stored value, pass `unsaved` instead.
 -->
+<script lang="ts" context="module">
+	let counter = 0;
+</script>
+
 <script lang="ts">
 	export let label: string;
 	export let checked = false;
 	export let disabled = false;
 	export let name: string | undefined = undefined;
+	/** The stored value. A difference from `checked` marks the switch as unsaved. */
+	export let saved: boolean | undefined = undefined;
+	/** Mark the switch as unsaved when the stored value is not tracked here. */
+	export let unsaved = false;
+	/** What the mark says. Shown as the tooltip and read out. */
+	export let unsavedText = 'Changed, not saved yet';
+
+	const hintId = `switch-hint-${++counter}`;
+	$: pending = unsaved || (saved !== undefined && saved !== checked);
 </script>
 
-<label class="switch" class:switch--disabled={disabled}>
-	<input type="checkbox" role="switch" bind:checked {disabled} {name} on:change />
+<label
+	class="switch"
+	class:switch--disabled={disabled}
+	class:switch--unsaved={pending}
+	title={pending ? unsavedText : undefined}
+>
+	<input
+		type="checkbox"
+		role="switch"
+		bind:checked
+		{disabled}
+		{name}
+		aria-describedby={pending ? hintId : undefined}
+		on:change
+	/>
 	<span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
 	<span>{label}</span>
 </label>
+{#if pending}<span class="switch__hint" id={hintId}>{unsavedText}</span>{/if}
 
 <style>
 	.switch {
@@ -36,11 +74,12 @@
 	}
 
 	.switch__track {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		width: 2.5rem;
 		height: 1.5rem;
-		padding: 0.1875rem;
+		padding: var(--spacing-xs);
 		box-sizing: border-box;
 		border-radius: 999px;
 		background: var(--color-border);
@@ -68,6 +107,37 @@
 	.switch input:focus-visible + .switch__track {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
+	}
+
+	/* Read out with the switch, never drawn. It sits outside the label so the name stays "Dark mode". */
+	.switch__hint {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* Unsaved: a dashed ring and a dot, in the amber that reads as text on this ground. */
+	.switch--unsaved .switch__track {
+		outline: 2px dashed var(--color-warning-text);
+		outline-offset: 2px;
+	}
+
+	.switch--unsaved .switch__track::after {
+		content: '';
+		position: absolute;
+		top: calc(var(--spacing-xs) * -1);
+		right: calc(var(--spacing-xs) * -1);
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--color-warning-text);
+	}
+
+	.switch--unsaved input:focus-visible + .switch__track {
+		outline-style: solid;
 	}
 
 	.switch--disabled {

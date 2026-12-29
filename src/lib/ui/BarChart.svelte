@@ -237,10 +237,10 @@
 		position: absolute;
 		z-index: 5;
 		display: grid;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		min-width: 7rem;
 		max-width: 14rem;
-		padding: 0.375rem 0.625rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -255,7 +255,7 @@
 	.chart__legend li {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 		white-space: nowrap;
 	}
 

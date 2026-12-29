@@ -149,6 +149,22 @@ describe('agentDiscoveryHandler', () => {
 		expect(toMarkdownResponse).not.toHaveBeenCalled();
 	});
 
+	it('keeps the Link hints SvelteKit already set (modulepreload)', async () => {
+		vi.mocked(isConvertibleHtml).mockReturnValue(true);
+		vi.mocked(prefersMarkdown).mockReturnValue(false);
+		const response = new Response('<main>Page</main>', {
+			headers: { 'content-type': 'text/html', Link: '</_app/a.js>; rel="modulepreload"' }
+		});
+
+		const result = await agentDiscoveryHandler({
+			event: event(),
+			resolve: vi.fn(async () => response)
+		});
+
+		expect(result.headers.get('Link')).toContain('</_app/a.js>; rel="modulepreload"');
+		expect(result.headers.get('Link')).toContain('/robots.txt');
+	});
+
 	it('returns converted Markdown when requested', async () => {
 		vi.mocked(isConvertibleHtml).mockReturnValue(true);
 		vi.mocked(prefersMarkdown).mockReturnValue(true);

@@ -65,7 +65,7 @@ describe('scheduled publishing in the CMS service', () => {
 				authorId: 'user-1',
 				...input
 			} as any);
-			const insert = db.bind.mock.calls.find((c: unknown[]) => c.length === 12);
+			const insert = db.bind.mock.calls.find((c: unknown[]) => c.length === 13);
 			return insert![11] as string | null;
 		}
 

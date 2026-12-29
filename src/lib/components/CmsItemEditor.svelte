@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { dateHasArrived, fromLocalInputValue, toLocalInputValue } from '$lib/cms/schedule';
+	import { confirmDialog } from '$lib/ui';
 	import ImageField from '$lib/components/ImageField.svelte';
 	import RichTextEditor from '$lib/components/RichTextEditor.svelte';
 	import TaskListField from '$lib/components/TaskListField.svelte';
@@ -81,7 +82,7 @@
 			: [...formTagIds, tagId];
 	}
 
-	async function handleSave() {
+	async function handleSave(allowContentLoss = false) {
 		errors = {};
 		if (!formTitle.trim()) {
 			errors.title = 'Title is required';
@@ -111,6 +112,8 @@
 				body.tagIds = formTagIds;
 			}
 
+			if (allowContentLoss) body.allowContentLoss = true;
+
 			const url = isEdit
 				? `/api/cms/${contentType.slug}/${item.id}`
 				: `/api/cms/${contentType.slug}`;
@@ -122,6 +125,18 @@
 
 			if (!res.ok) {
 				const errData = await res.json().catch(() => ({}));
+				// 409 is the content-loss guard: nothing was written. Saving anyway is a choice.
+				if (res.status === 409 && isEdit && !allowContentLoss) {
+					isLoading = false;
+					const proceed = await confirmDialog({
+						title: 'This save would remove content',
+						description: errData.message,
+						confirmLabel: 'Save anyway',
+						tone: 'danger'
+					});
+					if (proceed) await handleSave(true);
+					return;
+				}
 				errors.general = errData.message || `Failed to ${isEdit ? 'save' : 'create'} item`;
 				return;
 			}
@@ -158,7 +173,7 @@
 		</div>
 		<div class="page-header-actions">
 			<a href={listUrl} class="btn btn-secondary">Cancel</a>
-			<button class="btn btn-primary" on:click={handleSave} disabled={isLoading}>
+			<button class="btn btn-primary" on:click={() => handleSave()} disabled={isLoading}>
 				{isLoading ? 'Saving…' : isEdit ? 'Save Changes' : 'Create'}
 			</button>
 		</div>
@@ -248,6 +263,7 @@
 								<RichTextEditor
 									bind:value={formFields[field.name]}
 									placeholder={field.placeholder || 'Write your content…'}
+									label={field.label}
 								/>
 							{:else if field.type === 'boolean'}
 								<label class="checkbox-label">
@@ -343,7 +359,7 @@
 				<div class="card">
 					<h2 class="card-title">Status</h2>
 					<div class="form-group">
-						<select id="form-status" bind:value={formStatus}>
+						<select id="form-status" aria-label="Status" bind:value={formStatus}>
 							<option value="draft">Draft</option>
 							<option value="published">Published</option>
 							<option value="archived">Archived</option>
@@ -431,7 +447,7 @@
 
 			<div class="save-actions">
 				<a href={listUrl} class="btn btn-secondary btn-full">Cancel</a>
-				<button class="btn btn-primary btn-full" on:click={handleSave} disabled={isLoading}>
+				<button class="btn btn-primary btn-full" on:click={() => handleSave()} disabled={isLoading}>
 					{isLoading ? 'Saving…' : isEdit ? 'Save Changes' : 'Create'}
 				</button>
 			</div>
@@ -528,9 +544,9 @@
 	}
 
 	.error-banner {
-		background: color-mix(in srgb, var(--color-danger, #dc3545) 10%, var(--color-surface));
-		border: 1px solid var(--color-danger, #dc3545);
-		color: var(--color-danger, #dc3545);
+		background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+		border: 1px solid var(--color-danger);
+		color: var(--color-danger);
 		padding: var(--spacing-sm) var(--spacing-md);
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
@@ -580,7 +596,7 @@
 	}
 
 	.form-group input.error {
-		border-color: var(--color-danger, #dc3545);
+		border-color: var(--color-danger);
 	}
 
 	.form-group input::placeholder,
@@ -591,7 +607,7 @@
 	.form-group input[type='color'] {
 		width: 48px;
 		height: 36px;
-		padding: 2px;
+		padding: var(--spacing-2xs);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-surface);
@@ -607,18 +623,18 @@
 		display: block;
 		font-size: 0.75rem;
 		color: var(--color-text-secondary);
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 	}
 
 	.required {
-		color: var(--color-danger, #dc3545);
+		color: var(--color-danger);
 	}
 
 	.error-message {
 		display: block;
 		font-size: 0.75rem;
-		color: var(--color-danger, #dc3545);
-		margin-top: 0.25rem;
+		color: var(--color-danger);
+		margin-top: var(--spacing-xs);
 	}
 
 	.checkbox-label {
@@ -649,7 +665,7 @@
 	}
 
 	.tag-toggle {
-		padding: 0.25rem var(--spacing-sm);
+		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -664,8 +680,8 @@
 	}
 
 	.tag-toggle.selected {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 		border-color: var(--color-primary);
 	}
 
@@ -711,8 +727,8 @@
 	}
 
 	.btn-primary {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.btn-primary:hover:not(:disabled) {

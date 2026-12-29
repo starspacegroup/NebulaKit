@@ -197,7 +197,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		padding: 0.625rem 1rem;
+		padding: var(--spacing-smd) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

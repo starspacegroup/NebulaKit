@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import { loadAccessConfig } from '$lib/server/access-gate';
 
 export const load: PageServerLoad = async ({ platform, fetch }) => {
 	// Fetch OAuth configuration from KV
@@ -27,7 +28,12 @@ export const load: PageServerLoad = async ({ platform, fetch }) => {
 		}
 	}
 
+	const access = await loadAccessConfig(platform);
+	const accessPinned =
+		platform?.env?.ALLOW_SIGNUPS !== undefined || platform?.env?.LOGIN_ALLOWLIST !== undefined;
+
 	return {
+		access: { ...access, pinnedByEnvironment: accessPinned },
 		keys: await loadAuthKeys(fetch),
 		setupInfo: {
 			hasOAuthConfig: !!authConfig,

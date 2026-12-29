@@ -198,13 +198,13 @@
 
 	.resizable__handle:hover,
 	.resizable--dragging > .resizable__handle {
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	/* The line is 1px and the frame clips, so focus rings the grip instead. */
 	.resizable__handle:focus-visible {
 		outline: none;
-		background: var(--color-primary);
+		background: var(--color-primary-solid);
 	}
 
 	.resizable__handle:focus-visible .resizable__grip {

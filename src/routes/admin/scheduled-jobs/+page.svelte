@@ -121,7 +121,7 @@
 							class="run"
 							on:click={() => runNow(job.id)}
 							disabled={runningId !== null}
-							aria-label={`Run ${job.id} now`}
+							aria-label={`Run now: ${job.id}`}
 						>
 							{runningId === job.id ? 'Running…' : 'Run now'}
 						</button>
@@ -235,7 +235,7 @@
 
 	.desc {
 		display: block;
-		margin-top: 0.15rem;
+		margin-top: var(--spacing-2xs);
 		font-size: 0.8125rem;
 		font-weight: 400;
 		color: var(--color-text-secondary);
@@ -249,7 +249,7 @@
 	/* The label is the value; colour only reinforces it. */
 	.status {
 		display: inline-block;
-		padding: 0.15rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.8125rem;
 		font-weight: 600;
@@ -275,7 +275,7 @@
 
 	.error {
 		display: block;
-		margin-top: 0.25rem;
+		margin-top: var(--spacing-xs);
 		font-size: 0.8125rem;
 		color: var(--color-error);
 		max-width: 40ch;
@@ -283,7 +283,7 @@
 	}
 
 	.run {
-		padding: 0.45rem 0.9rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

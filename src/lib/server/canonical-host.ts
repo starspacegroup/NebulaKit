@@ -73,6 +73,41 @@ export function canonicalRedirect(
 	return new Response(null, { status, headers: { location: target.href } });
 }
 
+/** Hosts that are never redirected to https: local development and bare addresses. */
+function isLocalHost(hostname: string): boolean {
+	const h = hostname.toLowerCase();
+	return h === 'localhost' || h.endsWith('.localhost') || /^[\d.]+$/.test(h) || h.includes(':');
+}
+
+/**
+ * A plain-HTTP request that reached the Worker (Cloudflare tells it in `cf-visitor`, or the proxy in
+ * `x-forwarded-proto`) goes to the same address on HTTPS. Without this, a zone that has "Always use
+ * HTTPS" off serves the site over HTTP. Local development has neither header and is skipped by
+ * name as well, so it is never redirected; webhook and cron paths are exempt like the www
+ * redirect (a machine caller that treats any 3xx as failure). 301 for reads, 308 otherwise.
+ */
+export function httpsRedirect(url: URL, method: string, headers: Headers): Response | null {
+	if (isLocalHost(url.hostname)) return null;
+	const path = url.pathname;
+	if (REDIRECT_EXEMPT_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))) return null;
+	let scheme = (headers.get('x-forwarded-proto') ?? '').split(',')[0].trim().toLowerCase();
+	const visitor = headers.get('cf-visitor');
+	if (visitor) {
+		try {
+			const found = (JSON.parse(visitor) as { scheme?: unknown } | null)?.scheme;
+			if (typeof found === 'string') scheme = found.toLowerCase();
+		} catch {
+			// A header that is not JSON says nothing; keep what the proxy said.
+		}
+	}
+	if (scheme !== 'http') return null;
+	const target = new URL(url);
+	target.protocol = 'https:';
+	target.port = '';
+	const status = method === 'GET' || method === 'HEAD' ? 301 : 308;
+	return new Response(null, { status, headers: { location: target.href } });
+}
+
 /** True when this host should be kept out of search indexes. */
 export function shouldNoindexHost(hostname: string, siteUrl: string = site.url): boolean {
 	const canonical = hostnameOf(siteUrl);

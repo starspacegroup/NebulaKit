@@ -186,7 +186,7 @@
 	.feed__body {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0.125rem;
+		gap: var(--spacing-2xs);
 		min-width: 0;
 	}
 
@@ -212,7 +212,7 @@
 
 	.feed__button {
 		min-height: 2.75rem;
-		padding: 0.5rem 1rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

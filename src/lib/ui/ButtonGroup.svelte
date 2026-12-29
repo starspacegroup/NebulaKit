@@ -18,6 +18,12 @@
 		max-width: 100%;
 	}
 
+	/* On a narrow screen a row that cannot fit drops buttons to the next line
+	   rather than pushing the page sideways. */
+	.button-group--horizontal {
+		flex-wrap: wrap;
+	}
+
 	.button-group--vertical {
 		flex-direction: column;
 	}
@@ -33,7 +39,7 @@
 	}
 
 	.button-group > :global(button:not(.btn)) {
-		padding: 0.5rem 0.875rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

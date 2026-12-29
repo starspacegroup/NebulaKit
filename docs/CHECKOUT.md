@@ -109,6 +109,28 @@ https://hooks.stripe.com`. `script-src` and `connect-src` are not set by the tem
 site that sets them must add `https://js.stripe.com` (script) and `https://api.stripe.com`
 (connect).
 
+## Stripe traps
+
+Each of these cost a downstream app a debugging session.
+
+- **Never pass `payment_method_types`.** With it set, a test-mode PaymentIntent offers Link and
+  the Payment Element's `confirm()` is blocked. The template sends `allowed_payment_method_types[0]=card`
+  (`packages/commerce/src/payments.ts`), which is the field this API version accepts. Do not add the
+  older field beside it.
+- **Verify webhooks with `constructEventAsync` on Workers.** The synchronous `constructEvent` of the
+  Stripe SDK needs Node's crypto and throws on Workers. The template does not use the SDK: it checks
+  the `Stripe-Signature` HMAC with WebCrypto in `verifyStripeSignature` (same file, 5-minute
+  tolerance). If an app adds the SDK, call `stripe.webhooks.constructEventAsync(body, sig, secret)`
+  with the raw body, and keep the signature check ahead of everything else in the route.
+- **A live secret beside a test publishable key is refused.** The card form would mount and a test
+  card would be accepted while no money moves (or the reverse: live pages taking test cards).
+  `stripeKeysMismatch` compares the `live`/`test` part of the two keys, and `resolveCheckout`
+  returns the manual provider with `keyMismatch: true` for such a pair, so no card form is drawn
+  and no PaymentIntent is created. `tests/unit/onpage-checkout.test.ts` pins it. Rotate both keys
+  together.
+- **Only the signed webhook marks an order paid.** The page that the shopper returns to shows
+  status; it never writes it.
+
 ## Testing with Stripe test mode
 
 Use test keys only (`sk_test_…`, `pk_test_…`). Never put live keys in `.dev.vars`.
@@ -148,4 +170,4 @@ stubs Stripe.js.
   `webhooks/stripe/+server.ts`, `src/routes/cart/`.
 - Browser: `src/lib/shop/stripe-js.ts` (lazy loader, appearance), `src/lib/components/CardField.svelte`.
 - Admin: `src/routes/admin/orders/` (read-only list and detail; PII masked by default).
-- Request limits: `src/lib/server/request-limit.ts` (migration 0036).
+- Request limits: `src/lib/server/request-limit.ts` (migration 0036). Also used by `POST /api/auth/signup` (`SIGNUP_LIMITS`, counted before the password hash).

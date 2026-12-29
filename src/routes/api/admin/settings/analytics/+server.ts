@@ -1,3 +1,4 @@
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import { error, json } from '@sveltejs/kit';
 import {
 	buildAnalyticsConfig,
@@ -59,6 +60,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 
 		const updated = { ...existing, enabled: enabledRequested, updatedAt: new Date().toISOString() };
 		await writeAnalyticsConfig(kv, updated);
+		await invalidateLayoutChrome();
 		return json({ success: true, config: updated });
 	}
 
@@ -66,6 +68,7 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 	if (!built.ok) throw error(400, built.reason);
 
 	await writeAnalyticsConfig(kv, built.config);
+	await invalidateLayoutChrome();
 	return json({ success: true, config: built.config });
 };
 
@@ -73,5 +76,6 @@ export const POST: RequestHandler = async ({ request, locals, platform }) => {
 export const DELETE: RequestHandler = async ({ locals, platform }) => {
 	assertCanManage(locals);
 	await clearAnalyticsConfig(requireKv(platform));
+	await invalidateLayoutChrome();
 	return json({ success: true, config: null });
 };

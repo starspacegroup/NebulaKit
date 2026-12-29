@@ -292,12 +292,24 @@ describe('SharingMeta', () => {
 		expect(canonical?.getAttribute('href')).toBe('https://example.com/canonical');
 	});
 
-	it('should not render canonical link when url is not provided', () => {
+	it('defaults the canonical and og:url to the site origin plus the path', () => {
 		render(SharingMeta, {
 			props: { title: 'Test' }
 		});
-		const canonical = document.querySelector('link[rel="canonical"]');
-		expect(canonical).not.toBeInTheDocument();
+		expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+			`${site.url}/`
+		);
+		expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+			`${site.url}/`
+		);
+	});
+
+	it('emits no canonical or og:url on a noindex page', () => {
+		render(SharingMeta, {
+			props: { title: 'Test', noindex: true }
+		});
+		expect(document.querySelector('link[rel="canonical"]')).not.toBeInTheDocument();
+		expect(document.querySelector('meta[property="og:url"]')).not.toBeInTheDocument();
 	});
 
 	// Article-specific meta tags

@@ -10,6 +10,23 @@ export interface ByteRange {
 	length: number;
 }
 
+/** The cache header the media route sends on 200, 206 and 304 alike (RFC 9110 §15.4.5). */
+export const MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+/**
+ * Whether an `If-None-Match` header names `etag`. Comparison is weak (RFC 9110 §13.1.2):
+ * `W/"x"` matches `"x"`, since proxies often weaken an ETag in transit. A list matches when any
+ * member does, and `*` matches any current representation. A quoted tag may hold a comma.
+ */
+export function etagMatches(header: string | null, etag: string | null | undefined): boolean {
+	if (!header || !etag) return false;
+	if (header.trim() === '*') return true;
+	const strip = (v: string) => v.trim().replace(/^W\//, '');
+	const target = strip(etag);
+	const members = header.match(/(?:W\/)?"[^"]*"/g) ?? [];
+	return members.some((m) => strip(m) === target);
+}
+
 /**
  * Resolve a `Range` header against an object of `size` bytes.
  * Returns the range to serve, `null` to serve the whole object, or

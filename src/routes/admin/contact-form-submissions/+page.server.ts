@@ -13,11 +13,12 @@ export const load: PageServerLoad = async ({ locals, platform, url, cookies }) =
 
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
 	const unresolvedOnly = url.searchParams.get('unresolved') === '1';
+	const spamOnly = url.searchParams.get('spam') === '1';
 	const offset = (page - 1) * PAGE_SIZE;
 
 	const [rows, total] = await Promise.all([
-		listContactFormSubmissions(db, { limit: PAGE_SIZE, offset, unresolvedOnly }),
-		countContactFormSubmissions(db, { unresolvedOnly })
+		listContactFormSubmissions(db, { limit: PAGE_SIZE, offset, unresolvedOnly, spamOnly }),
+		countContactFormSubmissions(db, { unresolvedOnly, spamOnly })
 	]);
 
 	// Server-side masking: real name/email never reach the browser unless the
@@ -34,6 +35,7 @@ export const load: PageServerLoad = async ({ locals, platform, url, cookies }) =
 		total,
 		page,
 		totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-		unresolvedOnly
+		unresolvedOnly,
+		spamOnly
 	};
 };

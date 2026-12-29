@@ -5,7 +5,8 @@
 	shows errors tied to the fields (`aria-invalid` + `aria-describedby`) and
 	moves focus to the first one. A valid submit fires `subscribe`; the app
 	reports back through `status` ("idle" | "submitting" | "success" | "error")
-	and `message`. A live region announces every outcome. The honeypot field is
+	and `message`. Give it an `endpoint` (e.g. "/api/subscribe") and it posts the address itself and
+	manages `status` and `message` for you; `source` is the page path sent with it. A live region announces every outcome. The honeypot field is
 	hidden from people and assistive technology; if a bot fills it the form
 	pretends to succeed and fires nothing.
 -->
@@ -24,6 +25,10 @@
 	/** Text for the success or error state. */
 	export let message = '';
 	export let requireConsent = true;
+	/** When set, the form posts `{ email, source, website }` here itself (see /api/subscribe). */
+	export let endpoint = '';
+	/** The page path the form sits on, sent to `endpoint`. */
+	export let source = '';
 	export let email = '';
 	export let labels = {
 		email: 'Email address',
@@ -68,6 +73,29 @@
 			return;
 		}
 		dispatch('subscribe', { email: email.trim(), consent });
+		if (endpoint) await post();
+	}
+
+	async function post() {
+		status = 'submitting';
+		message = '';
+		try {
+			const response = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ email: email.trim(), source, website })
+			});
+			if (response.ok) {
+				status = 'success';
+				return;
+			}
+			const body = (await response.json().catch(() => null)) as { message?: string } | null;
+			message = response.status === 429 ? (body?.message ?? '') : '';
+			status = 'error';
+		} catch {
+			message = '';
+			status = 'error';
+		}
 	}
 </script>
 

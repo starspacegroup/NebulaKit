@@ -9,6 +9,8 @@ import {
 import { error, isHttpError, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
+const PROVIDER_LABELS = { github: 'GitHub', discord: 'Discord', google: 'Google' } as const;
+
 // GET - List all auth keys
 export const GET: RequestHandler = async ({ platform, locals }) => {
 	requireOwner(locals);
@@ -32,7 +34,7 @@ export const GET: RequestHandler = async ({ platform, locals }) => {
 			) as { clientSecretConfigured: boolean; clientSecretLast4: string | null };
 			keys.push({
 				id: config.id,
-				name: `${provider === 'github' ? 'GitHub' : 'Discord'} OAuth (Setup)`,
+				name: `${PROVIDER_LABELS[provider]} OAuth (Setup)`,
 				provider: config.provider,
 				type: 'oauth',
 				clientId: config.clientId,

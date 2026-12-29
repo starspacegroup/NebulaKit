@@ -7,6 +7,9 @@
  *   like     LIKE '%...' with a leading wildcard: cannot use an index, scans the table.
  *            (A prefix match, LIKE 'x%' or LIKE ? || '%', can use an index and is fine.)
  *   kv-put   kv.put / KV.put in application code: KV allows 1,000 writes a day on the free plan.
+ *   bare-fetch  a bare fetch( in server code (src/lib/server, services, timestamp, routes/api).
+ *            Outbound calls go through fetchWithTimeout (src/lib/server/outbound.ts): an
+ *            untimed call hangs until Cloudflare gives up on the whole request.
  *
  * It cannot prove a query is cheap. It makes the dangerous shapes visible so someone decides:
  *   - fine for a small, bounded table?  Add a comment containing `cost-guard: ok <reason>` on the same
@@ -36,6 +39,12 @@ export const RULES = [
 		id: 'kv-put',
 		re: /\b(?:kv|KV)\??\.put\(/,
 		why: 'KV allows 1,000 writes a day on the free plan; do not write KV on a request path'
+	},
+	{
+		id: 'bare-fetch',
+		re: /(?<![\w.$])fetch\((?!\s*['"`]\/)/,
+		files: /^src\/(?:lib\/server|lib\/services|lib\/timestamp|routes\/api)\//,
+		why: 'outbound calls go through fetchWithTimeout (src/lib/server/outbound.ts) so a slow upstream cannot hang the request'
 	}
 ];
 
@@ -54,6 +63,7 @@ export function scanText(file, text) {
 		const trimmed = line.trim();
 		if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return;
 		for (const rule of RULES) {
+			if (rule.files && !rule.files.test(file.replaceAll('\\', '/'))) continue;
 			if (!rule.re.test(line)) continue;
 			if (MARK.test(line) || (i > 0 && MARK.test(lines[i - 1]))) continue;
 			out.push({ file, line: i + 1, rule: rule.id, why: rule.why, text: trimmed.slice(0, 120) });

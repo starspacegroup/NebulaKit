@@ -51,10 +51,10 @@ export const SITEMAP_ROUTES: readonly SitemapRoute[] = [
 	{ path: '/shop', changefreq: 'daily', priority: 0.7 },
 	{ path: '/auctions', changefreq: 'hourly', priority: 0.7 },
 	{ path: '/status', changefreq: 'hourly', priority: 0.4 },
-	{ path: '/chat', changefreq: 'monthly', priority: 0.6 },
 	{ path: '/contact', changefreq: 'monthly', priority: 0.5 },
 	{ path: '/privacy', changefreq: 'yearly', priority: 0.3 },
 	{ path: '/terms', changefreq: 'yearly', priority: 0.3 },
+	{ path: '/accessibility', changefreq: 'yearly', priority: 0.3 },
 	// Landing pages (docs/SEO_LANDING_PAGES.md). Empty while the example content ships.
 	...landingSitemapRoutes(LANDING)
 ];
@@ -70,6 +70,7 @@ export const SITEMAP_EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 	admin: 'Owner/admin console — private, and Disallowed for every crawler.',
 	api: 'JSON endpoints, not pages. Described by /.well-known/api-catalog instead.',
 	auth: 'Sign-in and sign-up forms — no standalone content worth indexing.',
+	chat: 'Marked noindex on the page itself; a sitemap must not list a page that asks not to be indexed.',
 	profile: 'Requires an authenticated session; renders per-user data.',
 	reset: 'Destructive maintenance route — must never be crawled or surfaced.',
 	setup: 'One-time install wizard; meaningless (and risky) once the site is live.',
@@ -78,6 +79,10 @@ export const SITEMAP_EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 	feeds:
 		'Machine feeds for Google Merchant Center (/feeds/google-products.xml and .tsv): not pages, noindex, read by a scheduled fetch.',
 	cart: "The shopper's own cart and checkout — per-visitor, nothing to index.",
+	w: 'A shared wishlist, reachable only by its secret link — never listed, never crawled (noindex).',
+	wishlists: "The signed-in user's own wishlists — per-user, nothing to index.",
+	unsubscribe:
+		'The leave-the-email-list page, reachable only by the secret link in a mail (noindex, no-store).',
 	p: 'Builder pages — published ones are enumerated dynamically at request time.',
 	'[family=landingFamily]':
 		'Landing pages; their paths come from landingSitemapRoutes(LANDING), empty while the example content ships.'
@@ -104,6 +109,8 @@ export const CRAWLER_DISALLOW: readonly string[] = [
 	'/auth/',
 	'/profile',
 	'/cart',
+	'/w/',
+	'/wishlists',
 	'/reset',
 	'/setup',
 	'/media/',

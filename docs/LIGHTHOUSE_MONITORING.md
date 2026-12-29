@@ -45,6 +45,22 @@ stored separately because PSI scores them very differently.
 
 `PAGESPEED_API_KEY` is optional and only raises the rate limit.
 
+## Without Google: the GitHub Action
+
+PSI's keyless quota is shared by the whole internet and is often used up (HTTP 429). The other way in
+is to run Lighthouse yourself and send the result to the site:
+
+- `.github/workflows/lighthouse.yml` runs daily (04:43 UTC) and on demand. It is **opt-in**: it does
+  nothing until the repository has the variable `SITE_URL` (the live origin) and the secret
+  `CRON_SECRET` (the same value as the site's `CRON_SECRET`).
+- `scripts/lighthouse-report.mjs` (`bun run lighthouse:report https://your.site [mobile|desktop]`)
+  asks the site for its page list (`GET /api/lighthouse/report`, the same derived list as the sweep),
+  runs `lighthouse@12` on each page, reduces the report to what the admin page shows, and posts it
+  (`POST /api/lighthouse/report`). The bearer is `CRON_SECRET`; an unset secret is a 503, never an
+  open endpoint. The route is not under `/api/cron` because it is not a scheduled job of the app.
+- The posted report is checked (known path, known strategy, real Lighthouse categories) and stored
+  like a PSI result. A failed PSI sweep never overwrites a page's last good scores.
+
 ## What is stored
 
 Two tables (`migrations/0015_lighthouse_audits.sql`):

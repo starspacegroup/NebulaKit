@@ -10,6 +10,7 @@ export const en = {
 	'nav.pretendBadge': 'PRETEND',
 	'nav.pretendSession': 'Pretend login session',
 	'nav.openCommandPalette': 'Open command palette,',
+	'nav.main': 'Main',
 	'nav.toggleMenu': 'Toggle menu',
 	'nav.closeMenu': 'Close menu',
 	'nav.searchAndCommands': 'Search & commands',

@@ -110,13 +110,29 @@ Apply `data-theme="dark"` to `<html>` or any container:
 ### Spacing
 
 ```css
+--spacing-2xs: 0.125rem; /* 2px */
 --spacing-xs: 0.25rem; /* 4px */
 --spacing-sm: 0.5rem; /* 8px */
+--spacing-smd: 0.75rem; /* 12px */
 --spacing-md: 1rem; /* 16px */
+--spacing-mdl: 1.25rem; /* 20px */
 --spacing-lg: 1.5rem; /* 24px */
 --spacing-xl: 2rem; /* 32px */
 --spacing-2xl: 3rem; /* 48px */
 ```
+
+### Spacing is enforced
+
+Every `padding`, `margin`, and `gap` uses a token from the scale above. Relative units (`em`, `ch`, `%`,
+`vw`), `0`, `auto`, and `1px` hairlines are allowed; a fixed `px` or `rem` length is not.
+
+- `bun run validate:spacing` lists each violation. CI runs it, and so does `tests/unit/spacing-guard.test.ts`.
+- `bun run fix:spacing` snaps each one to the nearest token (a tie goes up).
+- A line that must stay pixel-exact carries `spacing-ok: <reason>` in a comment on it or the line above.
+- `tests/e2e/spacing.test.ts` renders every static page at 360, 768, and 1280 px. It fails when the page
+  scrolls sideways, text sits within 8px of the viewport edge, or two lines of text overlap. Add a new
+  page to `ROUTES`; `tests/unit/spacing-routes.test.ts` fails if you forget.
+- The scale lives in two places that must agree: `src/app.css` and `SCALE` in `scripts/spacing.mjs`.
 
 ### Layout Widths
 
@@ -130,13 +146,32 @@ Apply `data-theme="dark"` to `<html>` or any container:
 `.container`, the admin page shells, and the CMS list page use the page width, so a
 wide monitor is filled rather than left with a narrow column down the middle. Long-form
 surfaces — `/privacy`, `/terms`, and CMS item pages — use the prose width and stay
-centred inside that wider shell; running body text to 2560px is unreadable. Form cards
-(auth, setup, profile) keep their own card widths for the same reason.
+centred inside that wider shell; running body text to 2560px is unreadable. Single-purpose
+cards (sign in, sign up, reset, setup) keep their own card widths for the same reason.
 
 `/documentation` is a mixed page and does both: the shell takes the page width so its
 callout grids, nav and terminal block use the room, while `.docs-section > p`, `> ul`,
 `> ol` and `> pre` take the prose width. The child combinator matters — text inside a
 callout card must fill its grid track, not stop at 900px.
+
+### Page layout utilities
+
+A page fills the screen it is given. Three classes in `src/app.css` do the work, so a page
+needs no width rules of its own:
+
+- `.page-fill` on the page root: full width up to `--layout-page-max-width`, with the side
+  gutter `--layout-gutter` (it grows from `--spacing-md` on a phone to `--spacing-2xl` on a
+  wide monitor). Give the root its own `padding-block`. Do not give it a `max-width`.
+- `.fit-grid`: as many columns as fit, none narrower than `--fit-min` (default `24rem`; set
+  it on the element in the page's CSS). Use it for cards, systems, lists of records.
+- `.split`: a main column and a side column from 1024px up (cart and checkout, a list and its
+  settings). `--split-aside-min` and `--split-aside-max` size the side column. One column on
+  a phone.
+
+The failure this prevents: a form or list in a 700px strip on a 2560px screen, with empty
+space either side. Check a new page at 2560px wide, and at phone width. A single-purpose card
+or a block of running text may stay narrow, and `tests/unit/layout-width.test.ts` makes the
+page say why.
 
 Give a new page one of the two tokens rather than a fresh pixel value.
 `tests/unit/layout-width.test.ts` fails if a shell goes back to a hardcoded cap.

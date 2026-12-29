@@ -6,7 +6,7 @@
 
 <SharingMeta title="Privacy Policy" description="Privacy Policy for NebulaKit" />
 
-<main class="legal-page">
+<div class="legal-page">
 	<div class="legal-container">
 		<header class="legal-header">
 			<h1>Privacy Policy</h1>
@@ -174,7 +174,7 @@
 			</p>
 		</section>
 	</div>
-</main>
+</div>
 
 <style>
 	.legal-page {

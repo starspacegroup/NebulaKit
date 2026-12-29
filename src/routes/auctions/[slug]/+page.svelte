@@ -24,7 +24,7 @@
 	imageAlt={a.title}
 />
 
-<article class="auction">
+<article class="auction page-fill">
 	<p><a href="/auctions">← Auctions</a></p>
 	<div class="layout">
 		{#if data.imageUrl}<img src={data.imageUrl} alt="" />{/if}
@@ -171,28 +171,28 @@
 
 <style>
 	.auction {
-		max-width: 64rem;
-		margin: 0 auto;
-		padding: 1.5rem 1rem;
+		padding-block: var(--spacing-lg);
 		color: var(--color-text);
 	}
 	.layout {
 		display: grid;
-		gap: 1.5rem;
+		gap: var(--spacing-lg);
 		grid-template-columns: minmax(0, 1fr);
 	}
 	@media (min-width: 48rem) {
 		.layout:has(img) {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 		}
 	}
 	img {
 		width: 100%;
+		max-height: 80vh;
+		object-fit: contain;
 		height: auto;
 		border-radius: var(--radius-md);
 	}
 	h1 {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--spacing-sm);
 		overflow-wrap: anywhere;
 	}
 	.description {
@@ -201,8 +201,8 @@
 	.facts {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-		gap: 0.75rem;
-		margin: 1rem 0;
+		gap: var(--spacing-smd);
+		margin: var(--spacing-md) 0;
 	}
 	.facts dt {
 		color: var(--color-text-secondary);
@@ -230,17 +230,17 @@
 	.pay {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		margin: 1rem 0;
+		gap: var(--spacing-smd);
+		margin: var(--spacing-md) 0;
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input {
 		min-height: 2.75rem;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -249,7 +249,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-md);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -263,8 +263,8 @@
 		color: var(--color-text);
 	}
 	.won {
-		margin-top: 1.5rem;
-		padding: 1rem;
+		margin-top: var(--spacing-lg);
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -279,8 +279,8 @@
 	.history li {
 		display: grid;
 		grid-template-columns: 1fr auto;
-		gap: 0.25rem 1rem;
-		padding: 0.5rem 0;
+		gap: var(--spacing-xs) var(--spacing-md);
+		padding: var(--spacing-sm) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	.history time {

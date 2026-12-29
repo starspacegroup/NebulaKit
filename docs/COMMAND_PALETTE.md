@@ -185,3 +185,22 @@ Potential improvements for the Command Palette:
 ---
 
 For questions or issues, please refer to the [main documentation](../README.md).
+
+## Keyboard shortcuts
+
+All shortcuts are one table in `src/lib/app-shortcuts.ts`, run by the engine in
+`src/lib/ui/shortcuts.ts` (`createShortcuts`). The root layout feeds the table in and calls
+`handle(event)` from one `keydown` listener.
+
+- `Mod` is ⌘ on a Mac and Ctrl elsewhere; the `?` dialog (`ShortcutHelp`) shows the right one.
+- Keys match on `event.code`, so a non-QWERTY layout works. Plain keys and chords do nothing while
+  the user types in a field; `Mod` combos and rows with `allowInInput` still fire. IME composition
+  never triggers a shortcut.
+- `Ctrl/Cmd+K` (and `Ctrl/Cmd+Shift+P`) toggle the palette; `?` opens the help dialog; `g` then
+  `h`/`d`/`c`/`m` (and `a` for admins) navigate.
+- Escape closes one layer at a time. Anything that should close on Escape calls
+  `pushLayer(close)` when it opens (the palette does) and releases it on close; `closeTopLayer()`
+  closes only the newest. A native `<dialog>` closes itself, so the table's Escape row stands down.
+  (With nothing open, Escape still opens the palette, as before.)
+- The palette takes a `customCommands` prop: `{ id, label, description?, icon?, href?, action? }`
+  items listed after the built-in commands.

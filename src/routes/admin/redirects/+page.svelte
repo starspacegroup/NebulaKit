@@ -1,6 +1,21 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import type { ActionData, PageData } from './$types';
+	import { guardedEnhance } from '$lib/utils/form-guard';
+	import { draft } from '$lib/utils/form-draft';
+
+	// Delete asks first; saving does not.
+	const guardRow = guardedEnhance({
+		confirm: ({ submitter }) =>
+			submitter?.getAttribute('formaction') === '?/delete'
+				? {
+						title: 'Delete this redirect?',
+						description: 'The old address will show "not found" again.',
+						confirmLabel: 'Delete',
+						tone: 'danger'
+					}
+				: undefined
+	});
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const statuses = [
@@ -21,7 +36,14 @@
 		https address on an allowed host.
 	</p>
 
-	<form method="POST" action="?/create" use:enhance class="create" aria-labelledby="add-heading">
+	<form
+		method="POST"
+		action="?/create"
+		use:enhance={guardedEnhance()}
+		use:draft={{ key: 'admin-redirect-new' }}
+		class="create"
+		aria-labelledby="add-heading"
+	>
 		<h2 id="add-heading">Add a redirect</h2>
 		<label>
 			Old address
@@ -65,7 +87,7 @@
 		<ul class="list" aria-label="Redirects">
 			{#each data.redirects as redirect (redirect.id)}
 				<li>
-					<form method="POST" action="?/update" use:enhance class="row">
+					<form method="POST" action="?/update" use:enhance={guardRow} class="row">
 						<input type="hidden" name="id" value={redirect.id} />
 						<label>
 							Old address
@@ -102,7 +124,7 @@
 	.redirects {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p {
@@ -112,7 +134,7 @@
 	.row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 		align-items: flex-end;
 	}
 	.create h2 {
@@ -123,12 +145,12 @@
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	input,
 	select {
 		min-height: 2.75rem;
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -137,7 +159,7 @@
 	}
 	button {
 		min-height: 2.75rem;
-		padding: 0 1rem;
+		padding: 0 var(--spacing-md);
 		border: 0;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -155,10 +177,10 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	.list li {
-		padding: 0.75rem;
+		padding: var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

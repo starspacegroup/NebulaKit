@@ -6,6 +6,7 @@
  * following the existing service pattern.
  */
 
+import { assignSlots } from '$lib/cms/order';
 import { contentTypeRegistry } from '$lib/cms/registry';
 import { sanitizeContentFields } from '$lib/cms/sanitize';
 import { dateHasArrived, liveSql, parsePublishAt, resolvePublishedAt } from '$lib/cms/schedule';
@@ -219,8 +220,9 @@ export async function createContentItem(
 		const uniqueSlug = `${slug}-${crypto.randomUUID().slice(0, 8)}`;
 		const row = await db
 			.prepare(
-				`INSERT INTO content_items (id, content_type_id, slug, title, status, fields, seo_title, seo_description, seo_image, author_id, show_in_command_palette, published_at)
-				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				`INSERT INTO content_items (id, content_type_id, slug, title, status, fields, seo_title, seo_description, seo_image, author_id, show_in_command_palette, published_at, sort_order)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+				   COALESCE((SELECT MAX(sort_order) FROM content_items WHERE content_type_id = ?), -1) + 1)
 				 RETURNING *`
 			)
 			.bind(
@@ -235,7 +237,8 @@ export async function createContentItem(
 				input.seoImage || null,
 				authorId,
 				showInCommandPalette,
-				publishedAt
+				publishedAt,
+				contentType.id
 			)
 			.first<ContentItem>();
 
@@ -247,8 +250,9 @@ export async function createContentItem(
 
 	const row = await db
 		.prepare(
-			`INSERT INTO content_items (id, content_type_id, slug, title, status, fields, seo_title, seo_description, seo_image, author_id, show_in_command_palette, published_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			`INSERT INTO content_items (id, content_type_id, slug, title, status, fields, seo_title, seo_description, seo_image, author_id, show_in_command_palette, published_at, sort_order)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+			   COALESCE((SELECT MAX(sort_order) FROM content_items WHERE content_type_id = ?), -1) + 1)
 			 RETURNING *`
 		)
 		.bind(
@@ -263,7 +267,8 @@ export async function createContentItem(
 			input.seoImage || null,
 			authorId,
 			showInCommandPalette,
-			publishedAt
+			publishedAt,
+			contentType.id
 		)
 		.first<ContentItem>();
 
@@ -374,7 +379,9 @@ export async function listContentItems(
 		'published_at',
 		'title',
 		'slug',
-		'status'
+		'status',
+		// Manual order (migration 0062): a type opts in with settings.defaultSort = 'sort_order'.
+		'sort_order'
 	];
 	const safeSortBy = allowedSortColumns.includes(sortBy) ? sortBy : 'created_at';
 	const safeSortDir = sortDirection === 'asc' ? 'ASC' : 'DESC';
@@ -382,7 +389,7 @@ export async function listContentItems(
 	const result = await db
 		.prepare(
 			`SELECT * FROM content_items WHERE ${whereClause}
-			 ORDER BY ${safeSortBy} ${safeSortDir}
+			 ORDER BY ${safeSortBy} ${safeSortDir}${safeSortBy === 'sort_order' ? ', created_at ASC, id' : ''}
 			 LIMIT ? OFFSET ?`
 		)
 		.bind(...params, pageSize, offset)
@@ -397,6 +404,44 @@ export async function listContentItems(
 		pageSize,
 		totalPages: Math.ceil(total / pageSize)
 	};
+}
+
+/**
+ * Persist a manual order for some of a type's items (migration 0062).
+ *
+ * `itemIds` is the new order of the items the editor saw; the slots they held (their current
+ * `sort_order` values) are handed back out in that order, so reordering one page of a long list
+ * never disturbs the items it did not show. Returns false for an empty or duplicated list, or an id
+ * that is not an item of this type. One batch, so it is all or nothing.
+ */
+export async function reorderContentItems(
+	db: D1Database,
+	contentTypeId: string,
+	itemIds: string[]
+): Promise<boolean> {
+	if (itemIds.length === 0 || new Set(itemIds).size !== itemIds.length) return false;
+	const placeholders = itemIds.map(() => '?').join(', ');
+	const { results } = await db
+		.prepare(
+			`SELECT id, sort_order FROM content_items WHERE content_type_id = ? AND id IN (${placeholders})`
+		)
+		.bind(contentTypeId, ...itemIds)
+		.all<{ id: string; sort_order: number }>();
+	if ((results ?? []).length !== itemIds.length) return false;
+	const slots = new Map(
+		assignSlots(
+			itemIds,
+			(results ?? []).map((r) => r.sort_order)
+		).map((slot, i) => [itemIds[i], slot])
+	);
+	await db.batch(
+		itemIds.map((itemId) =>
+			db
+				.prepare('UPDATE content_items SET sort_order = ? WHERE id = ? AND content_type_id = ?')
+				.bind(slots.get(itemId), itemId, contentTypeId)
+		)
+	);
+	return true;
 }
 
 /**

@@ -8,10 +8,16 @@
  *
  * The mode is the `CHECKOUT_MODE` variable when it is set to a known value, else the
  * `checkout_mode` row of `commerce_settings`, else `onpage`. An on-page mode without a usable
- * publishable key falls back to `hosted`, so a half-configured site still takes payment.
+ * publishable key falls back to `hosted`, so a half-configured site still takes payment. A secret
+ * key and a publishable key from different modes (live and test) are refused: the site takes no
+ * card payment until they match.
  */
 import type { D1Database } from '@cloudflare/workers-types';
-import { getCommerceSetting, isStripePublishableKey } from '@nebulakit/commerce';
+import {
+	getCommerceSetting,
+	isStripePublishableKey,
+	stripeKeysMismatch
+} from '@nebulakit/commerce';
 import type { CommerceEnv } from './site-info';
 
 export const CHECKOUT_MODES = ['onpage', 'hosted'] as const;
@@ -29,6 +35,8 @@ export interface CheckoutConfig {
 	mode: CheckoutMode;
 	/** Only when the card form can be drawn: provider stripe, mode onpage, a valid key. */
 	publishableKey: string | null;
+	/** The secret and publishable keys are from different modes (live and test): payment is refused. */
+	keyMismatch?: boolean;
 }
 
 export async function resolveCheckout(
@@ -45,6 +53,11 @@ export async function resolveCheckout(
 	}
 	mode ??= 'onpage';
 	if (!env.STRIPE_SECRET_KEY) return { provider: 'manual', mode, publishableKey: null };
+	// A live secret beside a test publishable key (or the reverse) is refused outright: the card
+	// form would mount and appear to work. The order waits for a manual payment instead.
+	if (stripeKeysMismatch(env.STRIPE_SECRET_KEY, env.STRIPE_PUBLISHABLE_KEY)) {
+		return { provider: 'manual', mode, publishableKey: null, keyMismatch: true };
+	}
 	if (mode === 'onpage' && isStripePublishableKey(env.STRIPE_PUBLISHABLE_KEY)) {
 		return { provider: 'stripe', mode, publishableKey: env.STRIPE_PUBLISHABLE_KEY };
 	}

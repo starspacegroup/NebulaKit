@@ -1,3 +1,4 @@
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import { error, json } from '@sveltejs/kit';
 import {
 	aiKeySpec,
@@ -64,6 +65,7 @@ export const PUT: RequestHandler = async ({ params, request, platform, locals })
 		// Return key without the secret
 		const responseKey = redactRecord(updatedKey, aiKeySpec(id));
 
+		await invalidateLayoutChrome();
 		return json({ success: true, key: responseKey });
 	} catch (err) {
 		if (err instanceof Error && 'status' in err) {
@@ -113,6 +115,7 @@ export const PATCH: RequestHandler = async ({ params, request, platform, locals 
 		// Return key without the secret
 		const responseKey = redactRecord(updatedKey, aiKeySpec(id));
 
+		await invalidateLayoutChrome();
 		return json({ success: true, key: responseKey });
 	} catch (err) {
 		if (err instanceof Error && 'status' in err) {
@@ -147,6 +150,7 @@ export const DELETE: RequestHandler = async ({ params, platform, locals }) => {
 			await platform.env.KV.put('ai_keys_list', JSON.stringify(updatedKeyIds));
 		}
 
+		await invalidateLayoutChrome();
 		return json({ success: true });
 	} catch (err) {
 		console.error('Failed to delete AI key:', err);

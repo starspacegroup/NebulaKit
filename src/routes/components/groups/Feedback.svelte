@@ -18,6 +18,13 @@
 	<Button variant="secondary" on:click={() => toast.info('Heads up')}>Info</Button>
 	<Button variant="secondary" on:click={() => toast.success('Saved')}>Success</Button>
 	<Button variant="secondary" on:click={() => toast.warning('Almost full')}>Warning</Button>
+	<Button
+		variant="secondary"
+		on:click={() =>
+			toast.success('Item deleted', {
+				action: { label: 'Undo', onClick: () => toast.info('Restored') }
+			})}>With Undo</Button
+	>
 	<Button variant="secondary" on:click={() => toast.danger('Could not connect', 0)}>
 		Sticky error
 	</Button>

@@ -31,6 +31,9 @@ declare global {
 				/** Granted admin areas (permissions.ts), re-read on every request. */
 				permissions?: string[];
 				isPretend?: boolean;
+				/** Set by the auth hook while an admin is signed in as this user. The actor is
+				 *  re-read from the DB on every request (docs/IMPERSONATION.md). */
+				impersonator?: { id: string; login: string; name?: string };
 			};
 			/** Set by the CMS content route so the page-view hook can attribute the
 			 *  view to an item without a second lookup. Unset on every other route,
@@ -51,6 +54,13 @@ declare global {
 				GITHUB_OWNER_ID?: string;
 				DISCORD_CLIENT_ID?: string;
 				DISCORD_CLIENT_SECRET?: string;
+				/** Optional Google sign-in. Or set it in the Auth Keys admin (sealed in KV). */
+				GOOGLE_CLIENT_ID?: string;
+				GOOGLE_CLIENT_SECRET?: string;
+				/** "false" closes account creation. Unset = open. Overrides the admin setting. */
+				ALLOW_SIGNUPS?: string;
+				/** Comma separated emails allowed to sign in (plus the owner). Unset = everyone. */
+				LOGIN_ALLOWLIST?: string;
 				SESSION_SECRET?: string;
 				SETUP_SECRET?: string;
 				/** Base64 of 32 random bytes (`bun run generate:encryption-key`). Encrypts
@@ -59,6 +69,11 @@ declare global {
 				ENCRYPTION_KEY?: string;
 				/** Retired key(s), comma separated, still accepted for decryption during rotation. */
 				ENCRYPTION_KEY_PREVIOUS?: string;
+				/** Where a new contact message is emailed. Unset = no email. */
+				CONTACT_NOTIFY_EMAIL?: string;
+				/** Opt-in. A stable id for this app; a D1 that belongs to another id is refused.
+				 *  See docs/DATABASE_IDENTITY.md. */
+				DATABASE_APP_ID?: string;
 				DEV_AUTH_BYPASS?: string;
 				/** Shared bearer secret for /api/cron/* scheduler endpoints. */
 				CRON_SECRET?: string;

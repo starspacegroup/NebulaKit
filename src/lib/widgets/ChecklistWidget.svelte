@@ -52,7 +52,7 @@
 	input {
 		width: 1rem;
 		height: 1rem;
-		margin: 0.2rem 0 0;
+		margin: var(--spacing-xs) 0 0;
 		padding: 0;
 		accent-color: var(--color-primary-solid);
 	}

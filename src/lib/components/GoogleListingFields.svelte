@@ -225,7 +225,7 @@
 	.google {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		padding: 0.5rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		background: var(--color-background);
 		color: var(--color-text);
 	}
@@ -237,25 +237,25 @@
 		font-weight: 600;
 	}
 	.hint {
-		margin: 0.25rem 0 0.75rem;
+		margin: var(--spacing-xs) 0 var(--spacing-smd);
 		color: var(--color-text-secondary);
 		font-size: 0.875rem;
 	}
 	fieldset {
-		margin: 0 0 0.75rem;
-		padding: 0.5rem 0.75rem 0.75rem;
+		margin: 0 0 var(--spacing-smd);
+		padding: var(--spacing-sm) var(--spacing-smd) var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 	}
 	legend {
-		padding: 0 0.25rem;
+		padding: 0 var(--spacing-xs);
 		color: var(--color-text-secondary);
 		font-size: 0.875rem;
 	}
 	.fields {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.75rem;
+		gap: var(--spacing-smd);
 	}
 	@media (min-width: 40rem) {
 		.fields {
@@ -273,23 +273,23 @@
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.check {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 	}
 	.checks {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.5rem;
+		gap: var(--spacing-lg);
 	}
 	input,
 	select,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);

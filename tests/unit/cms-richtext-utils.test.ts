@@ -91,3 +91,18 @@ describe('uploadImage', () => {
 		).toEqual({ ok: false, error: 'Upload failed' });
 	});
 });
+
+describe('alt text for images in rich text (WCAG 1.1.1)', () => {
+	it('refuses an empty answer', async () => {
+		const { altTextProblem } = await import('../../src/lib/cms/richtext-utils');
+		expect(altTextProblem('')).toMatch(/describe/i);
+		expect(altTextProblem('   ')).toMatch(/describe/i);
+		expect(altTextProblem('A red barn at dusk')).toBe('');
+	});
+
+	it('turns "decorative" into an empty alt, and trims a description', async () => {
+		const { altTextValue } = await import('../../src/lib/cms/richtext-utils');
+		expect(altTextValue(' Decorative ')).toBe('');
+		expect(altTextValue('  A red barn  ')).toBe('A red barn');
+	});
+});

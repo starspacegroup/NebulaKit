@@ -307,9 +307,9 @@ describe('Documentation Page', () => {
 		);
 	});
 
-	it('renders a main landmark and section navigation', () => {
+	it('renders the page root and section navigation', () => {
 		render(Page);
-		expect(document.querySelector('main')).toBeInTheDocument();
+		expect(document.querySelector('.docs-page')).toBeInTheDocument();
 		expect(
 			screen.getByRole('navigation', { name: /documentation navigation/i })
 		).toBeInTheDocument();
@@ -380,7 +380,7 @@ describe('Documentation Page', () => {
 			const scoped = within(section);
 
 			expect(scoped.getByText(/email and password/i)).toBeInTheDocument();
-			expect(scoped.getAllByText(/GitHub and Discord/i).length).toBeGreaterThan(0);
+			expect(scoped.getAllByText(/GitHub, Discord and Google/i).length).toBeGreaterThan(0);
 			expect(scoped.getByText('/auth/signup')).toBeInTheDocument();
 		});
 
@@ -395,7 +395,7 @@ describe('Documentation Page', () => {
 			expect(section.textContent).toMatch(/SETUP_SECRET/);
 			expect(section.textContent).toMatch(/unexpired one-time state in D1/i);
 			expect(section.textContent).toMatch(/atomically consume that state/i);
-			expect(section.textContent).toMatch(/Discord does not bootstrap ownership/i);
+			expect(section.textContent).toMatch(/Discord and Google do not bootstrap ownership/i);
 			expect(section.textContent).toMatch(/owner-only/i);
 			expect(section.textContent).toMatch(/revokes every active D1\s+session/i);
 		});

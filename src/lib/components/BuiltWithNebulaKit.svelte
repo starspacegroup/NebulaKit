@@ -65,9 +65,9 @@
 	.nebulakit-badge {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		width: fit-content;
-		padding: 0.4rem 0.75rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		background-color: var(--color-background);
 		border: 1px solid var(--color-border);
 		border-radius: 999px;

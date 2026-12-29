@@ -82,6 +82,8 @@
 
 <svelte:head><title>Edit {title}</title></svelte:head>
 
+<h1 class="sr-only">Edit page: {title}</h1>
+
 <section class="page-editor">
 	<header>
 		<label>Title <input bind:value={title} maxlength="200" /></label>
@@ -120,26 +122,26 @@
 	.page-editor {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	header {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		align-items: flex-end;
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.row {
 		flex-direction: row;
 		align-items: center;
 	}
 	input:not([type='checkbox']) {
-		padding: 0.4rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -161,20 +163,20 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	.history li {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.25rem 0;
+		gap: var(--spacing-sm);
+		padding: var(--spacing-xs) 0;
 		border-bottom: 1px solid var(--color-border);
 	}
 	.history button {
 		min-height: 2.75rem;
-		padding: 0 0.75rem;
+		padding: 0 var(--spacing-smd);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);

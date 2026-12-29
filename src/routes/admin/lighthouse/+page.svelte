@@ -93,7 +93,10 @@
 	{#if worstFirst.length === 0}
 		<p class="empty">
 			No audit stored yet. Press <strong>Run now</strong>, or schedule
-			<code>POST /api/cron/lighthouse</code> with your <code>CRON_SECRET</code>.
+			<code>POST /api/cron/lighthouse</code> with your <code>CRON_SECRET</code>. Or set the
+			repository variable <code>SITE_URL</code> and the secret <code>CRON_SECRET</code>: the daily
+			GitHub Action runs Lighthouse itself and sends the scores to
+			<code>POST /api/lighthouse/report</code>, with no Google quota.
 		</p>
 	{:else}
 		<table class="audits">
@@ -192,7 +195,7 @@
 	}
 
 	.run {
-		padding: 0.55rem 1.1rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
@@ -265,7 +268,7 @@
 	.score {
 		display: inline-block;
 		min-width: 2.5rem;
-		padding: 0.15rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-variant-numeric: tabular-nums;
 		font-weight: 700;
@@ -322,7 +325,7 @@
 	.issue-score {
 		flex: none;
 		min-width: 2.25rem;
-		padding: 0.1rem 0.4rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border-radius: var(--radius-sm);
 		font-size: 0.8125rem;
 		font-weight: 700;
@@ -345,7 +348,7 @@
 	}
 
 	.issue-desc {
-		margin: 0.15rem 0 0;
+		margin: var(--spacing-2xs) 0 0;
 		font-size: 0.8125rem;
 		line-height: 1.55;
 		color: var(--color-text-secondary);

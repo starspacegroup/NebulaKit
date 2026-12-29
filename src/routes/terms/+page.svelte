@@ -6,7 +6,7 @@
 
 <SharingMeta title="Terms of Service" description="Terms of Service for NebulaKit" />
 
-<main class="legal-page">
+<div class="legal-page">
 	<div class="legal-container">
 		<header class="legal-header">
 			<h1>Terms of Service</h1>
@@ -149,7 +149,7 @@
 			</p>
 		</section>
 	</div>
-</main>
+</div>
 
 <style>
 	.legal-page {

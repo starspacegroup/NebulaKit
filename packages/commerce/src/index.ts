@@ -15,6 +15,8 @@ export * from './payments';
 export * from './stripe-events';
 export * from './payment-events';
 export * from './printful';
+export * from './gift-core';
+export * from './wishlists';
 
 /** Kept in step with packages/commerce/package.json by tests/unit/nebulakit-packages.test.ts. */
 export const COMMERCE_VERSION = '0.5.0';

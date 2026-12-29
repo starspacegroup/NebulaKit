@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { guardedEnhance } from '$lib/utils/form-guard';
 	import {
 		formatMoney,
 		overrideLines,
@@ -75,7 +76,7 @@
 		</ul>
 	{/if}
 
-	<form method="POST" action="?/save" use:enhance>
+	<form method="POST" action="?/save" use:enhance={guardedEnhance()}>
 		<label class="check">
 			<input type="checkbox" name="enabled" bind:checked={enabled} />
 			Turn regional pricing on
@@ -186,12 +187,22 @@
 </section>
 
 <style>
+	/* The form and its preview sit side by side on a wide screen; everything else spans both. */
 	.pricing {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		max-width: 44rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--spacing-md);
+		align-items: start;
 		color: var(--color-text);
+	}
+	.pricing > :not(form):not(.preview) {
+		grid-column: 1 / -1;
+	}
+	@media (min-width: 64rem) {
+		.pricing {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			gap: var(--spacing-lg);
+		}
 	}
 	p,
 	.hint {
@@ -205,8 +216,8 @@
 	.preview {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
+		gap: var(--spacing-smd);
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
@@ -214,23 +225,23 @@
 	.row {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--spacing-md);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.check {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--spacing-sm);
 		min-height: 2.75rem;
 	}
 	input,
 	textarea {
 		min-height: 2.75rem;
-		padding: 0.4rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -254,7 +265,7 @@
 	button {
 		align-self: flex-start;
 		min-height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--spacing-mdl);
 		border: none;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);

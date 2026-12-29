@@ -283,7 +283,7 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		targetType: 'content',
 		summary: 'Updated content',
 		param: 'id',
-		body: ['status']
+		body: ['status', 'allowContentLoss']
 	},
 	'DELETE /api/cms/[type]/[id]': {
 		action: 'cms.delete',
@@ -396,6 +396,18 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		targetType: 'page',
 		summary: 'Created a page'
 	},
+	'ACTION /admin/contact-form-submission/[id]?/spam': {
+		action: 'contact.spam',
+		targetType: 'contact_submission',
+		summary: 'Marked a contact message as spam',
+		param: 'id'
+	},
+	'ACTION /admin/contact-form-submission/[id]?/notspam': {
+		action: 'contact.not_spam',
+		targetType: 'contact_submission',
+		summary: 'Marked a contact message as not spam',
+		param: 'id'
+	},
 	'ACTION /admin/contact-form-submission/[id]?/resolve': {
 		action: 'contact.resolve',
 		targetType: 'contact_submission',
@@ -466,6 +478,12 @@ export const AUDIT_RULES: Record<string, AuditRule> = {
 		targetType: 'setting',
 		summary: 'Changed the admin time zone',
 		body: ['timeZone']
+	},
+	'PUT /api/admin/settings/access': {
+		action: 'settings.access_gate',
+		targetType: 'setting',
+		summary: 'Changed who may sign up or sign in',
+		body: ['allowSignups']
 	},
 	'PUT /api/profile/timezone': {
 		action: 'user.timezone',
@@ -594,8 +612,14 @@ export async function auditAround(
 		await recordRule(
 			event.platform?.env?.DB,
 			rule,
-			{ id: user.id, login: user.login },
-			{ params: event.params, extra }
+			// While impersonating, the real person is the actor, not the account they borrowed.
+			user.impersonator
+				? { id: user.impersonator.id, login: user.impersonator.login }
+				: { id: user.id, login: user.login },
+			{
+				params: event.params,
+				extra: user.impersonator ? { ...extra, asUser: user.id } : extra
+			}
 		);
 	} catch (err) {
 		console.error('[audit] request audit failed:', err);

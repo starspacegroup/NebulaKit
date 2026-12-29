@@ -18,8 +18,9 @@ export interface SessionUser {
 	/** Epoch seconds of the sign-in that proved who this is. Set only by sign-in itself and
 	 *  carried over when a session is replaced; a session without it counts as old. */
 	signedInAt?: number;
-	/** The real actor of a session opened as someone else. Server-written, never read from a
-	 *  request; such a session may not change how the account signs in. */
+	/** Written only by the server into `sessions.data` when an impersonation starts: the real
+	 *  actor. Never read from a request; such a session may not change how the account signs
+	 *  in. See src/lib/server/impersonation.ts. */
 	impersonatorId?: string;
 	simulatedConnections?: string[];
 }

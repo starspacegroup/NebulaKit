@@ -8,10 +8,11 @@ import {
 	oauthStateCookieOptions
 } from '$lib/utils/oauth-state';
 import { findValidSession } from '$lib/utils/db';
+import { publicOrigin } from '$lib/utils/public-origin';
 import type { RequestHandler } from './$types';
 
 // GET - Redirect to Discord OAuth
-export const GET: RequestHandler = async ({ platform, url, cookies, locals }) => {
+export const GET: RequestHandler = async ({ platform, url, cookies, locals, request }) => {
 	const { clientId } = await getAuthProviderCredentials(platform, 'discord');
 
 	// Check if Discord OAuth is configured
@@ -58,11 +59,15 @@ export const GET: RequestHandler = async ({ platform, url, cookies, locals }) =>
 		boundSessionToken || undefined,
 		platform?.env?.SESSION_SECRET
 	);
-	cookies.set(oauthStateCookieName('discord'), cookie, oauthStateCookieOptions('discord', url));
+	cookies.set(
+		oauthStateCookieName('discord', url),
+		cookie,
+		oauthStateCookieOptions('discord', url)
+	);
 
 	const params = new URLSearchParams({
 		client_id: clientId,
-		redirect_uri: `${url.origin}/api/auth/discord/callback`,
+		redirect_uri: `${publicOrigin(url, request?.headers)}/api/auth/discord/callback`,
 		response_type: 'code',
 		scope: 'identify email',
 		state

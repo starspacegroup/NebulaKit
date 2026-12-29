@@ -23,7 +23,7 @@
 <style>
 	.draft {
 		text-align: center;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		background: var(--color-surface);
 		color: var(--color-warning-text);
 	}

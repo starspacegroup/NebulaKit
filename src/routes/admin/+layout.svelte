@@ -33,6 +33,12 @@
 		{ path: '/admin/cms', label: 'Content', icon: 'document', permission: 'cms' },
 		{ path: '/admin/pages', label: 'Pages', icon: 'layout', permission: 'pages' },
 		{ path: '/admin/redirects', label: 'Redirects', icon: 'link', permission: 'pages' },
+		{ path: '/admin/early-access', label: 'Early access', icon: 'mail', permission: 'contact' },
+		{ path: '/admin/subscribers', label: 'Subscribers', icon: 'mail', permission: 'contact' },
+		// Recently deleted lists what the admin may restore: products, content or redirects.
+		...(['shop', 'cms', 'pages'].some((area) => held.has(area))
+			? [{ path: '/admin/trash', label: 'Recently deleted', icon: 'clock' }]
+			: []),
 		{ path: '/admin/products', label: 'Products', icon: 'bag', permission: 'shop' },
 		{ path: '/admin/orders', label: 'Orders', icon: 'bag', permission: 'shop' },
 		{ path: '/admin/auctions', label: 'Auctions', icon: 'bag', permission: 'shop' },
@@ -94,7 +100,7 @@
 <div class="admin-layout">
 	<aside class="admin-sidebar">
 		<h2 class="admin-title">Admin Settings</h2>
-		<nav class="admin-nav">
+		<nav class="admin-nav" aria-label="Admin sections">
 			{#each navItems as item}
 				<a
 					href={item.path}
@@ -296,9 +302,9 @@
 			<a href="/profile#time-zone" class="clock-change">Change my time zone</a>
 		</p>
 	</aside>
-	<main class="admin-content">
+	<div class="admin-content">
 		<slot />
-	</main>
+	</div>
 </div>
 
 <style>
@@ -376,8 +382,8 @@
 	}
 
 	.nav-item.active {
-		background: var(--color-primary);
-		color: var(--color-background);
+		background: var(--color-primary-solid);
+		color: var(--color-on-solid);
 	}
 
 	.nav-icon {

@@ -50,3 +50,10 @@ Pass what the page knows:
 
 Verify with Google's Rich Results Test or validator.schema.org against a deployed URL. This repo's
 tests check structure and escaping only; they do not check eligibility for rich results.
+
+## Canonical URL
+
+`SharingMeta` emits `<link rel="canonical">` and `og:url` on every indexable page without a call
+site passing `url`. `canonicalUrl()` in `src/lib/seo/canonical.ts` builds it from `site.url` plus the
+page path, drops the query string and fragment, and returns nothing for a `noindex` page. An absolute
+`url` prop still wins.

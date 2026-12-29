@@ -21,8 +21,21 @@ the architecture.
   local D1 migration gate. Add migration-sensitive tests. See `migrations/README.md`.
 - Use theme tokens from `src/app.css`. Do not hardcode colors. Add the light value and the dark value
   together. Run contrast validation. See `docs/THEME_SYSTEM.md`.
+- Every `padding`, `margin`, and `gap` takes its length from the `--spacing-*` scale in
+  `src/app.css`. Do not write a fixed `px` or `rem` length. `bun run fix:spacing` snaps old values
+  to the nearest token. `bun run validate:spacing` and `tests/unit/spacing-guard.test.ts` fail on any
+  that remain. A line that must keep a fixed length carries `spacing-ok: <reason>`. Add each new
+  static page to `ROUTES` in `tests/e2e/spacing.test.ts`: it fails when a page scrolls sideways,
+  text touches the viewport edge, or text overlaps text at 360, 768, and 1280 px. See
+  `docs/THEME_SYSTEM.md`.
 - Code samples use `CodeBlock` from `$lib/ui`, never a bare `<pre>`. Its colours are the `--code-*`
   tokens; add a new token kind in the light and dark theme together. See `docs/UI_KIT.md`.
+- Accessibility target is WCAG 2.2 AA. A new page is audited automatically; every route is audited,
+  sampled, or excluded with a reason (`tests/a11y/routes.ts`). `bun run test:a11y` (axe, light and
+  dark, 1280 and 375 px) allows zero violations, and `bun run check` fails on any Svelte a11y
+  warning. A waiver goes in `tests/a11y/allowlist.ts` or `tests/a11y/svelte-ignores.ts` with a reason.
+  Add a state (dialog, menu, form error) to `tests/e2e/accessibility-states.test.ts`. Automation
+  finds only part of WCAG: run the manual checklist. See `docs/ACCESSIBILITY.md`.
 - Put logs, generated analysis, debug traces, and temporary files in the ignored `.llm-outputs/`
   directory.
 - NebulaKit is a starter template. People create apps from it with "Use this template". Keep the
@@ -46,6 +59,13 @@ the architecture.
   overrides the operating system. After a toggle, `<picture media="(prefers-color-scheme: dark)">`
   shows the wrong capture. Give both images the same size and the same `alt` text. If the site has
   only one mode, say this beside the single image.
+- A page uses the viewport. Give its root `class="page-fill"` (width up to
+  `--layout-page-max-width`, gutter `--layout-gutter`) and spread the content over columns with
+  `.fit-grid` (cards) or `.split` (a main column and a side column). Do not put a `max-width` on a page
+  root. Only running text keeps a measure (`--layout-prose-max-width`), and a single-purpose card
+  (sign in, reset) stays narrow: list it in `NARROW_ON_PURPOSE` in `tests/unit/layout-width.test.ts`
+  with the reason. Look at the page at 2560 px wide, not only at phone width. See
+  `docs/THEME_SYSTEM.md` "Layout Widths".
 
 ## Security Boundaries
 
@@ -68,6 +88,10 @@ the architecture.
   `docs/CHECKOUT.md`. The money core is proved in `dafny/PaymentCore.dfy`.
 - Minimize PII in APIs and logs. A reveal of PII must be explicit, audited, short-lived, and
   owner-only.
+- Every write that authenticates by the session cookie is refused unless it is same-origin
+  (`originGuardHandler`, `src/lib/server/origin-guard.ts`). Do not add a route-level opt-out. A new
+  machine caller (webhook, cron) goes in `ORIGIN_EXEMPT_PREFIXES` and must not read `locals.user`.
+  `tests/unit/origin-guard.test.ts` enforces both.
 - Parameterize D1 statements. Never put user input into SQL, HTML, redirects, headers, or provider
   requests.
 - Never print, commit, or copy credentials, tokens, secrets, `.dev.vars`, or real Cloudflare resource
@@ -109,6 +133,10 @@ the architecture.
   route, a component, or a renderer. The price on the page, in the JSON-LD, in the feed, and in the cart
   must be one number: take it from `priceNow`. `tests/unit/google-markup.test.ts` fails if they
   disagree. See `docs/GOOGLE_LISTINGS.md`.
+- Staging is a second Pages project with its own D1 and KV (`docs/STAGING.md`). Never deploy it with
+  `wrangler pages deploy --config`: Pages ignores it and reads the live `wrangler.toml`. Use
+  `bun run deploy:staging`; `scripts/lib/staging.mjs` refuses any staging config that shares an id with
+  production. `wrangler.staging.toml` holds real ids and stays out of git.
 - Add a dependency only when its security, runtime, bundle, and maintenance costs are justified.
 
 ## Verification
@@ -133,3 +161,17 @@ verify the behavior and fix the tested contract. A fix in shared history (Guides
 sortalizer) needs a separate audit.
 
 _Add a rule only for a verified failure mode that is not obvious._
+
+## Routing And Downstream Rules
+
+- A link to a server route (a `+server.ts` redirect, an OAuth start, a file download) carries
+  `data-sveltekit-reload`. After hydration the client router matches a plain link against the
+  `[contentType]/[slug]` catch-all, fetches its `__data.json`, gets a 404, and shows Not Found while
+  the server route never runs. A `<form>` post and `window.location.assign()` are not affected. A
+  link under `/api/` does not reach the catch-all, but add the attribute to any other path.
+  Found in Arizona (commit `b44d5b0`, the "Continue with Discord" link).
+- A downstream app keeps its own code in named folders (for example `src/lib/server/<app>/` and
+  `src/routes/admin/<app>/`) and numbers its migrations from `1000`. Template migrations count up
+  from `0001`, so a template release can never take a number the app already used. Do not edit the
+  template's other files for the app; change them in the template and merge. AmmouraKit does this:
+  see its `AGENTS.md` and `docs/KIT_BUGS.md`.

@@ -11,7 +11,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-xs);
-		padding: 0.125rem 0.5rem;
+		padding: var(--spacing-2xs) var(--spacing-sm);
 		border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
 		border-radius: 999px;
 		background: color-mix(in srgb, var(--tone) 14%, var(--color-background));

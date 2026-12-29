@@ -12,6 +12,7 @@
 	`on:recent` (`{ query }`) for you to store; recents come back in `recent`.
 -->
 <script lang="ts">
+	import { isImeComposing } from '$lib/ui/ime';
 	import { createEventDispatcher, tick } from 'svelte';
 	import { isCommandShortcut, nextIndex, uid } from '$lib/ui';
 	import {
@@ -137,6 +138,7 @@
 	}
 
 	function onKeydown(event: KeyboardEvent) {
+		if (isImeComposing(event)) return;
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 			event.preventDefault();
 			const next = nextIndex(active, flat.length, event.key, 'vertical', disabled);
@@ -406,7 +408,7 @@
 	.option {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		min-height: 44px;
 		padding: var(--spacing-sm);
 		border-radius: var(--radius-md);

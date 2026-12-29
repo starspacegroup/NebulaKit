@@ -125,7 +125,7 @@
 	th button {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--spacing-sm);
 		padding: 0;
 		border: 0;
 		background: none;

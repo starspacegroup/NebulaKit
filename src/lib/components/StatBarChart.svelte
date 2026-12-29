@@ -193,8 +193,8 @@
 		transform: translateX(-50%);
 		display: inline-flex;
 		align-items: baseline;
-		gap: 0.3rem;
-		padding: 0.3rem 0.6rem;
+		gap: var(--spacing-xs);
+		padding: var(--spacing-xs) var(--spacing-sm);
 		background: var(--color-surface-elevated, var(--color-surface));
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm, 6px);
@@ -218,7 +218,7 @@
 	.tt-month {
 		font-size: 0.75rem;
 		color: var(--color-text);
-		padding-left: 0.3rem;
+		padding-left: var(--spacing-xs);
 		border-left: 1px solid var(--color-border);
 	}
 

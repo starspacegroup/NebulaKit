@@ -1,6 +1,10 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { getContactFormSubmission, resolveContactFormSubmission } from '$lib/services/contact';
+import {
+	getContactFormSubmission,
+	resolveContactFormSubmission,
+	setContactFormSubmissionSpam
+} from '$lib/services/contact';
 import { requirePermission } from '$lib/server/auth-guards';
 import { isPiiRevealed, maskName, maskEmail, PII_REVEAL_COOKIE } from '$lib/server/pii-mask';
 
@@ -30,5 +34,19 @@ export const actions: Actions = {
 		if (!db) throw error(500, 'Database not available');
 		await resolveContactFormSubmission(db, params.id);
 		throw redirect(302, '/admin/contact-form-submissions');
+	},
+	spam: async ({ platform, params, locals }) => {
+		requirePermission(locals, 'contact');
+		const db = platform?.env?.DB;
+		if (!db) throw error(500, 'Database not available');
+		await setContactFormSubmissionSpam(db, params.id, true);
+		throw redirect(302, '/admin/contact-form-submissions');
+	},
+	notspam: async ({ platform, params, locals }) => {
+		requirePermission(locals, 'contact');
+		const db = platform?.env?.DB;
+		if (!db) throw error(500, 'Database not available');
+		await setContactFormSubmissionSpam(db, params.id, false);
+		throw redirect(302, '/admin/contact-form-submissions?spam=1');
 	}
 };

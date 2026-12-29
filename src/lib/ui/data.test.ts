@@ -408,7 +408,7 @@ describe('CodeBlock', () => {
 		const { container } = render(CodeBlock, {
 			props: { code, filename: 'a.ts', language: 'ts', lineNumbers: true }
 		});
-		const region = screen.getByRole('region', { name: 'a.ts' });
+		const region = screen.getByRole('group', { name: 'a.ts' });
 		expect(region.getAttribute('tabindex')).toBe('0');
 		expect(container.querySelectorAll('.code__line')).toHaveLength(2);
 		expect(container.querySelector('code')?.textContent).toBe('const a = 1;\nconst b = 2;');
@@ -432,7 +432,7 @@ describe('CodeBlock', () => {
 		doc.execCommand = exec;
 		try {
 			const { unmount } = render(CodeBlock, { props: { code: 'x' } });
-			expect(screen.getByRole('region', { name: 'Code' })).toBeTruthy();
+			expect(screen.getByRole('group', { name: 'Code' })).toBeTruthy();
 			await fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
 			await vi.waitFor(() => expect(screen.getByText('Could not copy')).toBeTruthy());
 			expect(screen.getByRole('button', { name: 'Copy failed' })).toBeTruthy();

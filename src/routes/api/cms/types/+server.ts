@@ -4,6 +4,7 @@
  * GET  /api/cms/types - List all content types (syncs registry first)
  * POST /api/cms/types - Create a new user-defined content type
  */
+import { invalidateLayoutChrome } from '$lib/server/layout-chrome';
 import { requirePermission } from '$lib/server/auth-guards';
 import { validateContentTypeInput } from '$lib/cms/utils';
 import { createContentTypeInDB, getContentTypes, syncContentTypes } from '$lib/services/cms';
@@ -72,6 +73,7 @@ export const POST: RequestHandler = async ({ platform, locals, request }) => {
 			throw error(409, 'A content type with this slug already exists');
 		}
 
+		await invalidateLayoutChrome();
 		return json({ contentType }, { status: 201 });
 	} catch (err: any) {
 		if (err?.status) throw err;

@@ -93,6 +93,7 @@ describe('createContactFormSubmission', () => {
 			email: 'ada@example.com',
 			message: 'Hello there',
 			isResolved: false,
+			isSpam: false,
 			createdAt: '2026-01-01 00:00:00'
 		});
 		expect(calls.some((c) => c.sql.includes('INSERT INTO contact_form_submissions'))).toBe(true);
@@ -115,7 +116,7 @@ describe('listContactFormSubmissions', () => {
 		const rows = await listContactFormSubmissions(db);
 		expect(rows).toHaveLength(1);
 		expect(rows[0].isResolved).toBe(false);
-		expect(calls[0].sql).not.toContain('WHERE is_resolved = 0');
+		expect(calls[0].sql).not.toContain('is_resolved = 0');
 		expect(calls[0].args).toEqual([50, 0]);
 	});
 
@@ -123,7 +124,7 @@ describe('listContactFormSubmissions', () => {
 		const calls: Array<{ sql: string; args: unknown[] }> = [];
 		const db = makeDb({ all: () => ({ results: [] }) }, calls);
 		await listContactFormSubmissions(db, { limit: 10, offset: 20, unresolvedOnly: true });
-		expect(calls[0].sql).toContain('WHERE is_resolved = 0');
+		expect(calls[0].sql).toContain('is_resolved = 0');
 		expect(calls[0].args).toEqual([10, 20]);
 	});
 
@@ -143,7 +144,7 @@ describe('countContactFormSubmissions', () => {
 		const calls: Array<{ sql: string; args: unknown[] }> = [];
 		const db = makeDb({ first: () => undefined }, calls);
 		expect(await countContactFormSubmissions(db, { unresolvedOnly: true })).toBe(0);
-		expect(calls[0].sql).toContain('WHERE is_resolved = 0');
+		expect(calls[0].sql).toContain('is_resolved = 0');
 	});
 });
 

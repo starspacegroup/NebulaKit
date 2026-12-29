@@ -28,6 +28,9 @@
 	let partial = true;
 	let billing = 'monthly';
 	let notify = true;
+	// A switch that applies at once but is saved later: `saved` is the stored value.
+	let showAll = false;
+	let savedShowAll = false;
 	let volume = 40;
 	let colour = '#3b82f6';
 
@@ -127,6 +130,8 @@
 <CatalogItem id="switch">
 	<Switch label="Notifications" bind:checked={notify} />
 	<Switch label="Disabled" disabled />
+	<Switch label="Show everyone" bind:checked={showAll} saved={savedShowAll} />
+	<Button size="sm" variant="secondary" on:click={() => (savedShowAll = showAll)}>Save</Button>
 </CatalogItem>
 <CatalogItem id="slider">
 	<div class="stack"><Slider label="Volume" bind:value={volume} unit="%" /></div>

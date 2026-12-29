@@ -291,14 +291,14 @@
 	.sidebar__list,
 	.sidebar__sublist {
 		display: grid;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.sidebar__sublist {
-		margin: 2px 0 var(--spacing-xs) calc(var(--spacing-sm) + 0.75rem);
+		margin: var(--spacing-2xs) 0 var(--spacing-xs) calc(var(--spacing-sm) + var(--spacing-smd));
 		padding-left: var(--spacing-sm);
 		border-left: 1px solid var(--color-border);
 	}
@@ -376,7 +376,7 @@
 	.sidebar__badge {
 		flex: 0 0 auto;
 		min-width: 1.25rem;
-		padding: 0 0.375rem;
+		padding: 0 var(--spacing-sm);
 		border-radius: 999px;
 		background: var(--color-primary-solid);
 		color: var(--color-on-solid);
@@ -427,7 +427,7 @@
 		display: none;
 		width: max-content;
 		max-width: 14rem;
-		padding: 0.375rem 0.625rem;
+		padding: var(--spacing-sm) var(--spacing-smd);
 		border-radius: var(--radius-sm);
 		background: var(--color-text);
 		color: var(--color-background);
@@ -464,7 +464,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-sm);
-		padding: 0.5rem 0.875rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);

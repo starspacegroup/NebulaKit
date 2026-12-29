@@ -2,6 +2,11 @@
 
 This project uses **Cloudflare D1 migrations** with automatic tracking. D1 records which migrations have been applied in a `d1_migrations` table so they are never re-run.
 
+> **Apps made from this template** number their own migrations from `1000` (`1000_orders_extra.sql`),
+> so a template release can never take a number the app already used. `check:migrations` accepts any
+> four-digit number and rejects a number used twice. Keep the app's code in named folders too (see
+> `AGENTS.md`, "Routing And Downstream Rules").
+
 ## CRITICAL RULES FOR AI ASSISTANTS / LLMs
 
 > **NEVER modify a migration file that has already been applied in production.**

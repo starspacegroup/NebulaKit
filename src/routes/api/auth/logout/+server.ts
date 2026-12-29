@@ -1,5 +1,6 @@
 import { deleteSession } from '$lib/utils/db';
 import { redirect } from '@sveltejs/kit';
+import { logoutTarget } from '$lib/utils/logout-target';
 import type { RequestHandler } from './$types';
 
 // Revoke the session row so a copied cookie cannot be replayed after logout,
@@ -22,14 +23,23 @@ async function endSession(
 	cookies.delete('session', { path: '/' });
 }
 
-// POST - Logout user
-export const POST: RequestHandler = async ({ cookies, platform }) => {
+// POST - Logout user. A `next` form field (the page the visitor was on) decides where they land:
+// the same page if it is public, the login page with a way back if it is not (logout-target.ts).
+export const POST: RequestHandler = async ({ cookies, platform, request }) => {
 	await endSession(cookies, platform);
-	throw redirect(302, '/auth/login');
+	let next: string | null = null;
+	try {
+		const form = await request?.formData();
+		const value = form?.get('next');
+		next = typeof value === 'string' ? value : null;
+	} catch {
+		// No form body: the plain redirect.
+	}
+	throw redirect(302, logoutTarget(next));
 };
 
 // GET - Logout user (for convenience)
-export const GET: RequestHandler = async ({ cookies, platform }) => {
+export const GET: RequestHandler = async ({ cookies, platform, url }) => {
 	await endSession(cookies, platform);
-	throw redirect(302, '/auth/login');
+	throw redirect(302, logoutTarget(url?.searchParams.get('next')));
 };

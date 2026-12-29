@@ -216,7 +216,7 @@
 	.menubar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 2px;
+		gap: var(--spacing-2xs);
 		width: fit-content;
 		max-width: 100%;
 		padding: var(--spacing-xs);

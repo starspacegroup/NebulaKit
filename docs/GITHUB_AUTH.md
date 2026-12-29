@@ -109,7 +109,7 @@ GITHUB_OWNER_ID = "583231"  # Replace with your actual GitHub user ID
 - `GITHUB_CLIENT_ID`: Your GitHub OAuth App Client ID
 - `GITHUB_CLIENT_SECRET`: Your GitHub OAuth App Client Secret
 - `GITHUB_OWNER_ID`: Your GitHub user ID (numeric) - **only this user can access /admin**
-- `SESSION_SECRET`: Random secret used to sign opaque session and OAuth-state cookies
+- `SESSION_SECRET`: Random secret used to sign opaque session and OAuth-state cookies (the state cookie is `__Host-oauth_state_github` on https, `oauth_state_github` on plain http)
 - `SETUP_SECRET`: Separate bearer secret accepted only during first-time bootstrap
 
 ⚠️ **Important:** Without setting `GITHUB_OWNER_ID`, you will be able to log in with GitHub, but `isOwner` will be `false` and you won't have admin access.

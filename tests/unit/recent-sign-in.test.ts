@@ -9,6 +9,8 @@ import { GET as discordCallback } from '../../src/routes/api/auth/discord/callba
 import { GET as discordStart } from '../../src/routes/api/auth/discord/+server';
 import { GET as githubCallback } from '../../src/routes/api/auth/github/callback/+server';
 import { GET as githubStart } from '../../src/routes/api/auth/github/+server';
+import { GET as googleCallback } from '../../src/routes/api/auth/google/callback/+server';
+import { GET as googleStart } from '../../src/routes/api/auth/google/+server';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
 
 const user = createSessionUser({ id: 'u1', email: 'u1@example.com' });
@@ -40,7 +42,9 @@ function platform(db: D1Database) {
 			GITHUB_CLIENT_ID: 'id',
 			GITHUB_CLIENT_SECRET: 's',
 			DISCORD_CLIENT_ID: 'id',
-			DISCORD_CLIENT_SECRET: 's'
+			DISCORD_CLIENT_SECRET: 's',
+			GOOGLE_CLIENT_ID: 'id',
+			GOOGLE_CLIENT_SECRET: 's'
 		}
 	} as unknown as App.Platform;
 }
@@ -66,7 +70,8 @@ async function redirectOf(run: () => unknown): Promise<{ status: number; locatio
 
 describe.each([
 	['github', githubStart, githubCallback],
-	['discord', discordStart, discordCallback]
+	['discord', discordStart, discordCallback],
+	['google', googleStart, googleCallback]
 ] as const)('linking %s needs a recent sign-in', (name, start, callback) => {
 	const event = (db: D1Database, cookies: ReturnType<typeof jar>, query: string) =>
 		({

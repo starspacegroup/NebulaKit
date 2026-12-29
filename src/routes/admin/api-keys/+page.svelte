@@ -116,7 +116,7 @@
 	.api-keys {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--spacing-md);
 		color: var(--color-text);
 	}
 	p {
@@ -126,8 +126,8 @@
 	.created {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
+		gap: var(--spacing-smd);
+		padding: var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
@@ -145,14 +145,14 @@
 	fieldset {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1rem;
+		gap: var(--spacing-sm) var(--spacing-md);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 	}
 	label {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--spacing-xs);
 	}
 	label.scope {
 		flex-direction: row;
@@ -160,7 +160,7 @@
 	}
 	input,
 	select {
-		padding: 0.4rem;
+		padding: var(--spacing-sm);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--color-background);
@@ -168,7 +168,7 @@
 	}
 	button {
 		align-self: flex-start;
-		padding: 0.5rem 1rem;
+		padding: var(--spacing-sm) var(--spacing-md);
 		border: none;
 		border-radius: var(--radius-md);
 		background: var(--color-primary-solid);
@@ -189,7 +189,7 @@
 	th,
 	td {
 		text-align: left;
-		padding: 0.5rem;
+		padding: var(--spacing-sm);
 		border-bottom: 1px solid var(--color-border);
 	}
 	tr.revoked td {

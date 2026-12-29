@@ -70,7 +70,8 @@ describe('Profile Page', () => {
 				loginEmails: ['test@example.com'],
 				configuredProviders: {
 					github: false,
-					discord: false
+					discord: false,
+					google: false
 				},
 				devAuthSimulationEnabled: false,
 				timeZonePersonal: 'auto',

@@ -105,7 +105,7 @@
 	}
 
 	.dialog__close {
-		padding: 0 0.5rem;
+		padding: 0 var(--spacing-sm);
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: transparent;

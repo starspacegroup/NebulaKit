@@ -245,7 +245,7 @@
 
 	.integration__perms ul {
 		margin: 0;
-		padding-inline-start: 1.25rem;
+		padding-inline-start: var(--spacing-mdl);
 		font-size: 0.875rem;
 	}
 

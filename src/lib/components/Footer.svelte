@@ -80,6 +80,7 @@
 					<ul class="footer-links">
 						<li><a href="/privacy">Privacy Policy</a></li>
 						<li><a href="/terms">Terms of Service</a></li>
+						<li><a href="/accessibility">Accessibility</a></li>
 					</ul>
 				</div>
 			</nav>
