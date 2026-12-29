@@ -56,7 +56,8 @@
 	</dl>
 
 	<h2>Lines</h2>
-	<div class="table-wrap">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div class="table-wrap" role="region" aria-label="Order lines table" tabindex="0">
 		<table>
 			<caption class="sr-only">Order lines</caption>
 			<thead>
@@ -112,7 +113,8 @@
 	{#if data.events.length === 0}
 		<p class="note">Stripe has not reported anything about this order yet.</p>
 	{:else}
-		<div class="table-wrap">
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="table-wrap" role="region" aria-label="Payment history table" tabindex="0">
 			<table>
 				<caption class="sr-only">Payment history from Stripe</caption>
 				<thead>
@@ -159,7 +161,8 @@
 	a {
 		color: var(--color-primary);
 	}
-	a:focus-visible {
+	a:focus-visible,
+	.table-wrap:focus-visible {
 		outline: 3px solid var(--color-primary);
 		outline-offset: 2px;
 	}
