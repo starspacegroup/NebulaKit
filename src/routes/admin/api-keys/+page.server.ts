@@ -8,6 +8,7 @@ import {
 	revokeApiKey
 } from '@nebulakit/security';
 import { requirePermission } from '$lib/server/auth-guards';
+import { findValidSession } from '$lib/utils/db';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
@@ -36,7 +37,7 @@ export const load: PageServerLoad = async ({ locals, platform }) => {
 const EXPIRY_DAYS = new Set(['7', '30', '90', '365', 'never']);
 
 export const actions: Actions = {
-	create: async ({ locals, platform, request }) => {
+	create: async ({ locals, platform, request, cookies }) => {
 		const user = requirePermission(locals, 'api-keys');
 		const db = database(platform);
 		const form = await request.formData();
@@ -54,8 +55,16 @@ export const actions: Actions = {
 			name,
 			scopes: scopes as never,
 			expiresAt,
-			createdBy: user.id
+			// The person at the keyboard: during an impersonation that is not the user shown.
+			createdBy: user.impersonator?.id ?? user.id
 		});
+		// Checked after the insert. A session ended while this request ran (an email claim does
+		// that) gets no key; one ended later has the key revoked with it.
+		const session = cookies.get('session');
+		if (!session || !(await findValidSession(db, session))) {
+			await revokeApiKey(db, record.id);
+			return fail(401, { error: 'Your session ended. Sign in again.' });
+		}
 		// Shown once, here, and never again.
 		return { created: { key, name: record.name } };
 	},
