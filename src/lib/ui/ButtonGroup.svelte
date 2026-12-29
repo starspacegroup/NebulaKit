@@ -18,6 +18,12 @@
 		max-width: 100%;
 	}
 
+	/* On a narrow screen a row that cannot fit drops buttons to the next line
+	   rather than pushing the page sideways. */
+	.button-group--horizontal {
+		flex-wrap: wrap;
+	}
+
 	.button-group--vertical {
 		flex-direction: column;
 	}
