@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readJsonObject } from '../../src/lib/server/request-body';
 import { POST as login } from '../../src/routes/api/auth/login/+server';
 import { POST as signup } from '../../src/routes/api/auth/signup/+server';
 import { POST as merge } from '../../src/routes/api/auth/merge/+server';
 import { POST as password } from '../../src/routes/api/auth/password/+server';
+
+// These tests are about the flow itself: treat the session as recently signed in.
+// The gate has its own tests in recent-sign-in.test.ts.
+vi.mock('../../src/lib/server/password-change', async (original) => ({
+	...(await original<typeof import('../../src/lib/server/password-change')>()),
+	mayAddLogin: async () => true
+}));
 
 const post = (body: string) => new Request('http://localhost/x', { method: 'POST', body });
 
@@ -23,6 +30,7 @@ describe('auth endpoints with a bad body', () => {
 	};
 	const event = (raw: string) =>
 		({
+			cookies: { get: () => 'token' },
 			platform: { env: { DB: db } },
 			request: post(raw),
 			url: new URL('http://localhost/x'),

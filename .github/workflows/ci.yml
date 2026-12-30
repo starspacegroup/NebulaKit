@@ -28,7 +28,7 @@ jobs:
       # Vitest runs on Node, and the shop/builder/API suites use `node:sqlite`
       # (tests/helpers/sqlite-d1.ts), which the runner's default Node lacks.
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -88,7 +88,7 @@ jobs:
         run: bun run test:coverage
 
       - name: Upload coverage reports
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           directory: ./coverage
           fail_ci_if_error: false
@@ -108,6 +108,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The runner image ships packages.microsoft.com as an apt source. When that host
+      # answers 403, `apt-get update` fails and `playwright install --with-deps` exits 100
+      # before it installs anything. Nothing here needs a Microsoft package, so drop the source.
+      - name: Remove the unused Microsoft apt source
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.* /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps
 
@@ -122,7 +128,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/

@@ -5,6 +5,8 @@ import { emptyPage, getPage, savePage } from '@nebulakit/builder';
 import { createProduct } from '@nebulakit/commerce';
 import { createSqliteD1 } from '../helpers/sqlite-d1';
 import * as apiKeys from '../../src/routes/admin/api-keys/+page.server';
+import { claimByEmail } from '../../src/lib/server/email-claim';
+import { createAuthSession } from '../../src/lib/utils/db';
 import * as pagesAdmin from '../../src/routes/admin/pages/+page.server';
 import * as pageEdit from '../../src/routes/admin/pages/[slug]/+page.server';
 import * as publicPage from '../../src/routes/p/[slug]/+page.server';
@@ -20,8 +22,12 @@ const admin = {
 };
 
 let db: D1Database;
-beforeEach(() => {
+/** The signed-in person's live session cookie. */
+let session: string;
+beforeEach(async () => {
 	db = createSqliteD1();
+	await db.prepare("INSERT INTO users (id, email) VALUES ('o', 'o@x'), ('a', 'a@x')").run();
+	session = await createAuthSession(db, { id: 'o' } as never);
 });
 
 function form(entries: Array<[string, string]>) {
@@ -35,7 +41,8 @@ function event(
 	extra: Record<string, unknown> = {},
 	env: Record<string, unknown> = { DB: db }
 ) {
-	return { locals: { user }, platform: { env }, ...extra } as never;
+	const cookies = { get: () => session };
+	return { locals: { user }, platform: { env }, cookies, ...extra } as never;
 }
 
 async function status(promise: unknown) {
@@ -48,6 +55,35 @@ async function status(promise: unknown) {
 }
 
 describe('/admin/api-keys', () => {
+	const request = () =>
+		form([
+			['name', 'Agent'],
+			['scopes', 'site:read']
+		]);
+
+	it('leaves no working key when the account is claimed during the request', async () => {
+		const late = request();
+		const body = await late.formData();
+		late.formData = async () => {
+			await claimByEmail(db, 'o', 'o@x');
+			return body;
+		};
+		const result = (await apiKeys.actions.create(event(owner, { request: late }))) as {
+			status: number;
+		};
+		expect(result.status).toBe(401);
+		const keys = await listApiKeys(db);
+		expect(keys.filter((k) => !k.revokedAt)).toEqual([]);
+	});
+
+	it('records the real person on a key made while impersonating', async () => {
+		const shown = { ...owner, id: 'a', impersonator: { id: 'o', login: 'owner' } };
+		await apiKeys.actions.create(event(shown, { request: request() }));
+		expect((await listApiKeys(db))[0].createdBy).toBe('o');
+		await claimByEmail(db, 'o', 'o@x');
+		expect((await listApiKeys(db))[0].revokedAt).toBeTruthy();
+	});
+
 	it('is owner-only and needs the database', async () => {
 		expect(await status(apiKeys.load(event(admin)))).toBe(403);
 		expect(await status(apiKeys.load(event(undefined)))).toBe(401);

@@ -1,6 +1,12 @@
-import { createAuthSession, replaceAuthSession } from '$lib/utils/db';
+import { shutOut } from '$lib/server/email-claim';
+import {
+	createAuthSession,
+	deleteSession,
+	getAuthSession,
+	replaceAuthSession
+} from '$lib/utils/db';
 import { resolveOwnerStatus, type AuthIdentityRecord } from '$lib/utils/auth-identity';
-import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import { publicOrigin } from '$lib/utils/public-origin';
 import type { D1Database } from '@cloudflare/workers-types';
 import type { OAuthProvider } from '$lib/utils/oauth-state';
@@ -18,6 +24,8 @@ interface FinalizeOAuthLoginOptions {
 	userId: string;
 	currentSessionToken?: string;
 	linkedProvider?: OAuthProvider;
+	/** The provider login to check once the session exists; see shutOut. */
+	login?: { provider: OAuthProvider; providerAccountId: string };
 }
 
 /**
@@ -35,7 +43,8 @@ export async function finalizeOAuthLogin({
 	method,
 	userId,
 	currentSessionToken,
-	linkedProvider
+	linkedProvider,
+	login
 }: FinalizeOAuthLoginOptions): Promise<Response> {
 	const user = await db
 		.prepare(
@@ -62,9 +71,30 @@ export async function finalizeOAuthLogin({
 		isOwner,
 		isAdmin: user.is_admin === 1 || isOwner
 	});
+	// Linking a provider is not a sign-in: the new session keeps the old sign-in time.
+	const payload = linkedProvider
+		? {
+				...sessionUser,
+				signedInAt: currentSessionToken
+					? (await getAuthSession(db, currentSessionToken))?.signedInAt
+					: undefined
+			}
+		: justSignedIn(sessionUser);
 	const sessionToken = currentSessionToken
-		? await replaceAuthSession(db, sessionUser, currentSessionToken, 7)
-		: await createAuthSession(db, sessionUser, 7);
+		? await replaceAuthSession(db, payload, currentSessionToken, 7)
+		: await createAuthSession(db, payload, 7);
+	const refused = () =>
+		new Response(null, {
+			status: 302,
+			headers: { Location: new URL('/auth/login?error=oauth_failed', url.origin).toString() }
+		});
+	// The session being replaced was ended while we were with the provider.
+	if (!sessionToken) return refused();
+	// After the session exists, so a claim from here on ends it like any other.
+	if (login && (await shutOut(db, userId, login.provider, login.providerAccountId))) {
+		await deleteSession(db, sessionToken);
+		return refused();
+	}
 	if (method && !linkedProvider)
 		await trackSignIn(platform, request, { method, success: true, userId });
 	if (isOwner && platform.env.KV) {

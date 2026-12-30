@@ -83,7 +83,9 @@ describe('Account Merge Service', () => {
 			await mergeAccounts(mockDB as any, 'source-user-id', 'target-user-id');
 
 			// The source's sessions are dropped, not moved onto the target.
-			expect(mockPrepare).toHaveBeenCalledWith('DELETE FROM sessions WHERE user_id = ?');
+			expect(mockPrepare).toHaveBeenCalledWith(
+				expect.stringContaining('DELETE FROM sessions WHERE user_id = ?')
+			);
 		});
 
 		it('should delete the source user after transferring data', async () => {

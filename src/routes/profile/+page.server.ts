@@ -34,7 +34,8 @@ export const load: PageServerLoad = async ({ locals, platform, url, cookies }) =
 
 			if (!hasGitHubConnection && canRestoreLegacyGithubLink) {
 				const userRecord = await platform.env.DB.prepare(
-					'SELECT github_login FROM users WHERE id = ?'
+					// Not once the address is confirmed: the id may be whoever made the account.
+					'SELECT github_login FROM users WHERE id = ? AND email_verified_at IS NULL'
 				)
 					.bind(locals.user.id)
 					.first<{ github_login: string | null }>();
@@ -42,9 +43,10 @@ export const load: PageServerLoad = async ({ locals, platform, url, cookies }) =
 				if (userRecord?.github_login) {
 					await platform.env.DB.prepare(
 						`INSERT INTO oauth_accounts (id, user_id, provider, provider_account_id, created_at)
-						 VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`
+						 SELECT ?, ?, ?, ?, CURRENT_TIMESTAMP
+						 WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND email_verified_at IS NULL)`
 					)
-						.bind(crypto.randomUUID(), locals.user.id, 'github', locals.user.id)
+						.bind(crypto.randomUUID(), locals.user.id, 'github', locals.user.id, locals.user.id)
 						.run();
 
 					connectedAccounts = [

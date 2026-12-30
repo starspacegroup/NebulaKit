@@ -1,5 +1,6 @@
 import { fetchWithTimeout } from '$lib/server/outbound';
 import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
+import { mayAddLogin } from '$lib/server/password-change';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { applyDiscordProfile } from '$lib/server/discord-profile';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
@@ -57,6 +58,13 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 	if (pendingTransaction.intent === 'link' && existingUser?.id !== pendingTransaction.userId) {
 		throw redirect(302, '/auth/login?error=invalid_state');
 	}
+	// Checked again here: the recent sign-in may have run out while at the provider.
+	if (
+		pendingTransaction.intent === 'link' &&
+		!(await mayAddLogin(db, currentSessionToken || undefined))
+	) {
+		throw redirect(302, '/profile?error=sign_in_again');
+	}
 
 	try {
 		const { clientId, clientSecret } = await getAuthProviderCredentials(platform, 'discord');
@@ -99,7 +107,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const providerUserId = `discord_${discordUser.id}`;
 		const emailPolicy = discordEmailPolicy(discordUser);
 
-		const { userId, linkedProvider } = await reconcileOAuthAccount({
+		const { userId, linkedProvider, login } = await reconcileOAuthAccount({
 			db,
 			provider: 'discord',
 			providerAccountId: discordUser.id,
@@ -109,6 +117,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			// email take that account over, so only a verified address may match.
 			email: emailPolicy.matchEmail,
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
+			linkingSessionToken: currentSessionToken || undefined,
 			createUser: async (id) => {
 				// Discord cannot bootstrap ownership; privilege comes from a canonical linked account.
 				await redirectUnlessSignupAllowed(platform, {
@@ -142,7 +151,8 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			method: 'discord',
 			userId,
 			currentSessionToken: linkedProvider ? currentSessionToken || undefined : undefined,
-			linkedProvider
+			linkedProvider,
+			login
 		});
 	} catch (error) {
 		if (isRedirect(error)) throw error;

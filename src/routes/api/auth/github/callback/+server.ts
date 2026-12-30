@@ -1,5 +1,7 @@
 import { fetchWithTimeout } from '$lib/server/outbound';
 import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
+import { mayAddLogin } from '$lib/server/password-change';
+import { confirmedGitHubEmail } from '$lib/utils/github-identity';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
@@ -57,6 +59,13 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 	if (pendingTransaction.intent === 'link' && existingUser?.id !== pendingTransaction.userId) {
 		throw redirect(302, '/auth/login?error=invalid_state');
 	}
+	// Checked again here: the recent sign-in may have run out while at the provider.
+	if (
+		pendingTransaction.intent === 'link' &&
+		!(await mayAddLogin(db, currentSessionToken || undefined))
+	) {
+		throw redirect(302, '/profile?error=sign_in_again');
+	}
 
 	try {
 		const { clientId, clientSecret } = await getAuthProviderCredentials(platform, 'github');
@@ -101,14 +110,28 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		if (!userResponse.ok) throw redirect(302, '/auth/login?error=user_fetch_failed');
 		const githubUser = await userResponse.json();
 		const providerAccountId = githubUser.id.toString();
+		// The profile does not say the address is confirmed; the address list does.
+		let confirmedEmail: string | null = null;
+		if (githubUser.email) {
+			const emailsResponse = await fetchWithTimeout('https://api.github.com/user/emails', {
+				headers: {
+					Authorization: `Bearer ${accessToken}`,
+					Accept: 'application/vnd.github.v3+json',
+					'User-Agent': site.name
+				}
+			});
+			if (!emailsResponse.ok) throw redirect(302, '/auth/login?error=user_fetch_failed');
+			confirmedEmail = confirmedGitHubEmail(githubUser.email, await emailsResponse.json());
+		}
 
-		const { userId, linkedProvider } = await reconcileOAuthAccount({
+		const { userId, linkedProvider, login } = await reconcileOAuthAccount({
 			db,
 			provider: 'github',
 			providerAccountId,
 			legacyUserId: providerAccountId,
-			email: githubUser.email,
+			email: confirmedEmail,
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
+			linkingSessionToken: currentSessionToken || undefined,
 			createUser: async (id) => {
 				const isOwner = await resolveOwnerStatus(platform, {
 					id,
@@ -125,7 +148,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 					)
 					.bind(
 						id,
-						githubUser.email || `${githubUser.login}@github.local`,
+						confirmedEmail || `${githubUser.login}@github.local`,
 						githubUser.name,
 						githubUser.login,
 						githubUser.avatar_url,
@@ -161,7 +184,8 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			method: 'github',
 			userId,
 			currentSessionToken: linkedProvider ? currentSessionToken || undefined : undefined,
-			linkedProvider
+			linkedProvider,
+			login
 		});
 	} catch (error) {
 		if (isRedirect(error)) throw error;

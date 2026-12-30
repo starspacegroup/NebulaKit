@@ -150,14 +150,15 @@ export async function createAuthSession(
  * Create a fresh auth session and revoke a previous token as one D1
  * transaction — the opaque-scheme sibling of replaceSession, used when a
  * logged-in user re-authenticates (OAuth link flows) so the superseded cookie
- * cannot be replayed.
+ * cannot be replayed. Returns null, writing nothing, if the previous session has
+ * already ended: replacing it must never bring it back.
  */
 export async function replaceAuthSession(
 	db: D1Database,
 	user: SessionUser,
 	previousToken: string,
 	expiresInDays: number = 7
-): Promise<string> {
+): Promise<string | null> {
 	const token = createSessionToken();
 	const [id, previousId] = await Promise.all([
 		hashSessionToken(token),
@@ -166,14 +167,18 @@ export async function replaceAuthSession(
 	const expiresAt = new Date();
 	expiresAt.setDate(expiresAt.getDate() + expiresInDays);
 
-	await db.batch([
-		db
-			.prepare('INSERT INTO sessions (id, user_id, expires_at, data) VALUES (?, ?, ?, ?)')
-			.bind(id, user.id, expiresAt.toISOString(), JSON.stringify(user)),
-		db.prepare('DELETE FROM sessions WHERE id = ?').bind(previousId)
-	]);
+	const [inserted] =
+		(await db.batch([
+			db
+				.prepare(
+					`INSERT INTO sessions (id, user_id, expires_at, data)
+					 SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessions WHERE id = ?)`
+				)
+				.bind(id, user.id, expiresAt.toISOString(), JSON.stringify(user), previousId),
+			db.prepare('DELETE FROM sessions WHERE id = ?').bind(previousId)
+		])) ?? [];
 
-	return token;
+	return inserted?.meta?.changes === 0 ? null : token;
 }
 
 /**

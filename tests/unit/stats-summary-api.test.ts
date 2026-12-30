@@ -113,7 +113,7 @@ describe('GET /api/stats/summary', () => {
 
 		expect(response.status).toBe(200);
 		expect(response.headers.get('cache-control')).toBe('no-store');
-		expect(loadStatsSummary).toHaveBeenCalledWith(db, 7);
+		expect(loadStatsSummary).toHaveBeenCalledWith(db, 7, expect.any(Date), undefined);
 
 		const body = await response.json();
 		expect(body).toMatchObject({
@@ -129,7 +129,26 @@ describe('GET /api/stats/summary', () => {
 		const { token } = await issueStatsToken(kv as never);
 
 		await GET(createEvent({ kv, authorization: `Bearer ${token}`, search: '?window=45' }));
-		expect(loadStatsSummary).toHaveBeenLastCalledWith(expect.anything(), 30);
+		expect(loadStatsSummary).toHaveBeenLastCalledWith(
+			expect.anything(),
+			30,
+			expect.any(Date),
+			undefined
+		);
+	});
+
+	it("buckets in the reader's zone, and ignores one that is not a zone", async () => {
+		vi.mocked(loadStatsSummary).mockResolvedValue(SUMMARY as never);
+		const kv = createKv();
+		const { token } = await issueStatsToken(kv as never);
+		const ask = (tz: string) =>
+			GET(createEvent({ kv, authorization: `Bearer ${token}`, search: `?window=7&tz=${tz}` }));
+		const zone = () => vi.mocked(loadStatsSummary).mock.lastCall?.[3];
+
+		await ask('america/phoenix');
+		expect(zone()).toBe('America/Phoenix');
+		await ask('%2B05%3A00');
+		expect(zone()).toBeUndefined();
 	});
 
 	it('answers 500 when the core counts throw', async () => {

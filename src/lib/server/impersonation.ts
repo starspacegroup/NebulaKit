@@ -15,7 +15,7 @@ import {
 } from '$lib/access/impersonation';
 import { effectiveRole } from '$lib/access/roles';
 import { resolveOwnerStatus } from '$lib/utils/auth-identity';
-import { createAuthSession, deleteSession } from '$lib/utils/db';
+import { deleteSession, replaceAuthSession } from '$lib/utils/db';
 import { createSessionUser, type SessionUser } from '$lib/utils/session';
 
 export const IMPERSONATION_DAYS = 1;
@@ -105,34 +105,44 @@ export function impersonationPayload(target: SessionUser, actorId: string): Sess
 	return { ...target, impersonatorId: actorId };
 }
 
-/** Start: a fresh session as `target`, and the actor's own session is retired. */
+/**
+ * Start: a fresh session as `target` in place of the actor's own, in one step. Null when the
+ * actor's session ended in the meantime.
+ */
 export async function openImpersonationSession(
 	db: D1Database,
 	target: SessionUser,
 	actorId: string,
 	actorSessionToken: string | undefined
-): Promise<string> {
-	const token = await createAuthSession(
+): Promise<string | null> {
+	if (!actorSessionToken) return null;
+	return replaceAuthSession(
 		db,
 		impersonationPayload(target, actorId),
+		actorSessionToken,
 		IMPERSONATION_DAYS
 	);
-	if (actorSessionToken) await deleteSession(db, actorSessionToken).catch(() => {});
-	return token;
 }
 
-/** Stop: rebuild the actor's session from their CURRENT row; the impersonation row is deleted. */
+/**
+ * Stop: rebuild the actor's session from their CURRENT row in place of the impersonation row.
+ * Null when the actor is gone, or the impersonation was ended in the meantime.
+ */
 export async function restoreActorSession(
 	db: D1Database,
 	platform: App.Platform | undefined,
 	actorId: string,
 	impersonationToken: string | undefined
 ): Promise<string | null> {
-	if (impersonationToken) await deleteSession(db, impersonationToken).catch(() => {});
+	if (!impersonationToken) return null;
 	const actor = await loadActor(db, platform, actorId);
-	if (!actor) return null;
-	return createAuthSession(
+	if (!actor) {
+		await deleteSession(db, impersonationToken).catch(() => {});
+		return null;
+	}
+	return replaceAuthSession(
 		db,
-		createSessionUser({ ...actor.row, isOwner: actor.isOwner, isAdmin: actor.role !== 'user' })
+		createSessionUser({ ...actor.row, isOwner: actor.isOwner, isAdmin: actor.role !== 'user' }),
+		impersonationToken
 	);
 }

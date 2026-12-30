@@ -1,6 +1,13 @@
 import { webcrypto } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// These tests are about the flow itself: treat the session as recently signed in.
+// The gate has its own tests in recent-sign-in.test.ts.
+vi.mock('../../src/lib/server/password-change', async (original) => ({
+	...(await original<typeof import('../../src/lib/server/password-change')>()),
+	mayAddLogin: async () => true
+}));
+
 type OAuthProvider = 'github' | 'discord';
 
 const LOCAL = new URL('http://localhost/');
@@ -17,6 +24,9 @@ function importOAuthCallback(provider: OAuthProvider) {
 		? import('../../src/routes/api/auth/github/callback/+server')
 		: import('../../src/routes/api/auth/discord/callback/+server');
 }
+
+// GitHub's address list is taken as confirming the profile address (email-claim.test.ts).
+vi.mock('$lib/utils/github-identity', () => ({ confirmedGitHubEmail: (email: string) => email }));
 
 describe('OAuth state security', () => {
 	beforeEach(() => {
@@ -101,6 +111,8 @@ describe('OAuth state security', () => {
 			await import('../../src/lib/utils/oauth-state');
 		const first = vi
 			.fn()
+			// The email list.
+			.mockResolvedValue({ ok: true, json: async () => [] })
 			.mockResolvedValueOnce({ intent: 'login', user_id: null, session_id: null })
 			.mockResolvedValueOnce(null);
 		const prepare = vi.fn((sql: string) => ({
@@ -539,6 +551,8 @@ describe('OAuth state security', () => {
 				'fetch',
 				vi
 					.fn()
+					// The email list.
+					.mockResolvedValue({ ok: true, json: async () => [] })
 					.mockResolvedValueOnce({
 						ok: true,
 						json: vi.fn().mockResolvedValue({ access_token: 'provider-token' })

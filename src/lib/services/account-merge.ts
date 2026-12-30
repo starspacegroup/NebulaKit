@@ -45,7 +45,9 @@ interface D1Result<T = unknown> {
 export async function mergeAccounts(
 	db: D1Database,
 	sourceUserId: string,
-	targetUserId: string
+	targetUserId: string,
+	/** Run first in the same transaction; a failing one undoes the whole merge. */
+	guards: D1PreparedStatement[] = []
 ): Promise<void> {
 	console.log(`[Account Merge] Merging user ${sourceUserId} into ${targetUserId}`);
 
@@ -72,7 +74,7 @@ export async function mergeAccounts(
 	const sourceIsAdmin = sourceUser?.is_admin === 1;
 
 	// Prepare batch statements for atomic transfer of all data
-	const statements: D1PreparedStatement[] = [];
+	const statements: D1PreparedStatement[] = [...guards];
 
 	// Transfer oauth_accounts (except for ones that would cause duplicates)
 	// We update user_id where it won't conflict with existing links
@@ -91,13 +93,29 @@ export async function mergeAccounts(
 
 	// Drop the source's sessions instead of moving them: a browser still signed in
 	// as the source would otherwise wake up holding the target's privileges.
-	statements.push(db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(sourceUserId));
+	// Also the ones it opened as somebody else: a request still running in one of those must not
+	// go on to write under the source's name.
+	statements.push(
+		db
+			.prepare(
+				`DELETE FROM sessions WHERE user_id = ?
+				 OR (json_valid(data) AND json_extract(data, '$.impersonatorId') = ?)`
+			)
+			.bind(sourceUserId, sourceUserId)
+	);
 
 	// Keep the source's content attributed to someone. author_id is ON DELETE SET
 	// NULL, so deleting the source would silently orphan every item it wrote.
 	statements.push(
 		db
 			.prepare('UPDATE content_items SET author_id = ? WHERE author_id = ?')
+			.bind(targetUserId, sourceUserId)
+	);
+
+	// API keys follow their maker, so that revoking the target's keys reaches them.
+	statements.push(
+		db
+			.prepare('UPDATE api_keys SET created_by = ? WHERE created_by = ?')
 			.bind(targetUserId, sourceUserId)
 	);
 

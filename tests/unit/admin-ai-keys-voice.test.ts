@@ -230,7 +230,7 @@ describe('AI Keys Voice Chat Configuration', () => {
 			};
 
 			const mockLocals = {
-				user: { id: 'user-1' }
+				user: { id: 'user-1', isOwner: true }
 			};
 
 			// Mock OpenAI API response
@@ -278,7 +278,7 @@ describe('AI Keys Voice Chat Configuration', () => {
 			};
 
 			const mockLocals = {
-				user: { id: 'user-1' }
+				user: { id: 'user-1', isOwner: true }
 			};
 
 			const { POST } = await import('../../src/routes/api/chat/voice/session/+server.js');
@@ -316,7 +316,7 @@ describe('AI Keys Voice Chat Configuration', () => {
 			};
 
 			const mockLocals = {
-				user: { id: 'user-1' }
+				user: { id: 'user-1', isOwner: true }
 			};
 
 			// Mock OpenAI API response

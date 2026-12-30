@@ -194,8 +194,9 @@ describe('the auth hook re-reads the actor on every request', () => {
 
 describe('start and stop', () => {
 	it('an admin with users-manage signs in as a user, audited with the real actor', async () => {
-		const actor = (await hook(await sessionFor('adm'))).user;
-		const res = await call(start, { user: actor, id: 'bob', token: 'old' });
+		const own = await sessionFor('adm');
+		const actor = (await hook(own)).user;
+		const res = await call(start, { user: actor, id: 'bob', token: own });
 		expect(res.status).toBe(200);
 		expect(issuedToken()).toMatch(/^[\w-]{20,}$/);
 		expect(await audits()).toEqual([
@@ -225,13 +226,14 @@ describe('start and stop', () => {
 		const rows = await audits();
 		expect(rows.length).toBeGreaterThanOrEqual(5);
 		expect(rows.every((r: any) => r.action === 'user.impersonate_denied')).toBe(true);
-		const a = await call(start, { user: sa, id: 'adm' });
+		const a = await call(start, { user: sa, id: 'adm', token: await sessionFor('sa') });
 		expect(a.status).toBe(200);
 	});
 
 	it('stop restores the actor from the CURRENT row and deletes the impersonation session', async () => {
-		const adm = (await hook(await sessionFor('adm'))).user;
-		const started = await call(start, { user: adm, id: 'bob' });
+		const own = await sessionFor('adm');
+		const adm = (await hook(own)).user;
+		const started = await call(start, { user: adm, id: 'bob', token: own });
 		const token = issuedToken();
 		expect(started.status).toBe(200);
 		const impersonated = (await hook(token)).user;
@@ -258,9 +260,32 @@ describe('start and stop', () => {
 		const imp = (await hook(await sessionFor('bob', { impersonatorId: 'adm' }))).user;
 		await expect(call(stop, { user: imp, json: false })).rejects.toMatchObject({ status: 415 });
 		await db.prepare("DELETE FROM users WHERE id = 'adm'").run();
-		const res = await call(stop, { user: imp });
+		const res = await call(stop, { user: imp, token: 'gone' });
 		expect((await res.json()).redirectTo).toBe('/auth/login');
 		expect(vi.mocked(buildSessionCookieHeader)).not.toHaveBeenCalled();
+	});
+});
+
+describe('a session that ended in the meantime gives nothing back', () => {
+	const sessions = async () =>
+		(await db.prepare('SELECT COUNT(*) AS n FROM sessions').first<{ n: number }>())!.n;
+
+	it('start and stop open no session', async () => {
+		const own = await sessionFor('adm');
+		const actor = (await hook(own)).user;
+		await db.prepare('DELETE FROM sessions').run();
+		await expect(call(start, { user: actor, id: 'bob', token: own })).rejects.toMatchObject({
+			status: 401
+		});
+		await expect(call(start, { user: actor, id: 'bob' })).rejects.toMatchObject({ status: 401 });
+		expect(await sessions()).toBe(0);
+
+		const token = await sessionFor('bob', { impersonatorId: 'adm' });
+		const imp = (await hook(token)).user;
+		await db.prepare('DELETE FROM sessions').run();
+		const res = await call(stop, { user: imp, token });
+		expect((await res.json()).redirectTo).toBe('/auth/login');
+		expect(await sessions()).toBe(0);
 	});
 });
 

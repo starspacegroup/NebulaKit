@@ -57,6 +57,9 @@ vi.mock('$lib/utils/db', async () => {
  * TDD: Tests for GitHub authentication flow
  */
 
+// GitHub's address list is taken as confirming the profile address (email-claim.test.ts).
+vi.mock('$lib/utils/github-identity', () => ({ confirmedGitHubEmail: (email: string) => email }));
+
 describe('GitHub Auth API', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -251,6 +254,8 @@ describe('GitHub Auth API', () => {
 
 			globalThis.fetch = vi
 				.fn()
+				// The email list.
+				.mockResolvedValue({ ok: true, json: async () => [] })
 				.mockResolvedValueOnce({
 					ok: true,
 					json: vi.fn().mockResolvedValue({ access_token: 'valid-token' })
@@ -293,6 +298,8 @@ describe('GitHub Auth API', () => {
 
 			globalThis.fetch = vi
 				.fn()
+				// The email list.
+				.mockResolvedValue({ ok: true, json: async () => [] })
 				.mockResolvedValueOnce({
 					ok: true,
 					json: vi.fn().mockResolvedValue({ access_token: 'valid-token' })
@@ -341,6 +348,8 @@ describe('GitHub Auth API', () => {
 
 			globalThis.fetch = vi
 				.fn()
+				// The email list.
+				.mockResolvedValue({ ok: true, json: async () => [] })
 				.mockResolvedValueOnce({
 					ok: true,
 					json: vi.fn().mockResolvedValue({ access_token: 'valid-token' })
@@ -394,6 +403,8 @@ describe('GitHub Auth API', () => {
 
 			globalThis.fetch = vi
 				.fn()
+				// The email list.
+				.mockResolvedValue({ ok: true, json: async () => [] })
 				.mockResolvedValueOnce({
 					ok: true,
 					json: vi.fn().mockResolvedValue({ access_token: 'valid-token' })
@@ -457,6 +468,8 @@ describe('GitHub Auth API', () => {
 
 			globalThis.fetch = vi
 				.fn()
+				// The email list.
+				.mockResolvedValue({ ok: true, json: async () => [] })
 				.mockResolvedValueOnce({
 					ok: true,
 					json: vi.fn().mockResolvedValue({ access_token: 'valid-token' })
@@ -507,6 +520,8 @@ describe('GitHub Auth API', () => {
 
 			globalThis.fetch = vi
 				.fn()
+				// The email list.
+				.mockResolvedValue({ ok: true, json: async () => [] })
 				.mockResolvedValueOnce({
 					ok: true,
 					json: vi.fn().mockResolvedValue({ access_token: 'valid-token' })
