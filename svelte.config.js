@@ -1,10 +1,26 @@
 import adapter from '@sveltejs/adapter-cloudflare';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import {
+	VERSIONS_MODULE,
+	versionedAppTemplate,
+	writeVersionsModule
+} from './scripts/lib/asset-versions.mjs';
+
+// The build's name, the same for every process of one build. An open page compares it with the
+// server's and takes the new one (docs/UPDATES.md); the service worker names its cache with it.
+process.env.APP_BUILD_VERSION ||=
+	process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || String(Date.now());
+
+writeVersionsModule();
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	preprocess: vitePreprocess(),
 	kit: {
+		// `pollInterval` backs up UpdateWatcher, which asks each minute while a page is visible.
+		version: { name: process.env.APP_BUILD_VERSION, pollInterval: 300_000 },
+		// app.html with `?v=<hash>` on each static/ file it names (docs/CACHING.md).
+		files: { appTemplate: versionedAppTemplate() },
 		// The builder, the shop and the security surface are packages inside this
 		// repo (packages/*), versioned on their own so a site can take one update
 		// without the others. See planning/BUILDER_AND_COMMERCE.md in the umbrella.
@@ -26,6 +42,7 @@ const config = {
 		// `site.offline` is on, so the default install never runs a worker. docs/OFFLINE.md.
 		serviceWorker: { register: false },
 		alias: {
+			'$asset-versions': VERSIONS_MODULE.replace(/\.js$/, ''),
 			'@nebulakit/commerce': 'packages/commerce/src',
 			'@nebulakit/builder': 'packages/builder/src',
 			'@nebulakit/security': 'packages/security/src'

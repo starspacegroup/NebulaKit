@@ -164,7 +164,13 @@
 	});
 </script>
 
-<div class="card" bind:this={root} data-testid="card-field" data-phase={phase}>
+<div
+	class="card"
+	bind:this={root}
+	data-testid="card-field"
+	data-phase={phase}
+	data-unsaved={phase === 'ready'}
+>
 	<!-- The processor's script fills this with the card fields. -->
 	<div class="field" bind:this={field} class:waiting={phase !== 'ready'}></div>
 	{#if phase === 'loading'}

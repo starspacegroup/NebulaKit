@@ -1,3 +1,4 @@
+import { asset } from '$lib/asset';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/svelte';
 // happy-dom reports no form method, which SvelteKit's enhance refuses; the actions are not under test.
@@ -13,7 +14,7 @@ import Status from '../../src/routes/status/+page.svelte';
 import Contact from '../../src/routes/contact/+page.svelte';
 import Cart from '../../src/routes/cart/+page.svelte';
 
-const DEFAULT = 'http://localhost/og-image.png';
+const DEFAULT = `http://localhost${asset('/og-image.png')}`;
 const meta = (selector: string) =>
 	document.head.querySelector(selector)?.getAttribute('content') ?? null;
 const shared = () => ({

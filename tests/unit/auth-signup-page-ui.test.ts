@@ -54,25 +54,27 @@ describe('Auth Signup Page UI', () => {
 		).toBeInTheDocument();
 	});
 
-	it('redirects to the GitHub auth flow when GitHub signup is selected', async () => {
-		const assignSpy = vi.spyOn(window.location, 'assign').mockImplementation(() => undefined);
+	it.each(['github', 'discord', 'google'])(
+		'redirects to the %s auth flow when that signup button is selected',
+		async (provider) => {
+			const assignSpy = vi.spyOn(window.location, 'assign').mockImplementation(() => undefined);
 
-		render(SignupPage, {
-			props: {
-				data: {
-					...layoutData,
-					configuredProviders: {
-						github: true,
-						discord: false
+			render(SignupPage, {
+				props: {
+					data: {
+						...layoutData,
+						configuredProviders: { github: true, discord: true, google: true }
 					}
 				}
-			}
-		});
+			});
 
-		await fireEvent.click(screen.getByRole('button', { name: /continue with github/i }));
+			await fireEvent.click(
+				screen.getByRole('button', { name: new RegExp(`continue with ${provider}`, 'i') })
+			);
 
-		expect(assignSpy).toHaveBeenCalledWith('/api/auth/github');
-	});
+			expect(assignSpy).toHaveBeenCalledWith(`/api/auth/${provider}`);
+		}
+	);
 
 	it('shows PRETEND badge when provider is simulated in development', () => {
 		render(SignupPage, {

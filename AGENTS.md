@@ -12,6 +12,11 @@ Changes that exist before you start belong to the user. Do not discard them. Do 
 not stage them. Use Bun for all commands. `CLAUDE.md` has the command list, the repository map, and
 the architecture.
 
+## Guides
+
+Before you build or change a feature, read https://guides.starspace.group/llms.txt. If a guide
+applies, follow its "Must" list and say which guides you used.
+
 ## Release Rules
 
 - Write focused tests for every feature, fix, and refactor. `bun run test:coverage` must keep lines,
@@ -51,6 +56,10 @@ the architecture.
   the page. Add each new section to the `groups` list in the page script.
 - Keep these surfaces accurate: robots, sitemap, API catalog, agent skills, `auth.md`, Markdown
   negotiation, and WebMCP. Add each public page to `SITEMAP_ROUTES`, or exclude it explicitly.
+- **Never list unpublished content.** Drafts and future-dated (scheduled) items stay out of the
+  sitemap, feeds, `llms.txt`, menus, search, lists and public APIs. A scheduled item has
+  `status = 'published'`, so every public query must also use `liveSql()` from
+  `src/lib/cms/schedule.ts`. `tests/unit/cms-no-unpublished-leak.test.ts` enforces this.
   NebulaKit is an OAuth client. It is not an OAuth server and not an MCP server. Keep the folder name
   `[x+2e]well-known`. The escape keeps the folder in the TypeScript build.
 - A screenshot of another website ships as a pair: one capture in the light mode of that site and one
@@ -99,6 +108,7 @@ the architecture.
 
 ## Load-Bearing Invariants
 
+- Name a `static/` file with `asset()` from `$lib/asset`, never by bare path (`docs/CACHING.md`).
 - Runtime bindings come from `event.platform.env`. Do not assume a writable filesystem, global
   bindings, or a long-lived process.
 - Keep `sequence(usageHandler, agentDiscoveryHandler, authHandler, pageViewsHandler)` in

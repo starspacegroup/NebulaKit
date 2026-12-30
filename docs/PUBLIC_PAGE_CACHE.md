@@ -1,6 +1,6 @@
 # Public page edge cache
 
-Anonymous visitors to public pages can be served from Cloudflare's edge, so a viral spike does not spend the free-tier Function budget (100,000 requests a day). It is **off by default**. This template sets no `Cache-Control` on pages otherwise.
+Anonymous visitors to public pages can be served from Cloudflare's edge, so a viral spike does not spend the free-tier Function budget (100,000 requests a day). It is **off by default**. Otherwise a page is revalidated on each use ([CACHING.md](CACHING.md)).
 
 ## Switch it on
 
@@ -17,7 +17,7 @@ PUBLIC_PAGE_CACHE="home:60,content:120:600,shop:60"
 | `shop`    | `/shop` and `/shop/[slug]`                   |
 | `pages`   | `/p/[slug]`                                  |
 
-`sMaxAge` is the fresh window at the edge in seconds (1 to 86,400). `swr` is how long the edge may serve a stale copy while it refreshes (default five times `sMaxAge`). A typo means that class stays off. Everything else (admin, API, auth, cart, profile, shared wishlists) is never touched.
+`sMaxAge` is the fresh window at the edge in seconds (1 to 86,400). `swr` is how long the edge may serve a stale copy while it refreshes (default five times `sMaxAge`). `swr` goes in `CDN-Cache-Control`, so only the edge serves stale; a browser always asks again. A typo means that class stays off. Everything else (admin, API, auth, cart, profile, shared wishlists) is never touched.
 
 ## What is never cached
 

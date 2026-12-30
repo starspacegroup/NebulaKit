@@ -60,6 +60,8 @@ describe('safeDownloadName', () => {
 		expect(safeDownloadName('   ')).toBe('download');
 		expect(safeDownloadName('///', 'x')).toBe('x');
 		expect(safeDownloadName('a'.repeat(300)).length).toBe(120);
+		expect(safeDownloadName(' .#')).toBe('#');
+		expect(safeDownloadName(' . .env')).toBe('env');
 	});
 	it('property: no separators, control characters, or leading dot; never empty', () => {
 		fc.assert(

@@ -2,7 +2,7 @@
  * Edge-cache headers for anonymous public pages (docs/PUBLIC_PAGE_CACHE.md).
  *
  * The defence against a viral spike spending the Cloudflare free-tier Function budget: anonymous HTML
- * gets `Cache-Control: public, s-maxage=N, stale-while-revalidate=M`, so thousands of hits collapse to
+ * gets `s-maxage=N` with `stale-while-revalidate=M` for the edge, so thousands of hits collapse to
  * about one render per window. Ported from AgapeVerse's `cache-control.ts`, but opt-in per route class
  * and applied in one place (`publicCacheHandler` in hooks.server.ts) instead of in each page load.
  *
@@ -28,9 +28,19 @@ export interface PublicCacheOptions {
 
 export function publicPageCache({ sMaxAge, swr }: PublicCacheOptions): Record<string, string> {
 	const staleWhileRevalidate = swr ?? sMaxAge * 5;
+	// Only the edge may serve stale. A browser must ask each time, or a deploy shows up late.
 	return {
-		'cache-control': `public, s-maxage=${sMaxAge}, stale-while-revalidate=${staleWhileRevalidate}`
+		'cache-control': `public, max-age=0, s-maxage=${sMaxAge}`,
+		'cdn-cache-control': `public, s-maxage=${sMaxAge}, stale-while-revalidate=${staleWhileRevalidate}`
 	};
+}
+
+/**
+ * For an HTML response that chose nothing itself: keep it, but ask the server before each use, so a
+ * deploy is visible on the next load (docs/CACHING.md).
+ */
+export function htmlRevalidation(signedIn: boolean): string {
+	return signedIn ? 'private, no-cache' : 'public, max-age=0, must-revalidate';
 }
 
 /** For authenticated or personalized responses: never cache at any layer. */

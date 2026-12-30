@@ -265,7 +265,7 @@
 	}
 </script>
 
-<div class="rte" class:rte-source={sourceMode}>
+<div class="rte" class:rte-source={sourceMode} data-unsaved={uploading}>
 	<div class="rte-toolbar" role="toolbar" aria-label="Text formatting">
 		<div class="rte-group">
 			<button
