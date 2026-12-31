@@ -94,12 +94,13 @@ describe('Chat Page Redirect', () => {
 		try {
 			await module.load({
 				platform: mockPlatform,
-				locals: mockLocals
+				locals: mockLocals,
+				url: new URL('https://x.test/chat')
 			} as any);
 			expect.fail('Expected redirect to be thrown');
 		} catch (error: any) {
 			expect(error.status).toBe(302);
-			expect(error.location).toBe('/auth/login?redirect=/chat');
+			expect(error.location).toBe('/auth/login?next=%2Fchat');
 		}
 	});
 

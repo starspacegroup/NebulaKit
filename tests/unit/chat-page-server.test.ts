@@ -31,6 +31,7 @@ interface MockLocals {
 interface MockLoadEvent {
 	platform?: MockPlatform;
 	locals: MockLocals;
+	url?: URL;
 }
 
 describe('Chat Page Server - Extended Coverage', () => {
@@ -57,9 +58,24 @@ describe('Chat Page Server - Extended Coverage', () => {
 							KV: { get: mockKVGet }
 						}
 					},
-					locals: {}
+					locals: {},
+					url: new URL('https://x.test/chat')
 				})
-			).rejects.toThrow('Redirect to /auth/login?redirect=/chat');
+			).rejects.toThrow('Redirect to /auth/login?next=%2Fchat');
+		});
+
+		it('should keep the question for after sign-in', async () => {
+			await expect(
+				load({ locals: {}, url: new URL('https://x.test/chat?q=hello%20world') })
+			).rejects.toThrow(
+				`Redirect to /auth/login?next=${encodeURIComponent('/chat?q=hello%20world')}`
+			);
+		});
+
+		it('should still return to chat when the question is too long to keep', async () => {
+			await expect(
+				load({ locals: {}, url: new URL(`https://x.test/chat?q=${'a'.repeat(600)}`) })
+			).rejects.toThrow('Redirect to /auth/login?next=%2Fchat');
 		});
 
 		it('should redirect when user is null', async () => {
@@ -70,9 +86,10 @@ describe('Chat Page Server - Extended Coverage', () => {
 							KV: { get: mockKVGet }
 						}
 					},
-					locals: { user: null }
+					locals: { user: null },
+					url: new URL('https://x.test/chat')
 				})
-			).rejects.toThrow('Redirect to /auth/login?redirect=/chat');
+			).rejects.toThrow('Redirect to /auth/login?next=%2Fchat');
 		});
 
 		it('should return userId for authenticated users', async () => {
