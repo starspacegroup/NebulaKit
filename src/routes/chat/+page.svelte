@@ -1,8 +1,11 @@
 <script lang="ts">
+	import { afterNavigate, goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import ChatInterface from '$lib/components/ChatInterface.svelte';
 	import ChatSidebar from '$lib/components/ChatSidebar.svelte';
 	import SharingMeta from '$lib/components/SharingMeta.svelte';
 	import { chatHistoryStore } from '$lib/stores/chatHistory';
+	import { chatQuestion } from '$lib/utils/chat-question';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
@@ -15,6 +18,17 @@
 		if (data.userId) {
 			chatHistoryStore.initializeForUser(data.userId);
 		}
+	});
+
+	let draft: { text: string } | null = null;
+
+	// Runs on arrival and again when the palette asks while already on /chat.
+	// The `q` then leaves the address, so a reload does not bring it back.
+	afterNavigate(() => {
+		const question = chatQuestion($page.url);
+		if (!question) return;
+		draft = { text: question };
+		goto('/chat', { replaceState: true, keepFocus: true, noScroll: true });
 	});
 
 	function toggleSidebar() {
@@ -56,7 +70,7 @@
 			</svg>
 		</button>
 
-		<ChatInterface voiceAvailable={data.voiceAvailable} />
+		<ChatInterface voiceAvailable={data.voiceAvailable} {draft} />
 	</div>
 </div>
 
