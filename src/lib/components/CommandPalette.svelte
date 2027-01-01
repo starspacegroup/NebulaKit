@@ -463,7 +463,7 @@
 							<span class="command-icon">🤖</span>
 							<div class="command-info">
 								<div class="command-label">Ask AI: "{query.trim()}"</div>
-								<div class="command-description">Send this question to the AI chat</div>
+								<div class="command-description">Open the AI chat with this question</div>
 							</div>
 						</button>
 					{:else}

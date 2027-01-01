@@ -1,10 +1,14 @@
+import { safeNext } from '$lib/utils/after-login';
 import type { ServerLoad } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
 
-export const load: ServerLoad = async ({ platform, locals }) => {
+export const load: ServerLoad = async ({ platform, locals, url }) => {
 	// Require authentication to use chat
 	if (!locals.user) {
-		throw redirect(302, '/auth/login?redirect=/chat');
+		// Come back here, question and all. A question too long for `next` still
+		// returns to chat.
+		const next = safeNext(url.pathname + url.search) ?? '/chat';
+		throw redirect(302, `/auth/login?next=${encodeURIComponent(next)}`);
 	}
 
 	// Check if any AI providers are enabled

@@ -3,13 +3,18 @@
 	import { isImeComposing } from '$lib/ui/ime';
 	import { chatHistoryStore, currentMessages, type MessageCost } from '$lib/stores/chatHistory';
 	import { calculateCost, formatCost, getModelDisplayName } from '$lib/utils/cost';
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { quintOut } from 'svelte/easing';
 	import { fade, fly } from 'svelte/transition';
 	import VoiceButton from './VoiceButton.svelte';
 
 	// Voice availability is passed from server - defaults to false for safety
 	export let voiceAvailable = false;
+
+	// A question to put in the message box. A new object each time, so asking
+	// the same thing twice fills the box twice.
+	export let draft: { text: string } | null = null;
+	$: if (draft) useDraft(draft.text);
 
 	// Model selection
 	interface ChatModel {
@@ -117,6 +122,13 @@
 			textareaElement.style.height = 'auto';
 			textareaElement.style.height = textareaElement.scrollHeight + 'px';
 		}
+	}
+
+	async function useDraft(text: string) {
+		input = text;
+		await tick();
+		autoResizeTextarea();
+		textareaElement?.focus();
 	}
 
 	function ensureVoiceConversation(): string {
