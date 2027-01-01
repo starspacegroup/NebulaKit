@@ -26,7 +26,10 @@ describe('Voice Session API - Extended Coverage', () => {
 			request: {},
 			platform: { env: {} },
 			locals: {
-				user: overrides.user !== null ? overrides.user || { id: '1', name: 'Test' } : null
+				user:
+					overrides.user !== null
+						? overrides.user || { id: '1', name: 'Test', isOwner: true }
+						: null
 			}
 		};
 	};

@@ -210,6 +210,9 @@
 
 	.tags__input {
 		flex: 1;
+		/* Without a width, the input's built-in 20-character size sets the field's
+		   minimum width and pushes a 320px page sideways. flex grows it to fill. */
+		width: 8rem;
 		min-width: 8rem;
 		padding: var(--spacing-xs) var(--spacing-sm);
 		border: 0;

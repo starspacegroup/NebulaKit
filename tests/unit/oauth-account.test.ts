@@ -4,6 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('$lib/services/account-merge', () => ({ mergeAccounts: vi.fn() }));
 vi.mock('$lib/utils/auth-identity', () => ({ findUserByEmailOrAlias: vi.fn() }));
 
+// The claim rule has its own tests on a real database (email-claim.test.ts).
+vi.mock('$lib/server/email-claim', async (original) => ({
+	...(await original<object>()),
+	claimByEmail: vi.fn(async () => true),
+	markEmailConfirmed: vi.fn()
+}));
+
 import { mergeAccounts } from '$lib/services/account-merge';
 import { findUserByEmailOrAlias } from '$lib/utils/auth-identity';
 import { reconcileOAuthAccount } from '../../src/lib/server/oauth-account';
@@ -32,7 +39,10 @@ describe('OAuth account reconciliation', () => {
 				createUser,
 				updateUser
 			})
-		).resolves.toEqual({ userId: 'canonical-user' });
+		).resolves.toEqual({
+			userId: 'canonical-user',
+			login: { provider: 'github', providerAccountId: 'provider-1' }
+		});
 		expect(createUser).not.toHaveBeenCalled();
 		expect(updateUser).not.toHaveBeenCalled();
 	});
@@ -52,8 +62,12 @@ describe('OAuth account reconciliation', () => {
 				createUser: vi.fn(),
 				updateUser
 			})
-		).resolves.toEqual({ userId: 'current-user', linkedProvider: 'discord' });
-		expect(mergeAccounts).toHaveBeenCalledWith(db, 'old-user', 'current-user');
+		).resolves.toEqual({
+			userId: 'current-user',
+			linkedProvider: 'discord',
+			login: { provider: 'discord', providerAccountId: 'provider-2' }
+		});
+		expect(mergeAccounts).toHaveBeenCalledWith(db, 'old-user', 'current-user', expect.any(Array));
 		expect(updateUser).toHaveBeenCalledWith('current-user', 'link');
 	});
 

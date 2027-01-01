@@ -1,4 +1,5 @@
 import { fetchWithTimeout } from '$lib/server/outbound';
+import { mayAddLogin } from '$lib/server/password-change';
 import { redirectUnlessSignupAllowed } from '$lib/server/access-gate';
 import { reconcileOAuthAccount } from '$lib/server/oauth-account';
 import { finalizeOAuthLogin } from '$lib/server/oauth-finalization';
@@ -64,6 +65,10 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 	if (pending.intent === 'link' && existingUser?.id !== pending.userId) {
 		throw redirect(302, '/auth/login?error=invalid_state');
 	}
+	// Checked again here: the recent sign-in may have run out while at the provider.
+	if (pending.intent === 'link' && !(await mayAddLogin(db, currentSessionToken || undefined))) {
+		throw redirect(302, '/profile?error=sign_in_again');
+	}
 
 	try {
 		const { clientId, clientSecret } = await getAuthProviderCredentials(platform, 'google');
@@ -108,7 +113,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 		const emailPolicy = googleEmailPolicy(googleUser);
 		const avatar = googleAvatarUrl(googleUser);
 
-		const { userId, linkedProvider } = await reconcileOAuthAccount({
+		const { userId, linkedProvider, login } = await reconcileOAuthAccount({
 			db,
 			provider: 'google',
 			providerAccountId: sub,
@@ -116,6 +121,7 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			// Only an address Google verified may match an existing account.
 			email: emailPolicy.matchEmail,
 			linkingUserId: transaction.intent === 'link' ? existingUser?.id : undefined,
+			linkingSessionToken: currentSessionToken || undefined,
 			createUser: async (id) => {
 				// Google cannot bootstrap ownership; privilege comes from a canonical linked account.
 				await redirectUnlessSignupAllowed(platform, {
@@ -147,7 +153,8 @@ export const GET: RequestHandler = async ({ url, cookies, platform, locals, requ
 			method: 'google',
 			userId,
 			currentSessionToken: linkedProvider ? currentSessionToken || undefined : undefined,
-			linkedProvider
+			linkedProvider,
+			login
 		});
 	} catch (error) {
 		if (isRedirect(error)) throw error;

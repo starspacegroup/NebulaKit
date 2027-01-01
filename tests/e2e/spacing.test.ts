@@ -78,7 +78,8 @@ async function measure(page: Page) {
 				if (hit && !el.contains(hit) && !hit.contains(el)) continue;
 			}
 			let clipped = false;
-			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+			// Start at the element itself: text cut off with an ellipsis is clipped by its own box.
+			for (let p: Element | null = el; p && p !== document.body; p = p.parentElement) {
 				const o = getComputedStyle(p);
 				if (o.overflowX !== 'visible' || o.overflowY !== 'visible') {
 					const pr = p.getBoundingClientRect();
@@ -105,12 +106,7 @@ async function measure(page: Page) {
 				const lh = parseFloat(cs.lineHeight);
 				const h = Number.isFinite(lh) && lh < line.height ? lh : line.height;
 				const top = line.top + (line.height - h) / 2;
-				// Text cut off by the element's own overflow (an ellipsis) is not drawn past its box.
-				const box = cs.overflowX === 'visible' ? null : el.getBoundingClientRect();
-				const left = box ? Math.max(line.left, box.left) : line.left;
-				const right = box ? Math.min(line.right, box.right) : line.right;
-				if (right <= left) continue;
-				blocks.push({ el, r: new DOMRect(left, top, right - left, h) });
+				blocks.push({ el, r: new DOMRect(line.left, top, line.width, h) });
 			}
 		}
 		for (let i = 0; i < blocks.length; i++) {
@@ -136,6 +132,20 @@ async function measure(page: Page) {
 		}
 		return { overflow, edge: edge.slice(0, 5), overlaps: overlaps.slice(0, 5) };
 	}, MIN_EDGE);
+}
+
+// Fonts differ between machines: a label that just fits here can overflow on CI.
+// Extra letter spacing stands in for a wider font, so it fails on every machine.
+for (const { route, width } of [
+	{ route: '/documentation', width: 360 },
+	{ route: '/components', width: 320 }
+]) {
+	test(`${route} at ${width}px holds up in a wider font`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 740 });
+		await page.goto(route, { waitUntil: 'networkidle' });
+		await page.addStyleTag({ content: 'body * { letter-spacing: 0.06em !important; }' });
+		expect((await measure(page)).overflow, 'page scrolls sideways').toBeLessThanOrEqual(0);
+	});
 }
 
 for (const vp of VIEWPORTS) {

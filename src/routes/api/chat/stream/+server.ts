@@ -1,3 +1,5 @@
+import { boundConversation, spendAiCall } from '$lib/server/ai-spend';
+import { pruneLimits } from '$lib/server/request-limit';
 import {
 	formatMessagesForOpenAI,
 	getConfiguredChatModels,
@@ -7,7 +9,7 @@ import {
 } from '$lib/services/openai-chat';
 import { calculateCost, getModelDisplayName } from '$lib/utils/cost';
 import type { RequestEvent } from '@sveltejs/kit';
-import { error } from '@sveltejs/kit';
+import { error, json } from '@sveltejs/kit';
 
 /**
  * POST /api/chat/stream
@@ -43,8 +45,30 @@ export async function POST({ request, platform, locals }: RequestEvent) {
 		const model = requestedModel || selectDefaultChatModel(configuredModels);
 		if (!model) throw error(503, 'No chat models configured');
 
-		// Format messages for OpenAI
-		const formattedMessages = formatMessagesForOpenAI(messages);
+		if (messages.some((message) => typeof message?.content !== 'string')) {
+			throw error(400, 'Invalid messages format');
+		}
+
+		// Format messages for OpenAI. The browser never gets to write the system prompt.
+		let formattedMessages = formatMessagesForOpenAI(messages, { includeSystem: false });
+
+		let dropped = 0;
+		if (!locals.user.isOwner) {
+			const bounded = boundConversation(formattedMessages);
+			if (!bounded) throw error(413, 'That message is too long.');
+			formattedMessages = bounded.messages;
+			dropped = bounded.dropped;
+		}
+
+		const db = platform!.env.DB;
+		const spend = await spendAiCall(db, locals.user, 'chat');
+		if (!spend.allowed) {
+			return json(
+				{ message: spend.message },
+				{ status: spend.status, headers: { 'Retry-After': String(spend.retryAfter || 60) } }
+			);
+		}
+		if (db) platform!.context?.waitUntil?.(pruneLimits(db));
 
 		// Create a ReadableStream for Server-Sent Events
 		const stream = new ReadableStream({
@@ -52,6 +76,11 @@ export async function POST({ request, platform, locals }: RequestEvent) {
 				const encoder = new TextEncoder();
 
 				try {
+					if (dropped > 0) {
+						const notice = 'This conversation is long, so the oldest messages were not sent.';
+						controller.enqueue(encoder.encode(`data: ${JSON.stringify({ notice })}\n\n`));
+					}
+
 					// Stream chat completion with selected model
 					for await (const chunk of streamChatCompletion(aiKey.apiKey, formattedMessages, {
 						model

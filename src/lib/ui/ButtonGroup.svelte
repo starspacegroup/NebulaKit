@@ -18,7 +18,8 @@
 		max-width: 100%;
 	}
 
-	/* Wraps on a narrow screen instead of pushing the page sideways. */
+	/* On a narrow screen a row that cannot fit drops buttons to the next line
+	   rather than pushing the page sideways. */
 	.button-group--horizontal {
 		flex-wrap: wrap;
 	}

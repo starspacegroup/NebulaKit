@@ -30,6 +30,7 @@ export const SVELTE_IGNORES: Record<string, IgnoreEntry> = {
 	'src/lib/modules/marketing/ComparisonTable.svelte': { count: 1, reason: SCROLL },
 	'src/lib/modules/data/AuditLog.svelte': { count: 1, reason: SCROLL },
 	'src/routes/admin/sign-ins/+page.svelte': { count: 2, reason: SCROLL },
+	'src/routes/admin/orders/[id]/+page.svelte': { count: 2, reason: SCROLL },
 	'src/lib/ui/Carousel.svelte': {
 		count: 1,
 		reason:

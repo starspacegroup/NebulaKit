@@ -61,6 +61,7 @@ export const POST: RequestHandler = async ({ locals, params, platform, request, 
 		isAdmin: targetRole !== 'user'
 	});
 	const token = await openImpersonationSession(db, sessionUser, actor.id, cookies.get('session'));
+	if (!token) throw error(401, 'Your session ended. Sign in again.');
 	await recordAudit(db, {
 		...audit,
 		action: 'user.impersonate_start',

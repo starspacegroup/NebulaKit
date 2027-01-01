@@ -1,3 +1,4 @@
+import { spendAiCall } from '$lib/server/ai-spend';
 import { createRealtimeSession, getEnabledOpenAIKey } from '$lib/services/openai-chat';
 import type { RequestEvent } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
@@ -28,6 +29,14 @@ export async function POST({ request, platform, locals }: RequestEvent) {
 		// for keys already persisted by older releases.
 		const voiceModel =
 			aiKey.voiceModels?.[0] || aiKey.voiceModel || 'gpt-4o-realtime-preview-2024-12-17';
+
+		const spend = await spendAiCall(platform!.env.DB, locals.user, 'voice');
+		if (!spend.allowed) {
+			return json(
+				{ message: spend.message },
+				{ status: spend.status, headers: { 'Retry-After': String(spend.retryAfter || 60) } }
+			);
+		}
 
 		// Create realtime session
 		const session = await createRealtimeSession(aiKey.apiKey, voiceModel);

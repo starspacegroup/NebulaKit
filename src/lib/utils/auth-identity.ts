@@ -46,7 +46,10 @@ export async function findUserByEmailOrAlias(
 			.all?.();
 
 		const matches = result?.results || [];
-		return matches.length === 1 ? matches[0] : null;
+		if (matches.length === 1) return matches[0];
+		// An account's own address outranks the same address as another's extra login email.
+		const own = matches.filter((match) => match.email?.toLowerCase() === normalizedEmail);
+		return own.length === 1 ? own[0] : null;
 	} catch {
 		return null;
 	}

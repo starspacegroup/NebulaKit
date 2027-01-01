@@ -10,8 +10,8 @@ import { resolveOwnerStatus } from '$lib/utils/auth-identity';
 import { getConfiguredAuthProviders } from '$lib/utils/auth-provider-config';
 import { verifyPassword } from '$lib/utils/passwords';
 import { trackSignIn } from '$lib/server/sign-ins';
-import { createAuthSession } from '$lib/utils/db';
-import { buildSessionCookieHeader, createSessionUser } from '$lib/utils/session';
+import { createAuthSession, deleteSession } from '$lib/utils/db';
+import { buildSessionCookieHeader, createSessionUser, justSignedIn } from '$lib/utils/session';
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -104,7 +104,18 @@ export const POST: RequestHandler = async ({ platform, request, url }) => {
 	});
 
 	const redirectTo = sessionUser.isAdmin ? '/admin' : '/';
-	const sessionId = await createAuthSession(platform.env.DB, sessionUser);
+	const sessionId = await createAuthSession(platform.env.DB, justSignedIn(sessionUser));
+	// The password may have been removed while it was being checked. Looking after the session
+	// exists leaves no gap: a later removal ends the session itself.
+	const after = await platform.env.DB.prepare(
+		'SELECT 1 AS changed FROM users u WHERE u.id = ? AND u.password_hash IS NOT ?'
+	)
+		.bind(user.id, user.password_hash)
+		.first<{ changed?: number }>();
+	if (after?.changed) {
+		await deleteSession(platform.env.DB, sessionId);
+		throw error(401, 'Invalid email or password.');
+	}
 	await trackSignIn(platform, request, { method: 'password', success: true, userId: user.id });
 
 	return json(
