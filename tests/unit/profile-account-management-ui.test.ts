@@ -106,6 +106,45 @@ describe('Profile Account Management UI', () => {
 		});
 	});
 
+	it('asks for the current password and sends it when one is set', async () => {
+		const ProfilePage = (await import('../../src/routes/profile/+page.svelte')).default;
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ success: true, hasPassword: true }), { status: 200 })
+			);
+		vi.stubGlobal('fetch', fetchMock);
+
+		render(ProfilePage, {
+			props: {
+				data: {
+					...layoutData,
+					user: {
+						id: 'user-1',
+						login: 'user',
+						email: 'primary@example.com',
+						name: 'User',
+						isOwner: false,
+						isAdmin: false
+					},
+					connectedAccounts: [],
+					configuredProviders: { github: true, discord: false },
+					hasPassword: true,
+					loginEmails: ['primary@example.com']
+				}
+			}
+		});
+
+		await fireEvent.input(screen.getByLabelText(/current password/i), {
+			target: { value: 'OldPassword123!' }
+		});
+		await fireEvent.click(screen.getByRole('button', { name: /update password/i }));
+
+		await waitFor(() => {
+			expect(JSON.parse(fetchMock.mock.calls[0][1].body).currentPassword).toBe('OldPassword123!');
+		});
+	});
+
 	it('merges another account from the profile page', async () => {
 		const ProfilePage = (await import('../../src/routes/profile/+page.svelte')).default;
 		const fetchMock = vi.fn().mockResolvedValueOnce(

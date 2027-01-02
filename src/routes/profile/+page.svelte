@@ -18,6 +18,7 @@
 	let passwordSuccess = '';
 	let mergeError = '';
 	let mergeSuccess = '';
+	let currentPassword = '';
 	let newPassword = '';
 	let confirmNewPassword = '';
 	let mergeEmail = '';
@@ -25,6 +26,7 @@
 
 	// Site-unique field identifiers so a password manager does not confuse these
 	// credential fields with another NebulaKit deployment's.
+	const currentPasswordField = fieldName('current-password');
 	const newPasswordField = fieldName('new-password');
 	const confirmNewPasswordField = fieldName('confirm-new-password');
 	const mergeEmailField = fieldName('merge-email');
@@ -139,6 +141,7 @@
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
+					currentPassword,
 					password: newPassword,
 					confirmPassword: confirmNewPassword
 				})
@@ -151,6 +154,7 @@
 
 			hasPassword = payload.hasPassword ?? true;
 			loginEmails = payload.loginEmails || loginEmails;
+			currentPassword = '';
 			newPassword = '';
 			confirmNewPassword = '';
 			passwordSuccess = payload.message || 'Password updated.';
@@ -360,6 +364,18 @@
 					</div>
 
 					<div class="form-grid">
+						{#if hasPassword}
+							<div class="form-field">
+								<label for={currentPasswordField}>Current Password</label>
+								<input
+									id={currentPasswordField}
+									name={currentPasswordField}
+									type="password"
+									bind:value={currentPassword}
+									autocomplete="current-password"
+								/>
+							</div>
+						{/if}
 						<div class="form-field">
 							<label for={newPasswordField}>New Password</label>
 							<input
